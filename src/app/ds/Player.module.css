@@ -213,3 +213,10 @@
   font-weight: 600;
   line-height: 1.5;
 }
+
+/* 숫자 없이 세는 법과 공간 복잡도만 있는 그림: 위의 선과 여백이 필요 없다 */
+.factsOnly {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

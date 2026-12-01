@@ -1,14 +1,46 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { Lectures } from './ds/Lectures';
-import { Unit } from './ds/Unit';
+import { lazy, Suspense, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { Button } from '../ui';
 import { Free } from './free/Free';
 import { Home } from './Home';
+import { LoadBoundary } from './LoadBoundary';
 import { Play } from './play/Play';
 import { parseHash } from './route';
 import { Stages } from './Stages';
 import { Subjects } from './Subjects';
 import { TopBar } from './TopBar';
-import { UiGallery } from './UiGallery';
+
+// 데이터 구조 화면과 컴포넌트 보기는 그 주소를 열 때 받는다. Verilog 첫 화면의 번들에 넣지 않는다 (최종계획서 17.2)
+const Lectures = lazy(() => import('./ds/Lectures').then((m) => ({ default: m.Lectures })));
+const Unit = lazy(() => import('./ds/Unit').then((m) => ({ default: m.Unit })));
+const UiGallery = lazy(() => import('./UiGallery').then((m) => ({ default: m.UiGallery })));
+
+/** 화면 코드를 받는 동안과 받지 못했을 때: 상단 바는 먼저 보인다 */
+function Loading({ current, failed }: { current: string; failed?: boolean }) {
+  return (
+    <>
+      <TopBar current={current} />
+      <main style={{ maxWidth: 1040, margin: '0 auto', padding: '24px clamp(20px, 4vw, 56px)', color: 'var(--muted)' }}>
+        {failed ? (
+          <div role="alert">
+            <p>화면을 불러오지 못했어요. 연결을 확인하고 새로 고침해 봐요.</p>
+            <Button onClick={() => window.location.reload()}>새로 고침</Button>
+          </div>
+        ) : (
+          <p role="status">불러오는 중이에요.</p>
+        )}
+      </main>
+    </>
+  );
+}
+
+/** 따로 받는 화면: 받는 동안과 받지 못했을 때를 함께 맡는다 */
+function Lazy({ current, children }: { current: string; children: ReactNode }) {
+  return (
+    <LoadBoundary fallback={<Loading current={current} failed />}>
+      <Suspense fallback={<Loading current={current} />}>{children}</Suspense>
+    </LoadBoundary>
+  );
+}
 
 function subscribe(cb: () => void) {
   window.addEventListener('hashchange', cb);
@@ -31,9 +63,17 @@ export function App() {
     case 'verilog':
       return <Home />;
     case 'ds':
-      return <Lectures />;
+      return (
+        <Lazy key="ds" current="ds">
+          <Lectures />
+        </Lazy>
+      );
     case 'dsUnit':
-      return <Unit key={route.id} id={route.id} devStep={route.step} />;
+      return (
+        <Lazy key="dsUnit" current="dsUnit">
+          <Unit key={route.id} id={route.id} devStep={route.step} />
+        </Lazy>
+      );
     case 'stages':
       return <Stages />;
     case 'play':
@@ -51,7 +91,11 @@ export function App() {
         </>
       );
     case 'ui':
-      return <UiGallery />;
+      return (
+        <Lazy key="ui" current="subjects">
+          <UiGallery />
+        </Lazy>
+      );
     default:
       return (
         <main style={{ padding: 24 }}>

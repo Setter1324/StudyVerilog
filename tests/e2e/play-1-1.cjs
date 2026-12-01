@@ -364,6 +364,47 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
       await solveUnit('d09-07');
       await page.screenshot({ path: 'shots/ds-unit-order.png', fullPage: true });
     });
+    await step('ds all units (모든 단원을 열어 그림을 끝까지 넘기고 퀴즈를 모두 푼다)', async () => {
+      // 콘텐츠가 늘어도 그대로 돈다: 목록과 답을 콘텐츠 JSON에서 읽는다. 단원 본문은 열 때 불러온다
+      const fs = require('fs');
+      const path = require('path');
+      const root = path.join(__dirname, '../../content/ds');
+      const ids = JSON.parse(fs.readFileSync(path.join(root, 'lectures.json'), 'utf8')).lectures.flatMap((l) => l.units);
+      let quizzes = 0;
+      let frames = 0;
+      for (const id of ids) {
+        const unit = JSON.parse(fs.readFileSync(path.join(root, 'units', `${id}.json`), 'utf8'));
+        try {
+          await page.goto(base + '#/ds/' + id);
+          await page.getByRole('heading', { name: unit.title, level: 1, exact: true }).waitFor({ timeout: 10000 });
+          if (unit.viz) {
+            const n = unit.viz.frames.length;
+            await page.getByRole('button', { name: '끝으로' }).click();
+            await page.locator(`[data-step="${n}"]`).waitFor({ timeout: 5000 });
+            frames += n;
+          }
+          for (const [k, q] of unit.quiz.entries()) {
+            const card = page.locator(`[data-quiz="${k + 1}"]`);
+            if (q.kind === 'choice') await card.getByRole('radio').nth(q.answer).check({ timeout: 5000 });
+            else if (q.kind === 'number') await card.getByRole('textbox').fill(String(q.answer));
+            else for (const key of q.answer) await card.locator(`button[data-key="${key.replace(/"/g, '\\"')}"]`).click({ timeout: 5000 });
+            await card.getByRole('button', { name: '확인', exact: true }).click({ timeout: 5000 });
+            await card.locator('[data-verdict="ok"]').waitFor({ timeout: 5000 });
+            quizzes++;
+          }
+          await page.getByRole('heading', { name: '단원을 끝냈어요' }).waitFor({ timeout: 5000 });
+        } catch (e) {
+          await page.screenshot({ path: `shots/ds-fail-${id}.png`, fullPage: true });
+          throw new Error(`${id}: ${e.message.split('\n')[0]}`, { cause: e });
+        }
+      }
+      console.log(`ds all units: ${ids.length} units, ${frames} frames, ${quizzes} quizzes`);
+      await page.goto(base + '#/ds');
+      const doneRows = await page.getByText('✓ 완료').count();
+      console.log('lectures done rows:', doneRows);
+      if (doneRows !== ids.length) throw new Error(`완료 표시가 ${doneRows}개다(단원은 ${ids.length}개)`);
+      await page.screenshot({ path: 'shots/ds-lectures-all.png', fullPage: true });
+    });
     await step('mobile 1-1 (390px, touch)', async () => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const m = await ctx.newPage();
@@ -397,8 +438,13 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
         ['ds', '#/ds'],
         ['ds-unit', '#/ds/d09-06?step=12'],
         ['ds-unit-01', '#/ds/d09-01?step=4'],
+        // 14칸짜리 그림과 세로 띠가 있는 그림
+        ['ds-unit-wide', '#/ds/d12-05?step=5'],
+        ['ds-unit-strips', '#/ds/d15-01?step=4'],
       ]) {
         await m.goto(base + hash);
+        // 단원 본문은 열 때 불러온다. 재생 바가 뜰 때까지 기다린다
+        if (hash.includes('?step=')) await m.locator(`[data-step="${hash.split('=')[1]}"]`).waitFor({ timeout: 10000 });
         await m.waitForTimeout(400);
         const over = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         console.log(`mobile ${name} overflow:`, over);

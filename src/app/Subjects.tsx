@@ -1,23 +1,20 @@
-import type { ReactNode } from 'react';
-import { placeScene, viewBoxOf } from '../ds/layout';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { pickResume, subjectCount } from '../ds/progress';
-import { CARD_SCENE } from '../ds/sample';
-import { describeScene } from '../ds/text';
 import { pickNext, STAGES, SUBJECT, zoneById } from '../state/content';
-import { lectureOf, LECTURES, unitById } from '../state/dsContent';
+import { lectureOf, LECTURES, unitTitle } from '../state/dsContent';
 import { useProgress } from '../state/progress';
 import { Button, Card, Chip, ProgressBar } from '../ui';
 import { buildValueSprite } from '../world/island';
 import { IsoSvg } from '../world/IsoSvg';
-import { Figure } from './ds/Figure';
 import { Footer } from './Footer';
+import { LoadBoundary } from './LoadBoundary';
 import s from './Subjects.module.css';
 import { TopBar } from './TopBar';
 
 // 카드의 그림은 한 번만 계산한다
 const ALPACA = buildValueSprite('1');
-const TREE = placeScene(CARD_SCENE);
-const TREE_VIEW = viewBoxOf([TREE]);
+// 데이터 구조의 그림 코드는 따로 받는다. 자리(.art)의 크기가 정해져 있어 늦게 떠도 화면이 밀리지 않는다
+const TreeArt = lazy(() => import('./ds/CardArt'));
 
 function go(hash: string) {
   window.location.hash = hash;
@@ -88,8 +85,8 @@ export function Subjects() {
   const vDone = STAGES.filter((st) => done[st.id]).length;
 
   const d = pickResume(LECTURES, dsLast, dsDone);
-  const unit = d.unit ? unitById(d.unit) : undefined;
-  const lecture = unit ? lectureOf(unit.id) : undefined;
+  const unit = d.unit;
+  const lecture = unit ? lectureOf(unit) : undefined;
   const dCount = subjectCount(LECTURES, dsDone);
   const readyLectures = LECTURES.filter((l) => l.units.length > 0).length;
 
@@ -128,14 +125,20 @@ export function Subjects() {
             text={`그림을 한 단계씩 넘기며 개념을 보고, 퀴즈로 확인해요. 지금은 ${LECTURES.length}강 가운데 ${readyLectures}강이 준비됐어요.`}
             next={
               unit && lecture
-                ? `${d.firstVisit ? '처음' : d.allDone ? '다시 보기' : '이어서'}: ${lecture.no}강 ${lecture.title} · ${unit.title}`
+                ? `${d.firstVisit ? '처음' : d.allDone ? '다시 보기' : '이어서'}: ${lecture.no}강 ${lecture.title} · ${unitTitle(unit)}`
                 : '단원을 준비하고 있어요.'
             }
-            nextHref={unit ? `#/ds/${unit.id}` : '#/ds'}
+            nextHref={unit ? `#/ds/${unit}` : '#/ds'}
             action={d.firstVisit ? '시작하기' : d.allDone ? '다시 보기' : '이어서 하기'}
             progress={{ value: dCount.done, max: dCount.total }}
             emphasis={emphasis('ds')}
-            art={<Figure placed={TREE} view={TREE_VIEW} still title={describeScene(CARD_SCENE)} className={s.tree} />}
+            art={
+              <LoadBoundary fallback={null}>
+                <Suspense fallback={null}>
+                  <TreeArt className={s.tree} />
+                </Suspense>
+              </LoadBoundary>
+            }
           />
         </ul>
       </main>
