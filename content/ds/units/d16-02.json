@@ -1,0 +1,375 @@
+{
+  "id": "d16-02",
+  "title": "게임 트리와 minimax",
+  "draft": "강의자료(Lecture 16)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**게임 트리**(game tree)의 노드는 게임의 상태, 곧 판의 배치예요. 루트는 지금의 판이고, 자식은 거기서 둘 수 있는 수 하나를 둔 뒤의 판이에요. 틱택토라면 루트는 빈 판이고, 그 아래에 X를 놓을 수 있는 9칸에 해당하는 자식 9개가 달려요.",
+    "트리의 층 하나를 **플라이**(ply)라고 해요. 층마다 둘 차례인 선수가 번갈아 바뀌어요. 게임이 끝난 판은 **터미널 노드**(terminal node)이고 효용이 적혀요. 이긴 판은 1, 진 판은 -1, 비긴 판은 0이에요.",
+    "효용의 기준이 되는 선수를 **MAX**(Maximizer), 상대를 **MIN**(Minimizer)이라고 불러요. MAX는 값이 1인 노드에 닿으려 하고 MIN은 값이 -1인 노드에 닿으려 해요. 터미널 노드의 값은 누가 둘 차례인지와 상관없이 늘 MAX 입장에서 적어요.",
+    "터미널이 아닌 노드의 값은 자식의 값에서 구해요. 이 계산이 **minimax**예요. MAX가 둘 차례인 노드의 값은 자식 값 가운데 **최댓값**이고, MIN이 둘 차례인 노드의 값은 **최솟값**이에요. 상대도 자기에게 가장 좋은 수를 둔다고 보기 때문이에요. MIN에게 가장 좋은 수는 MAX의 값을 가장 작게 만드는 수예요.",
+    "아래 그림은 강의의 2-ply 트리예요. MAX가 A1, A2, A3 가운데 한 수를 두고 MIN이 응수하면 끝나요. 수 A1을 두면 닿는 노드를 A1 노드라고 부르고, 잎 아래에는 그 잎으로 가는 수의 이름(A11 등)을 적었어요. 잎의 숫자는 MAX가 얻는 효용이에요. 슬라이드는 MAX 노드를 △, MIN 노드를 ▽로 그려요."
+  ],
+  "viz": {
+    "title": "2-ply 트리의 minimax 값",
+    "frames": [
+      {
+        "say": "루트는 MAX가 둘 차례인 판이에요. A1, A2, A3 가운데 한 수를 두면 MIN이 둘 차례인 노드로 내려가요. 층 하나가 한 플라이예요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX", "mark": "now" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      },
+      {
+        "say": "MIN이 응수하면 맨 아래 잎에 닿아요. 잎은 터미널 노드이고 숫자는 MAX가 얻는 효용이에요. MAX는 큰 값을, MIN은 작은 값을 바라요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "now" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "now" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "now" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "now" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22", "mark": "now" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23", "mark": "now" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "now" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32", "mark": "now" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      },
+      {
+        "say": "A1 노드에서는 MIN이 골라요. 3, 12, 8 가운데 MAX에게 가장 나쁜 3으로 가요. 그래서 A1 노드의 값은 min(3, 12, 8) = 3이에요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "now" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11", "mark": "done" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      },
+      {
+        "say": "A2 노드에서도 MIN은 2, 4, 6 가운데 가장 작은 2로 가요. 값은 min(2, 4, 6) = 2예요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "2", "sub": "MIN", "mark": "now" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11", "mark": "done" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21", "mark": "done" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      },
+      {
+        "say": "A3 노드에는 가장 큰 잎 14가 있지만 고르는 쪽은 MIN이에요. MIN은 2로 가니 값은 min(14, 5, 2) = 2예요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11", "mark": "done" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21", "mark": "done" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33", "mark": "done" }
+        ]
+      },
+      {
+        "say": "루트는 MAX가 골라요. 자식 값 3, 2, 2 가운데 가장 큰 값을 주는 수를 두니 루트의 값은 max(3, 2, 2) = 3이에요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "3", "sub": "MAX", "mark": "now" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN", "mark": "done" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11", "mark": "done" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21", "mark": "done" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33", "mark": "done" }
+        ]
+      },
+      {
+        "say": "MAX의 최선 수는 값 3을 주는 A1이고, 그때 MIN의 최선 응수는 A11이에요. 양쪽이 최선을 다하면 게임은 이 길로 가요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "3", "sub": "MAX", "mark": "done" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "dim" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "dim" },
+          { "id": "A2", "at": [6, 2], "text": "2", "sub": "MIN", "mark": "dim" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "dim" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22", "mark": "dim" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23", "mark": "dim" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN", "mark": "dim" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "dim" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32", "mark": "dim" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1", "mark": "done" },
+          { "from": "A1", "to": "A11", "mark": "done" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "이 트리에서 루트(MAX)의 minimax 값은?",
+      "answer": 4,
+      "why": "MIN 노드의 값은 왼쪽부터 min(5, 1, 7) = 1, min(6, 4, 9) = 4, min(3, 8, 2) = 2예요. 루트는 그 가운데 최댓값 4예요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "5", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "1", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "7", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "6", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "9", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "3", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "8", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 트리에서 MAX가 두어야 할 수는?",
+      "choices": ["A1", "A2", "A3"],
+      "answer": 0,
+      "why": "가장 큰 잎 15는 A2 아래에 있지만 거기서 MIN은 1로 가요. MIN 노드의 값은 7, 1, 6이고 가장 큰 7을 주는 수는 A1이에요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "9", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "7", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "10", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "8", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "15", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "1", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "6", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "11", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "12", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림에서 잎 A12의 값만 12에서 1로 바뀌면 루트의 값은 얼마가 되나요?",
+      "choices": ["2", "3", "1", "12"],
+      "answer": 0,
+      "why": "A1 노드의 값이 min(3, 1, 8) = 1로 내려가요. 루트는 max(1, 2, 2) = 2가 되고, MAX의 최선 수도 A1이 아니게 돼요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "3", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "now" },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "2", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "6", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "터미널 노드의 값은 그 판에서 둘 차례인 선수의 입장에서 적는다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "터미널 노드의 값은 늘 MAX 입장의 효용이에요. 그래서 MAX는 큰 값을, MIN은 작은 값을 고르는 것으로 두 사람을 함께 다룰 수 있어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "MIN이 둘 차례인 노드의 값을 자식 값의 최솟값으로 정하는 이유는?",
+      "choices": [
+        "MIN이 실수할 것이라고 보기 때문",
+        "MIN도 최선을 다해 MAX의 값을 가장 작게 만드는 수를 둔다고 보기 때문",
+        "작은 값부터 계산해야 빨리 끝나기 때문",
+        "터미널 노드의 값이 0 이하이기 때문"
+      ],
+      "answer": 1,
+      "why": "값은 MAX 입장의 효용이에요. MIN에게 가장 좋은 수는 그 값을 가장 작게 만드는 수이고, minimax는 상대가 그 수를 둔다고 가정해요."
+    }
+  ]
+}

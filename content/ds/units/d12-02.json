@@ -1,0 +1,491 @@
+{
+  "id": "d12-02",
+  "title": "Dijkstra 알고리즘: 가까운 정점부터 확정하기",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "풀 문제는 **단일 출발점, 모든 도착점**(single source all destination)이에요. 방향 그래프와 출발점 하나가 주어지고 간선의 가중치가 모두 양수일 때, 출발점에서 나머지 모든 정점까지의 최단 경로를 구해요. 이것을 푸는 Dijkstra 알고리즘은 그때그때 가장 좋은 것을 골라 확정해 나가는 **탐욕 알고리즘**(greedy algorithm)이에요.",
+    "두 가지를 들고 다녀요. **S**는 최단 경로가 이미 정해진 정점들의 집합이고, 처음에는 출발점만 들어 있어요. **dist[w]**는 S에 없는 정점 w에 대해, 출발점에서 떠나 **S 안의 정점만 거쳐** w에 닿는 경로 가운데 가장 짧은 것의 길이예요. 그런 경로가 아직 없으면 ∞로 둬요. (강의 앞쪽에서는 distance, 뒤쪽에서는 dist라고 적는데 같은 것이에요.)",
+    "반복 한 번은 세 걸음이에요. 첫째, S 밖에서 dist가 가장 작은 정점 u를 **골라요**. 둘째, u를 S에 **넣어요**. 이때의 dist[u]가 u까지의 최단 거리로 확정돼요. 셋째, S 밖의 정점 w마다 `dist[u] + length(<u,w>)`가 dist[w]보다 작으면 dist[w]를 그 값으로 **고쳐요**. u가 S에 들어오면서 u를 거쳐 w로 가는 길이 새로 생겼기 때문이에요.",
+    "가장 작은 u를 바로 확정해도 되는 까닭은 이래요. u로 가는 다른 경로가 있다면 그 경로는 S를 벗어나면서 u가 아닌 S 밖의 정점 x를 먼저 밟아요. x까지만 해도 길이가 dist[x] 이상이고, dist[x]는 dist[u]보다 작지 않아요. 거기서 u까지 양수인 간선을 더 지나야 하니 dist[u]보다 짧을 수 없어요. 가중치가 양수라는 가정이 여기에 쓰여요.",
+    "이렇게 하면 최단 경로가 **길이가 짧은 것부터 차례로** 정해져요. S 밖에 고를 정점이 남지 않으면 끝나요."
+  ],
+  "viz": {
+    "title": "반복 한 번: 고르기, 넣기, 고치기",
+    "unit": "length 행렬은 n × n칸, dist와 s는 n칸씩. 여기서는 n = 8",
+    "space": "O(n²). 행렬이 n²칸이고 dist와 s는 O(n)",
+    "frames": [
+      {
+        "say": "출발점은 4예요. S = {4}. dist에는 4에서 간선 하나로 바로 닿는 길이를 적어요. 3은 1500, 5는 250이고 간선이 없는 곳은 ∞예요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1500", "idx": "3", "mark": "new" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "new" },
+              { "text": "∞", "idx": "6" },
+              { "text": "∞", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "mem": { "struct": 64, "extra": 16, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸" }
+      },
+      {
+        "say": "고르기: S 밖에서 dist가 가장 작은 정점을 찾아요. 250인 5예요. 이 정점을 u라고 해요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "now" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1500", "idx": "3" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "now" },
+              { "text": "∞", "idx": "6" },
+              { "text": "∞", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "5" }
+        ],
+        "mem": { "struct": 64, "extra": 17, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "넣기: 5로 가는 다른 길이 있다면 S를 벗어나는 첫 걸음이 3이어야 해요. 거기까지 벌써 1500이고 간선은 모두 양수라 250보다 짧을 수 없어요. dist[5]를 확정해요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "done", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "done" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1500", "idx": "3" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "done" },
+              { "text": "∞", "idx": "6" },
+              { "text": "∞", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "new" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "5" }
+        ],
+        "mem": { "struct": 64, "extra": 17, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "고치기: 5가 S에 들어왔으니 5를 거치는 길을 따져요. 3은 250 + 1000 = 1250. 적어 둔 1500보다 작으니 1250으로 고쳐요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "done", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "done" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1250", "idx": "3", "mark": "new" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "done" },
+              { "text": "∞", "idx": "6" },
+              { "text": "∞", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "5" }
+        ],
+        "mem": { "struct": 64, "extra": 17, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "6과 7은 길이 없었는데(∞) 5를 거치는 길이 생겼어요. 6은 250 + 900 = 1150, 7은 250 + 1400 = 1650이에요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "done", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "done" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "6", "text": "900", "arrow": true, "mark": "now" },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1250", "idx": "3" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "done" },
+              { "text": "1150", "idx": "6", "mark": "new" },
+              { "text": "1650", "idx": "7", "mark": "new" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "5" }
+        ],
+        "mem": { "struct": 64, "extra": 17, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "다음 반복도 똑같아요. S 밖에서 가장 작은 것은 1150인 6이에요. 3은 1250으로 줄었지만 6보다 커서 아직 확정하지 않아요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "done", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA", "mark": "now" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "done" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true, "mark": "now" },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1250", "idx": "3" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "done" },
+              { "text": "1150", "idx": "6", "mark": "now" },
+              { "text": "1650", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "6" }
+        ],
+        "mem": { "struct": 64, "extra": 17, "note": "length 행렬 8 × 8 = 64칸. 추가는 dist 8칸 + s 8칸 + 고른 정점 u 1칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "Dijkstra 알고리즘이 하는 일을 순서대로 누르세요. (뒤의 세 가지는 반복 한 번 안의 순서예요.)",
+      "items": [
+        "u를 S에 넣기",
+        "출발점을 S에 넣고, dist를 출발점에서 나가는 간선의 가중치로 채우기",
+        "S 밖의 정점 w마다 dist[u] + length(<u,w>)가 dist[w]보다 작으면 고치기",
+        "S 밖에서 dist가 가장 작은 정점 u 고르기"
+      ],
+      "answer": [
+        "출발점을 S에 넣고, dist를 출발점에서 나가는 간선의 가중치로 채우기",
+        "S 밖에서 dist가 가장 작은 정점 u 고르기",
+        "u를 S에 넣기",
+        "S 밖의 정점 w마다 dist[u] + length(<u,w>)가 dist[w]보다 작으면 고치기"
+      ],
+      "why": "먼저 출발점만 든 S와 dist를 준비해요. 그다음 가장 작은 u를 고르고, S에 넣고, u를 거치는 길로 dist를 고치는 일을 되풀이해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "dist[w]가 담고 있는 값은?",
+      "choices": ["출발점에서 w까지 가는 모든 경로의 길이를 더한 값", "출발점에서 w까지 지나는 간선의 수", "w에서 나가는 간선 가운데 가장 작은 가중치", "출발점에서 S 안의 정점만 거쳐 w에 닿는 경로 가운데 가장 짧은 길이"],
+      "answer": 3,
+      "why": "지금까지 확정한 정점(S)만 거쳐서 갈 수 있는 길 가운데 가장 짧은 길이예요. S가 커질수록 더 짧은 길이 생겨 줄어들 수 있어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림은 5를 S에 넣고 dist를 고친 뒤예요. 다음 반복에서 고르는 정점은?",
+      "choices": ["3", "0", "7", "6"],
+      "answer": 3,
+      "why": "S 밖의 dist는 3이 1250, 6이 1150, 7이 1650이고 나머지는 ∞예요. 가장 작은 6을 골라요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "done", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "done", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "done" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [3, 7],
+            "label": "dist",
+            "cells": [
+              { "text": "∞", "idx": "0" },
+              { "text": "∞", "idx": "1" },
+              { "text": "∞", "idx": "2" },
+              { "text": "1250", "idx": "3" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "250", "idx": "5", "mark": "done" },
+              { "text": "1150", "idx": "6" },
+              { "text": "1650", "idx": "7" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [3, 8],
+            "label": "s",
+            "cells": [
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "S = {4}이고 dist[3] = 1500, dist[5] = 250이에요. 5를 S에 넣었고 간선 <5,3>의 가중치는 1000이에요. dist[3]은 얼마가 되나요?",
+      "answer": 1250,
+      "why": "5를 거치는 길은 250 + 1000 = 1250이에요. 적어 둔 1500보다 작으니 1250으로 고쳐요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "가중치가 모두 양수라는 가정은 어디에 쓰이나요?",
+      "choices": ["S에 정점을 번호 순서로 넣는 근거", "그래프를 인접 행렬로 적을 수 있다는 근거", "모든 정점에 닿을 수 있다는 근거", "dist가 가장 작은 정점을 바로 확정해도 된다는 근거"],
+      "answer": 3,
+      "why": "다른 길은 더 먼 정점을 거친 뒤 양수를 더해야 해서 더 짧아질 수 없어요. 음수 간선이 있으면 이 말이 성립하지 않아요."
+    }
+  ]
+}

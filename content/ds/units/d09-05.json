@@ -191,22 +191,22 @@
     {
       "kind": "choice",
       "prompt": "LR 회전에서 새 부분 트리의 루트가 되는 노드는?",
-      "choices": ["A", "B (A의 왼쪽 자식)", "C (B의 오른쪽 자식)", "새로 넣은 노드 Y"],
-      "answer": 2,
+      "choices": ["A", "C (B의 오른쪽 자식)", "B (A의 왼쪽 자식)", "새로 넣은 노드 Y"],
+      "answer": 1,
       "why": "꺾인 모양에서는 가운데 값인 C가 올라가고 B와 A가 C의 왼쪽, 오른쪽 자식이 돼요."
     },
     {
       "kind": "choice",
       "prompt": "LR 회전에서 C의 왼쪽 부분 트리는 어디로 가나요?",
-      "choices": ["B의 오른쪽", "A의 왼쪽", "A의 오른쪽", "B의 왼쪽"],
-      "answer": 0,
+      "choices": ["B의 왼쪽", "A의 왼쪽", "A의 오른쪽", "B의 오른쪽"],
+      "answer": 3,
       "why": "C의 왼쪽 부분 트리는 B보다 크고 C보다 작아요. 그래서 B의 오른쪽에 붙어요. C의 오른쪽 부분 트리는 A의 왼쪽으로 가요."
     },
     {
       "kind": "choice",
       "prompt": "이 트리에 JAN 하나를 더 넣은 뒤의 루트는?",
-      "choices": ["MAY", "AUG", "MAR", "JAN"],
-      "answer": 2,
+      "choices": ["MAY", "MAR", "AUG", "JAN"],
+      "answer": 1,
       "why": "새 노드 JAN의 자리는 MAR의 왼쪽이고, MAY의 BF가 +2가 돼요. A=MAY, B=AUG, C=MAR인 LR 회전이라 C인 MAR가 루트가 돼요.",
       "show": {
         "nodes": [
@@ -227,8 +227,8 @@
     {
       "kind": "choice",
       "prompt": "LR 회전에서 새 노드가 C의 오른쪽에 들어갔어요. 회전 뒤의 BF는?",
-      "choices": ["A 0, B +1, C 0", "A -1, B 0, C 0", "셋 다 0", "A +1, B 0, C 0"],
-      "answer": 0,
+      "choices": ["A -1, B 0, C 0", "A 0, B +1, C 0", "셋 다 0", "A +1, B 0, C 0"],
+      "answer": 1,
       "why": "C의 오른쪽 부분 트리(한 층 높아진 쪽)는 A의 왼쪽으로 가서 A는 0이 돼요. B는 낮은 쪽인 C의 왼쪽 부분 트리를 오른쪽에 받아 +1이 돼요."
     }
   ]

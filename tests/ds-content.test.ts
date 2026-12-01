@@ -8,7 +8,7 @@ const units = Object.values(import.meta.glob<DsUnit>('../content/ds/units/*.json
 
 describe('데이터 구조 콘텐츠', () => {
   it('목록과 단원 파일이 서로 맞는다', () => {
-    expect(checkIndex(lecturesJson.lectures as DsLecture[], units)).toEqual([]);
+    expect(checkIndex(lecturesJson.lectures as DsLecture[], units, lecturesJson.unitTitles)).toEqual([]);
   });
 
   for (const u of units) {
