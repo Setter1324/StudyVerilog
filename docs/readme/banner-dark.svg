@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">KW STUDY SITE</title>
+  <desc id="desc">수업에서 배운 것을 눈으로 보며 다시 푸는 스터디 사이트. 왼쪽은 이름과 소개, 오른쪽은 Verilog의 블록 섬과 데이터 구조의 노드 그림이다.</desc>
+  <!-- README 배너 (어두운 테마). 색은 src/ui/tokens.css와 계획서 7.1·7.4의 값이다. 손으로 쓴 SVG이고 외부 파일을 쓰지 않는다. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233A"/>
+      <stop offset="1" stop-color="#0F1115"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="24" fill="url(#sky)"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="23.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+    <!-- 이름과 소개 -->
+    <text x="64" y="92" font-size="15" font-weight="700" letter-spacing="1.2" fill="#AEAEB4">VERILOG · 데이터 구조</text>
+    <text x="62" y="160" font-size="64" font-weight="800" letter-spacing="-1.5" fill="#F5F5F7"><tspan fill="#2997FF">KW</tspan> STUDY SITE</text>
+    <text x="64" y="206" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#F5F5F7">수업에서 배운 것을 눈으로 보며 다시 풀어요.</text>
+    <!-- 과목 알약 둘 -->
+    <rect x="64" y="234" width="210" height="40" rx="20" fill="#1C1D22" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <rect x="84" y="248" width="12" height="12" rx="3" fill="#FFB21F"/>
+    <text x="104" y="259" font-size="15" font-weight="600" fill="#F5F5F7">Verilog 블록 월드</text>
+    <rect x="286" y="234" width="210" height="40" rx="20" fill="#1C1D22" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <rect x="306" y="248" width="12" height="12" rx="3" fill="none" stroke="#2997FF" stroke-width="2.5"/>
+    <text x="326" y="259" font-size="15" font-weight="600" fill="#F5F5F7">데이터 구조 단계 그림</text>
+  </g>
+
+  <!-- Verilog: 블록 섬. 세 면(윗면, 왼쪽, 오른쪽)만, 외곽선과 그러데이션 없이 -->
+  <g transform="translate(820 200) scale(1.15) translate(-820 -200)">
+    <polygon points="820,150 852,166 820,182 788,166" fill="#9AD86C"/>
+    <polygon points="788,166 820,182 820,212 788,196" fill="#86BD68"/>
+    <polygon points="820,182 852,166 852,196 820,212" fill="#75A565"/>
+    <polygon points="788,166 820,182 788,198 756,182" fill="#F5E4B6"/>
+    <polygon points="756,182 788,198 788,228 756,212" fill="#D3C7A6"/>
+    <polygon points="788,198 820,182 820,212 788,228" fill="#B5AD99"/>
+    <polygon points="852,166 884,182 852,198 820,182" fill="#90D163"/>
+    <polygon points="820,182 852,198 852,228 820,212" fill="#7EB761"/>
+    <polygon points="852,198 884,182 884,212 852,228" fill="#6EA05F"/>
+    <polygon points="756,182 788,198 756,214 724,198" fill="#9AD86C"/>
+    <polygon points="724,198 756,214 756,244 724,228" fill="#86BD68"/>
+    <polygon points="756,214 788,198 788,228 756,244" fill="#75A565"/>
+    <polygon points="820,182 852,198 820,214 788,198" fill="#F5E4B6"/>
+    <polygon points="788,198 820,214 820,244 788,228" fill="#D3C7A6"/>
+    <polygon points="820,214 852,198 852,228 820,244" fill="#B5AD99"/>
+    <polygon points="884,182 916,198 884,214 852,198" fill="#9AD86C"/>
+    <polygon points="852,198 884,214 884,244 852,228" fill="#86BD68"/>
+    <polygon points="884,214 916,198 916,228 884,244" fill="#75A565"/>
+    <polygon points="788,198 820,214 788,230 756,214" fill="#90D163"/>
+    <polygon points="756,214 788,230 788,260 756,244" fill="#7EB761"/>
+    <polygon points="788,230 820,214 820,244 788,260" fill="#6EA05F"/>
+    <polygon points="852,198 884,214 852,230 820,214" fill="#F5E4B6"/>
+    <polygon points="820,214 852,230 852,260 820,244" fill="#D3C7A6"/>
+    <polygon points="852,230 884,214 884,244 852,260" fill="#B5AD99"/>
+    <polygon points="820,214 852,230 820,246 788,230" fill="#9AD86C"/>
+    <polygon points="788,230 820,246 820,276 788,260" fill="#86BD68"/>
+    <polygon points="820,246 852,230 852,260 820,276" fill="#75A565"/>
+    <polygon points="756,155 782,168 756,181 730,168" fill="#FFF3DC"/>
+    <polygon points="730,168 756,181 756,211 730,198" fill="#DBD3C6"/>
+    <polygon points="756,181 782,168 782,198 756,211" fill="#BCB8B4"/>
+    <polygon points="756,141 786,156 756,171 726,156" fill="#2FB7B1"/>
+    <polygon points="726,156 756,171 756,183 726,168" fill="#2CA1A2"/>
+    <polygon points="756,171 786,156 786,168 756,183" fill="#2A8E95"/>
+    <polygon points="884,177 890,180 884,183 878,180" fill="#9C6B45"/>
+    <polygon points="878,180 884,183 884,201 878,198" fill="#886148"/>
+    <polygon points="884,183 890,180 890,198 884,201" fill="#76584A"/>
+    <polygon points="884,145 902,154 884,163 866,154" fill="#58B866"/>
+    <polygon points="866,154 884,163 884,189 866,180" fill="#4FA263"/>
+    <polygon points="884,163 902,154 902,180 884,189" fill="#478E61"/>
+    <polygon points="820,170 836,178 820,186 804,178" fill="#FFB21F"/>
+    <polygon points="804,178 820,186 820,206 804,198" fill="#DB9D28"/>
+    <polygon points="820,186 836,178 836,198 820,206" fill="#BC8A2F"/>
+  </g>
+  <!-- 길 위의 상자는 값 1. 색과 모양에 글자를 함께 쓴다 -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" transform="translate(820 200) scale(1.15) translate(-820 -200)">
+    <rect x="806" y="132" width="28" height="26" rx="8" fill="#F5F5F7"/>
+    <polygon points="815,158 825,158 820,164" fill="#F5F5F7"/>
+    <text x="820" y="151" font-size="16" font-weight="800" text-anchor="middle" fill="#1D1D1F">1</text>
+  </g>
+
+  <!-- 데이터 구조: 평면 도식. 노드 상자와 간선. 40은 지금 보는 것(파랑), 35는 방금 생긴 것(주황 점선) -->
+  <g>
+    <g stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
+      <line x1="1110" y1="104" x2="1036" y2="140" />
+      <line x1="1110" y1="104" x2="1184" y2="140" />
+    </g>
+    <line x1="1184" y1="180" x2="1142" y2="216" stroke="#FFB21F" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="18" font-weight="700" text-anchor="middle">
+      <rect x="1078" y="64" width="64" height="40" rx="10" fill="#1C1D22" stroke="#8E8E93" stroke-width="2"/>
+      <text x="1110" y="90" fill="#F5F5F7">30</text>
+      <rect x="1004" y="140" width="64" height="40" rx="10" fill="#1C1D22" stroke="#8E8E93" stroke-width="2"/>
+      <text x="1036" y="166" fill="#F5F5F7">20</text>
+      <rect x="1147" y="135" width="74" height="50" rx="15" fill="none" stroke="#2997FF" stroke-opacity="0.25" stroke-width="4"/>
+      <rect x="1152" y="140" width="64" height="40" rx="10" fill="#1F3853" stroke="#2997FF" stroke-width="3"/>
+      <text x="1184" y="166" fill="#F5F5F7">40</text>
+      <rect x="1110" y="216" width="64" height="40" rx="10" fill="#4E3E21" stroke="#FFB21F" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <text x="1142" y="242" fill="#F5F5F7">35</text>
+    </g>
+    <circle cx="1216" cy="140" r="10" fill="#2997FF"/>
+    <polygon points="1213,135 1221,140 1213,145" fill="#0B1220"/>
+    <circle cx="1174" cy="216" r="10" fill="#FFB21F"/>
+    <path d="M1169 216h10M1174 211v10" stroke="#0B1220" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>
