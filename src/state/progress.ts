@@ -25,6 +25,13 @@ interface ProgressState {
   sound: boolean;
   /** 스테이지별 작성 중인 빈칸 값 (6.3 자동 저장) */
   drafts: Record<string, Record<string, string>>;
+  /** 데이터 구조 과목: 마지막으로 연 단원 id와 끝낸 단원 id. 과목마다 따로 적는다 (최종계획서 17.2) */
+  dsLast: string | null;
+  dsDone: Record<string, true>;
+  /** 마지막으로 공부한 과목. 과목 고르기에서 그 과목의 "이어서 하기"가 주 행동이 된다 */
+  subject: 'verilog' | 'ds' | null;
+  openUnit: (id: string) => void;
+  finishUnit: (id: string) => void;
   setDraft: (stage: string, values: Record<string, string>) => void;
   open: (id: string) => void;
   pass: (id: string) => void;
@@ -41,12 +48,17 @@ export const useProgress = create<ProgressState>()(
       peeked: {},
       sound: false,
       drafts: {},
+      dsLast: null,
+      dsDone: {},
+      subject: null,
+      openUnit: (id) => set((s) => (s.dsLast === id && s.subject === 'ds' ? s : { dsLast: id, subject: 'ds' })),
+      finishUnit: (id) => set((s) => (s.dsDone[id] ? s : { dsDone: { ...s.dsDone, [id]: true } })),
       setDraft: (stage, values) => set((s) => ({ drafts: { ...s.drafts, [stage]: values } })),
-      open: (id) => set({ last: id }),
+      open: (id) => set({ last: id, subject: 'verilog' }),
       pass: (id) => set((s) => ({ done: { ...s.done, [id]: true } })),
       peek: (id) => set((s) => (s.peeked[id] ? s : { peeked: { ...s.peeked, [id]: true } })),
       setSound: (on) => set({ sound: on }),
-      reset: () => set({ last: null, done: {}, peeked: {}, drafts: {} }),
+      reset: () => set({ last: null, done: {}, peeked: {}, drafts: {}, dsLast: null, dsDone: {}, subject: null }),
     }),
     {
       name: 'kwss-progress',

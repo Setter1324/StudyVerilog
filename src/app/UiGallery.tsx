@@ -16,15 +16,22 @@ import {
   type SignalValue,
   type ZoneId,
 } from '../ui';
+import { placeScene, viewBoxOf } from '../ds/layout';
+import { SAMPLE_SCENE } from '../ds/sample';
+import { describeScene, MARKS } from '../ds/text';
 import { buildCircuit, isLabel } from '../world/circuit';
 import { IsoSvg } from '../world/IsoSvg';
 import { SAMPLE_SCENES } from '../world/samples';
+import { Figure, Legend } from './ds/Figure';
 import s from './UiGallery.module.css';
 
 const VALUES: SignalValue[] = ['1', '0', 'x', 'z'];
 const ZONES: ZoneId[] = [1, 2, 3, 4, 5, 6];
 const STONES = Array.from({ length: 15 }, (_, i) => ({ id: `d${i + 1}`, no: `1-${i + 1}`, title: `스테이지 ${i + 1}` }));
 const STONES_DONE = { d1: true, d2: true, d3: true };
+// 데이터 구조 그림 견본: 한 번만 계산한다
+const DS_SAMPLE = placeScene(SAMPLE_SCENE);
+const DS_SAMPLE_VIEW = viewBoxOf([DS_SAMPLE]);
 
 /** 컴포넌트 보기 (#/ui). 최종계획서 7.7의 11개를 한 화면에 모은다. */
 export function UiGallery() {
@@ -171,6 +178,18 @@ export function UiGallery() {
             );
           })}
         </div>
+      </section>
+
+      <section className={s.section}>
+        <h2 className={s.h2}>데이터 구조 그림</h2>
+        <p className={s.muted}>
+          노드와 간선(화살표, 글자, 마주 보는 화살표, 자기 자신으로), 가로 띠와 세로 띠, 이름표, 넓은 노드, 순서 번호, 표시 여섯 가지. 9강
+          콘텐츠에 아직 없는 것도 형식에 있어서 한 장에 모은 견본이에요(최종계획서 17.2).
+        </p>
+        <figure className={s.dsCard} data-sample="ds">
+          <Figure placed={DS_SAMPLE} view={DS_SAMPLE_VIEW} title={`데이터 구조 그림 견본. ${describeScene(SAMPLE_SCENE)}`} />
+          <Legend marks={MARKS} />
+        </figure>
       </section>
 
       <section className={s.section}>

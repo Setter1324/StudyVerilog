@@ -1,0 +1,8 @@
+.code {
+  padding: 1px 6px;
+  border-radius: var(--radius-chip);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}

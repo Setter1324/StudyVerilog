@@ -1,11 +1,12 @@
 import { Fragment, useMemo } from 'react';
-import { STAGES, stageById, stagesOf, SUBJECT, TYPE_NAMES, ZONES, zoneById, type StageMeta } from '../state/content';
-import { storageAvailable, useProgress } from '../state/progress';
+import { pickNext, STAGES, stageById, stagesOf, SUBJECT, TYPE_NAMES, ZONES, zoneById } from '../state/content';
+import { useProgress } from '../state/progress';
 import { Button, Card, Chip, ProgressBar, ValueBadge, ZonePin, type SignalValue } from '../ui';
 import { buildIsland, buildValueSprite } from '../world/island';
 import { IsoSvg } from '../world/IsoSvg';
 import { Walkers } from '../world/Walkers';
 import type { WalkerKind } from '../world/walkers';
+import { Footer } from './Footer';
 import s from './Home.module.css';
 import { TopBar } from './TopBar';
 
@@ -34,27 +35,6 @@ const VALUE_NOTES: Record<SignalValue, string> = {
 
 function go(hash: string) {
   window.location.hash = hash;
-}
-
-/** 이어서 할 스테이지: 마지막으로 연 것, 그 구역을 다 끝냈으면 다음 구역의 첫 스테이지 (5.2) */
-function pickNext(
-  last: string | null,
-  done: Record<string, true>,
-  peeked: Record<string, true> = {},
-): { stage: StageMeta; firstVisit: boolean; allDone: boolean } {
-  const first = STAGES[0]!;
-  if (!last) return { stage: first, firstVisit: true, allDone: false };
-  const cur = stageById(last) ?? first;
-  const zoneStages = stagesOf(cur.zone);
-  if (zoneStages.every((st) => done[st.id])) {
-    const nextZone = zoneById(cur.zone + 1);
-    const nextFirst = nextZone?.ready ? stagesOf(nextZone.id)[0] : undefined;
-    if (nextFirst) return { stage: nextFirst, firstVisit: false, allDone: false };
-    // 다시 풀기: 정답을 보고 통과한 스테이지가 있으면 그것부터 (게이트 입구 계획 7장)
-    const retry = zoneStages.find((st) => peeked[st.id]) ?? cur;
-    return { stage: retry, firstVisit: false, allDone: true };
-  }
-  return { stage: cur, firstVisit: false, allDone: false };
 }
 
 /** 코드 미리보기 한 줄. {{…}}는 빈칸으로 강조한다 */
@@ -247,16 +227,7 @@ export function Home() {
           </ul>
         </section>
       </main>
-      <footer className={s.footer}>
-        <span>COM&apos;s 부원 프로젝트</span>
-        <span>{storageAvailable ? '진행도는 이 브라우저에만 저장돼요' : '이 브라우저에서는 진행도가 저장되지 않아요'}</span>
-        <a href="https://coms.kw.ac.kr" target="_blank" rel="noreferrer">
-          COM&apos;s Apps
-        </a>
-        <a href="https://github.com/Setter1324/StudyVerilog" target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-      </footer>
+      <Footer />
     </div>
   );
 }

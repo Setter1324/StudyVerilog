@@ -1,0 +1,215 @@
+/* 단원의 그림: 왼쪽에 그림·자막·재생 바, 오른쪽에 메모리 칸. 좁으면 미디어 쿼리 없이 아래로 접힌다 */
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-gap);
+}
+
+.main {
+  flex: 999 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* 그림 자리. 그림은 폭에 맞춰 통째로 줄어든다 */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px clamp(6px, 2vw, 20px) 12px;
+  background: var(--surface-soft);
+}
+
+.captionBox {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+}
+
+.caption {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* 다른 단계의 자막: 보이지 않고 자리만 차지한다 */
+.ghost {
+  visibility: hidden;
+}
+
+.transport {
+  margin-top: auto;
+}
+
+.stepNo {
+  min-width: 6.5em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 메모리 칸 */
+.mem {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.memTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.memTitle span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.count {
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
+}
+
+/* 앞 단계에서 달라진 숫자: 바탕, 테두리, 세모와 +N 글자로 알린다 */
+.changed {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.count dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.count dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.count b {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.keyStruct,
+.keyExtra {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.keyExtra {
+  background: repeating-linear-gradient(135deg, var(--ds-mem-extra) 0 3px, color-mix(in srgb, var(--ds-mem-extra), var(--world-shade) 30%) 3px 5px);
+}
+
+.delta {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: memPop 360ms var(--ease-ui);
+}
+
+.down {
+  color: var(--muted);
+}
+
+@keyframes memPop {
+  0% {
+    transform: scale(1.5);
+  }
+}
+
+.memBar {
+  display: flex;
+  height: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.barStruct,
+.barExtra {
+  height: 100%;
+  transition: width var(--dur-ui) var(--ease-ui);
+}
+
+.barStruct {
+  background: var(--accent);
+}
+
+.barExtra {
+  background: repeating-linear-gradient(135deg, var(--ds-mem-extra) 0 4px, color-mix(in srgb, var(--ds-mem-extra), var(--world-shade) 30%) 4px 7px);
+}
+
+.memNote {
+  margin: 0;
+  min-height: 3em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}

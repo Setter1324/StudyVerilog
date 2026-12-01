@@ -1,27 +1,47 @@
-// 해시 라우팅: GitHub Pages와 COM's 하위 경로 어디서나 새로고침이 깨지지 않는다. (최종계획서 4장)
+// 해시 라우팅: GitHub Pages와 COM's 하위 경로 어디서나 새로고침이 깨지지 않는다. (최종계획서 4장, 17.2)
 export type Route =
-  | { name: 'home' }
+  /** 과목 고르기(#/) */
+  | { name: 'subjects' }
+  /** Verilog 첫 화면(#/verilog). v1.5까지의 #/ */
+  | { name: 'verilog' }
   | { name: 'stages' }
   /** ms: 개발용. 실행한 뒤 대본의 그 위치(ms)를 그리고 멈춘다(#/play/v1-04?ms=5400, 순차 재생 계획 10장) */
   | { name: 'play'; id: string; ms?: number }
   /** 자유 Verilog(연습장, 순차 재생과 게이트 입구 계획 8.1) */
   | { name: 'free' }
   | { name: 'guide' }
+  /** 데이터 구조 강의 목록(#/ds) */
+  | { name: 'ds' }
+  /** 데이터 구조 단원(#/ds/d09-04). step: 개발용. 그 단계(화면의 "3 / 18 단계"처럼 1부터 센다)를 그리고 멈춘다 */
+  | { name: 'dsUnit'; id: string; step?: number }
   | { name: 'ui' }
   | { name: 'notFound' };
+
+/** ? 뒤에서 key=숫자를 읽는다. 없거나 숫자가 아니면 undefined */
+function queryNumber(query: string, key: string, pattern: string): number | undefined {
+  const v = new RegExp(`(?:^|&)${key}=(${pattern})(?:&|$)`).exec(query)?.[1];
+  return v === undefined ? undefined : Number(v);
+}
 
 export function parseHash(hash: string): Route {
   const [rawPath = '', query = ''] = hash.split('?');
   const path = rawPath.replace(/^#\/?/, '').replace(/\/+$/, '');
-  if (path === '') return { name: 'home' };
+  if (path === '') return { name: 'subjects' };
+  if (path === 'verilog') return { name: 'verilog' };
   if (path === 'stages') return { name: 'stages' };
   if (path === 'free') return { name: 'free' };
   if (path === 'guide') return { name: 'guide' };
+  if (path === 'ds') return { name: 'ds' };
   if (path === 'ui') return { name: 'ui' }; // 컴포넌트 보기 (개발용, 메뉴에 없다)
   const play = /^play\/([A-Za-z0-9_-]+)$/.exec(path);
   if (play?.[1]) {
-    const ms = /(?:^|&)ms=(\d+(?:\.\d+)?)(?:&|$)/.exec(query)?.[1];
-    return ms === undefined ? { name: 'play', id: play[1] } : { name: 'play', id: play[1], ms: Number(ms) };
+    const ms = queryNumber(query, 'ms', '\\d+(?:\\.\\d+)?');
+    return ms === undefined ? { name: 'play', id: play[1] } : { name: 'play', id: play[1], ms };
+  }
+  const unit = /^ds\/([A-Za-z0-9_-]+)$/.exec(path);
+  if (unit?.[1]) {
+    const step = queryNumber(query, 'step', '\\d+');
+    return step === undefined || step < 1 ? { name: 'dsUnit', id: unit[1] } : { name: 'dsUnit', id: unit[1], step };
   }
   return { name: 'notFound' };
 }
