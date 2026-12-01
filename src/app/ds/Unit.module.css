@@ -155,3 +155,16 @@
   margin: 0 auto;
   padding: 40px clamp(20px, 4vw, 56px);
 }
+
+/* 본문을 받는 동안과 받지 못했을 때 */
+.loading {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-gap);
+  margin: 28px 0 0;
+  color: var(--muted);
+}
+
+.loading p {
+  margin: 0;
+}

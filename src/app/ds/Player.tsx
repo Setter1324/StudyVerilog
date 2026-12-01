@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { layoutSteps, settledMs, stepAt, type StepView, type Timing } from '../../ds/clock';
 import { placeScene, tween, viewBoxOf } from '../../ds/layout';
-import { deltaText, memAt, type MemView } from '../../ds/mem';
+import { deltaText, memAt, memRows, type MemView } from '../../ds/mem';
 import { describeScene, marksUsed } from '../../ds/text';
 import type { DsViz } from '../../ds/types';
 import { posAt, type PlayBase } from '../../world/beat';
@@ -23,46 +23,54 @@ function Delta({ d, step }: { d: number; step: number }) {
   );
 }
 
-/** 메모리 칸: 구조가 쓰는 칸과 연산 중에 더 쓰는 칸을 단계마다 숫자로 보여 준다 (최종계획서 17.1) */
-function MemPanel({ mem, unit, space, step }: { mem: MemView | null; unit?: string; space?: string; step: number }) {
+/**
+ * 메모리 칸: 구조가 쓰는 칸과 연산 중에 더 쓰는 칸을 단계마다 숫자로 보여 준다 (최종계획서 17.1)
+ * @param rows 이 그림이 보일 줄(src/ds/mem.ts의 memRows). 그림 전체로 정해서 단계마다 줄이 바뀌지 않는다
+ */
+function MemPanel({ mem, rows, unit, space, step }: { mem: MemView | null; rows: { any: boolean; struct: boolean }; unit?: string; space?: string; step: number }) {
+  // 숫자도, 세는 법도, 공간 복잡도도 없는 그림은 메모리 칸이 없다
+  if (!rows.any && !unit && !space) return null;
   return (
     <aside className={s.mem} aria-label="메모리">
       <h3 className={s.memTitle}>
         메모리 <span>칸 수</span>
       </h3>
-      {mem ? (
-        <>
-          <dl className={s.counts} aria-live="polite">
-            <div className={mem.dStruct !== 0 ? `${s.count} ${s.changed}` : s.count}>
-              <dt>
-                <i className={s.keyStruct} aria-hidden="true" />
-                구조가 쓰는 칸
-              </dt>
-              <dd>
-                <b>{mem.struct}</b>칸 <Delta d={mem.dStruct} step={step} />
-              </dd>
+      {rows.any &&
+        (mem ? (
+          <>
+            <dl className={s.counts} aria-live="polite">
+              {rows.struct && (
+                <div className={mem.dStruct !== 0 ? `${s.count} ${s.changed}` : s.count}>
+                  <dt>
+                    <i className={s.keyStruct} aria-hidden="true" />
+                    구조가 쓰는 칸
+                  </dt>
+                  <dd>
+                    <b>{mem.struct}</b>칸 <Delta d={mem.dStruct} step={step} />
+                  </dd>
+                </div>
+              )}
+              <div className={mem.dExtra !== 0 ? `${s.count} ${s.changed}` : s.count}>
+                <dt>
+                  <i className={s.keyExtra} aria-hidden="true" />더 쓰는 칸
+                </dt>
+                <dd>
+                  <b>{mem.extra}</b>칸 <Delta d={mem.dExtra} step={step} />
+                </dd>
+              </div>
+            </dl>
+            {/* 막대의 눈금은 이 그림에서 가장 많이 쓸 때의 칸 수다 */}
+            <div className={s.memBar} aria-hidden="true">
+              {rows.struct && <span className={s.barStruct} style={{ width: `${(mem.struct / mem.max) * 100}%` }} />}
+              <span className={s.barExtra} style={{ width: `${(mem.extra / mem.max) * 100}%` }} />
             </div>
-            <div className={mem.dExtra !== 0 ? `${s.count} ${s.changed}` : s.count}>
-              <dt>
-                <i className={s.keyExtra} aria-hidden="true" />더 쓰는 칸
-              </dt>
-              <dd>
-                <b>{mem.extra}</b>칸 <Delta d={mem.dExtra} step={step} />
-              </dd>
-            </div>
-          </dl>
-          {/* 막대의 눈금은 이 그림에서 가장 많이 쓸 때의 칸 수다 */}
-          <div className={s.memBar} aria-hidden="true">
-            <span className={s.barStruct} style={{ width: `${(mem.struct / mem.max) * 100}%` }} />
-            <span className={s.barExtra} style={{ width: `${(mem.extra / mem.max) * 100}%` }} />
-          </div>
-          <p className={s.memNote}>{mem.note ? <Rich text={mem.note} /> : ' '}</p>
-        </>
-      ) : (
-        <p className={s.memNote}>이 단계에는 메모리 숫자가 없어요.</p>
-      )}
+            <p className={s.memNote}>{mem.note ? <Rich text={mem.note} /> : '\u00a0'}</p>
+          </>
+        ) : (
+          <p className={s.memNote}>이 단계에는 메모리 숫자가 없어요.</p>
+        ))}
       {(unit || space) && (
-        <dl className={s.facts}>
+        <dl className={rows.any ? s.facts : `${s.facts} ${s.factsOnly}`}>
           {unit && (
             <div>
               <dt>칸 세는 법</dt>
@@ -97,6 +105,7 @@ export function Player({ viz, devStep }: { viz: DsViz; devStep?: number }) {
   const placed = useMemo(() => frames.map(placeScene), [frames]);
   const view = useMemo(() => viewBoxOf(placed), [placed]);
   const marks = useMemo(() => marksUsed(frames), [frames]);
+  const rows = useMemo(() => memRows(frames), [frames]);
   const timing = useMemo<Timing>(() => layoutSteps(frames.map((f) => f.say), { reduced }), [frames, reduced]);
 
   /** 대본 위의 위치(ms). 재생 중에는 화면의 그림이 바뀔 때만 갱신한다 */
@@ -274,7 +283,7 @@ export function Player({ viz, devStep }: { viz: DsViz; devStep?: number }) {
           </div>
         </div>
       </div>
-      <MemPanel mem={mem} unit={viz.unit} space={viz.space} step={v.step} />
+      <MemPanel mem={mem} rows={rows} unit={viz.unit} space={viz.space} step={v.step} />
     </div>
   );
 }

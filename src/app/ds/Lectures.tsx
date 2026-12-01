@@ -1,6 +1,6 @@
 import { lectureCount, pickResume, subjectCount, unitNo } from '../../ds/progress';
 import type { DsLecture } from '../../ds/types';
-import { lectureOf, LECTURES, unitById } from '../../state/dsContent';
+import { lectureOf, LECTURES, unitTitle } from '../../state/dsContent';
 import { useProgress } from '../../state/progress';
 import { Button, Card, Chip, ProgressBar } from '../../ui';
 import { Footer } from '../Footer';
@@ -33,7 +33,7 @@ function LectureRow({ lecture, done, current }: { lecture: DsLecture; done: Reco
               <li key={id}>
                 <a className={s.unit} href={`#/ds/${id}`}>
                   <span className={s.unitNo}>{unitNo(id)}</span>
-                  <span className={s.unitTitle}>{unitById(id)?.title ?? id}</span>
+                  <span className={s.unitTitle}>{unitTitle(id)}</span>
                   <span className={s.state}>{done[id] ? '✓ 완료' : ''}</span>
                 </a>
               </li>
@@ -50,8 +50,8 @@ export function Lectures() {
   const last = useProgress((p) => p.dsLast);
   const done = useProgress((p) => p.dsDone);
   const resume = pickResume(LECTURES, last, done);
-  const unit = resume.unit ? unitById(resume.unit) : undefined;
-  const lecture = unit ? lectureOf(unit.id) : undefined;
+  const unit = resume.unit;
+  const lecture = unit ? lectureOf(unit) : undefined;
   const total = subjectCount(LECTURES, done);
   const groups = (['mid', 'final'] as const).map((exam) => ({ exam, list: LECTURES.filter((l) => l.exam === exam) })).filter((g) => g.list.length > 0);
   const range = (list: DsLecture[]) => (list.length > 1 ? `${list[0]!.no}~${list[list.length - 1]!.no}강` : `${list[0]!.no}강`);
@@ -69,17 +69,17 @@ export function Lectures() {
           {unit && lecture && (
             <Card variant="hero" as="section" className={s.continue} aria-labelledby="continue-title">
               <span className={s.eyebrow}>
-                {lecture.no}강 {lecture.title} · 단원 {lecture.units.indexOf(unit.id) + 1} / {lecture.units.length}
+                {lecture.no}강 {lecture.title} · 단원 {lecture.units.indexOf(unit) + 1} / {lecture.units.length}
               </span>
               <h2 id="continue-title" className={s.continueTitle}>
-                {unit.title}
+                {unitTitle(unit)}
               </h2>
               {resume.firstVisit ? (
                 <p className={s.count}>단원 {total.total}개</p>
               ) : (
                 <ProgressBar value={total.done} max={total.total} label="데이터 구조 진행" />
               )}
-              <Button onClick={() => go(`#/ds/${unit.id}`)}>{resume.firstVisit ? '시작하기' : resume.allDone ? '다시 보기' : '이어서 하기'}</Button>
+              <Button onClick={() => go(`#/ds/${unit}`)}>{resume.firstVisit ? '시작하기' : resume.allDone ? '다시 보기' : '이어서 하기'}</Button>
             </Card>
           )}
         </div>

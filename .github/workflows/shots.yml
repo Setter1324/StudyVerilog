@@ -37,6 +37,8 @@ jobs:
           shot ds-unit-04-1366 1366,2700 '#/ds/d09-04?step=2'
           shot ds-unit-06-1366 1366,2900 '#/ds/d09-06?step=12'
           shot ds-unit-390 390,3500 '#/ds/d09-06?step=12'
+          shot ds-unit-12-1366 1366,2900 '#/ds/d12-05?step=5'
+          shot ds-unit-15-1366 1366,2900 '#/ds/d15-01?step=4'
           shot ui-1366 1366,3900 '#/ui'
           shot play-1366 1366,1000 '#/play/v1-01'
           shot play-390 390,1800 '#/play/v1-01'

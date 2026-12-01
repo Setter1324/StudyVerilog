@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import lecturesJson from '../content/ds/lectures.json';
-import { deltaText, memAt } from '../src/ds/mem';
+import { deltaText, memAt, memRows } from '../src/ds/mem';
 import { lectureCount, lectureOf, nextUnit, pickResume, subjectCount, unitNo, unitOrder } from '../src/ds/progress';
 import type { DsLecture } from '../src/ds/types';
 
@@ -82,6 +82,15 @@ describe('메모리 칸', () => {
     expect(memAt(frames, 2)).toBeNull();
     expect(memAt(frames, 3)).toMatchObject({ dStruct: 0, dExtra: -2 });
     expect(memAt(frames, 9)).toBeNull();
+  });
+
+  it('보일 줄은 그림 전체로 정한다: mem이 없으면 숫자가 없고, 구조가 늘 0이면 그 줄이 없다', () => {
+    expect(memRows(frames)).toEqual({ any: true, struct: true });
+    expect(memRows([{}, {}])).toEqual({ any: false, struct: false });
+    // 탐색처럼 구조가 따로 없는 그림
+    expect(memRows([{ mem: { struct: 0, extra: 1 } }, {}, { mem: { struct: 0, extra: 3 } }])).toEqual({ any: true, struct: false });
+    // 빈 구조에서 시작해 자라는 그림은 0인 단계에도 줄이 있다
+    expect(memRows([{ mem: { struct: 0, extra: 0 } }, { mem: { struct: 4, extra: 0 } }])).toEqual({ any: true, struct: true });
   });
 
   it('달라진 만큼을 글로', () => {
