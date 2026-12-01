@@ -9,12 +9,20 @@ export interface DsLecture {
   /** 목록에 보일 한 줄 */
   topics: string;
   exam: 'mid' | 'final';
-  /**
-   * 1부(개념) 단원. 이 순서로 푼다. 비어 있으면 "준비 중".
-   * 제목을 여기에도 적는다. 목록 화면이 단원 본문(모두 합쳐 2MB가 넘는다)을 읽지 않아도 되게 하려는 것이다.
-   * 본문은 단원을 열 때 불러온다.
-   */
-  units: { id: string; title: string }[];
+  /** 1부(개념) 단원 id. 이 순서로 푼다. 비어 있으면 "준비 중" */
+  units: string[];
+}
+
+/**
+ * content/ds/lectures.json 전체.
+ * unitTitles는 단원 id → 제목이다. 목록 화면이 단원 본문(모두 합쳐 2MB가 넘는다)을 읽지 않고도
+ * 제목을 보여 줄 수 있게 여기에도 적는다. 본문은 단원을 열 때 불러오면 된다.
+ */
+export interface DsIndex {
+  subject: string;
+  note: string;
+  lectures: DsLecture[];
+  unitTitles: Record<string, string>;
 }
 
 /** 단원 하나 = 개념 하나. 개념 글 → 그림 → 퀴즈 순서로 보여 준다 */
@@ -108,7 +116,7 @@ export interface DsStrip {
 export interface DsCell {
   /** 빈 칸은 '' */
   text: string;
-  /** 칸 밖에 적는 작은 글자. 가로 띠는 칸 위, 세로 띠는 칸 왼쪽. 인덱스 말고 깊이, 비용, 이름("j=2")도 온다 */
+  /** 칸 밖에 적는 작은 글자. 가로 띠는 칸 아래, 세로 띠는 칸 왼쪽. 인덱스 말고 깊이, 비용, 이름("j=2")도 온다 */
   idx?: string;
   mark?: DsMark;
   order?: number;

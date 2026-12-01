@@ -76,6 +76,8 @@ export function checkUnit(u: DsUnit): string[] {
       if (new Set(q.answer).size !== q.answer.length) out.push(`${where}: answer에 같은 것이 두 번 나온다`);
       if (q.items) {
         if ([...q.items].sort().join('\n') !== [...q.answer].sort().join('\n')) out.push(`${where}: answer는 items를 늘어놓은 것이어야 한다`);
+        // 화면은 items를 적힌 순서대로 보여 준다. 답과 같은 순서면 문제가 되지 않는다
+        else if (q.items.join('\n') === q.answer.join('\n')) out.push(`${where}: items가 answer와 같은 순서다(섞어서 적는다)`);
       } else {
         const ids = q.show ? sceneIds(q.show) : [];
         if (q.answer.some((id) => !ids.includes(id))) out.push(`${where}: answer의 id가 show에 없다`);
@@ -87,8 +89,8 @@ export function checkUnit(u: DsUnit): string[] {
   return out;
 }
 
-/** 목록과 단원 파일이 서로 맞는가 */
-export function checkIndex(lectures: DsLecture[], units: DsUnit[]): string[] {
+/** 목록과 단원 파일이 서로 맞는가. titles(단원 id → 제목)를 주면 파일의 제목과 같은지도 본다 */
+export function checkIndex(lectures: DsLecture[], units: DsUnit[], titles?: Record<string, string>): string[] {
   const out: string[] = [];
   const have = new Map(units.map((u) => [u.id, u.title]));
   const listed = new Set<string>();
@@ -96,14 +98,17 @@ export function checkIndex(lectures: DsLecture[], units: DsUnit[]): string[] {
     if (l.id !== `d${String(l.no).padStart(2, '0')}`) out.push(`강의 id "${l.id}"와 no ${l.no}가 다르다`);
     if (blank(l.title) || blank(l.topics)) out.push(`${l.id}: title이나 topics가 비었다`);
     if (l.exam !== 'mid' && l.exam !== 'final') out.push(`${l.id}: exam`);
-    for (const { id, title } of l.units) {
+    for (const id of l.units) {
       if (!id.startsWith(`${l.id}-`)) out.push(`${l.id}: 단원 ${id}는 이 강의 것이 아니다`);
       if (!have.has(id)) out.push(`${l.id}: 단원 ${id}의 파일이 없다`);
-      else if (have.get(id) !== title) out.push(`${l.id}: 단원 ${id}의 제목이 파일과 다르다`);
       if (listed.has(id)) out.push(`단원 ${id}가 목록에 두 번 있다`);
       listed.add(id);
     }
   }
-  for (const id of have.keys()) if (!listed.has(id)) out.push(`단원 ${id}가 목록에 없다`);
+  for (const [id, title] of have) {
+    if (!listed.has(id)) out.push(`단원 ${id}가 목록에 없다`);
+    if (titles && titles[id] !== title) out.push(`unitTitles의 ${id} 제목이 파일과 다르다`);
+  }
+  for (const id of Object.keys(titles ?? {})) if (!have.has(id)) out.push(`unitTitles에 없는 단원 ${id}가 있다`);
   return out;
 }
