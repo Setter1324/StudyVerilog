@@ -61,6 +61,26 @@ describe('격자 자리 → 화면 좌표', () => {
     expect(p.labels[0]).toMatchObject({ text: '표', anchor: 'middle' });
   });
 
+  it('위아래로 쌓은 가로 띠(행렬): 윗줄의 번호는 칸 위에 적어 아랫줄과 겹치지 않는다', () => {
+    const row = (id: string, y: number, idx: boolean) => ({ id, at: [1, y] as [number, number], cells: ['0', '1', '0'].map((text, i) => (idx ? { text, idx: String(i) } : { text })) });
+    const p = placeScene({ strips: [row('r0', 0, true), row('r1', 1, false), row('r2', 2, false)], tags: [{ text: 'j', to: 'r0:1' }] });
+    const cell = (key: string) => p.boxes.find((b) => b.key === key)!;
+    expect(cell('r0:0').idxAt).toBe('above');
+    // 이름표는 그 번호 위를 가리킨다
+    expect(p.tags[0]!.y).toBeLessThan(cell('r0:1').y - STRIP_H / 2);
+    // 번호 자리만큼 그림 틀이 위로 넓어진다
+    const plain = placeScene({ strips: [row('r0', 0, false), row('r1', 1, false)] });
+    expect(placeScene({ strips: [row('r0', 0, true), row('r1', 1, false)] }).extent.y0).toBeLessThan(plain.extent.y0);
+    // 혼자 있는 띠, 맨 아랫줄, 옆으로 비켜 있는 띠는 그대로 아래에 적는다
+    expect(box({ strips: [row('a', 0, true)] }, 'a:0').idxAt).toBe('below');
+    expect(placeScene({ strips: [row('r0', 0, false), row('r1', 1, true)] }).boxes.find((b) => b.key === 'r1:0')!.idxAt).toBe('below');
+    const apart = placeScene({ strips: [row('a', 0, true), { ...row('b', 1, false), at: [6, 1] }] });
+    expect(apart.boxes.find((b) => b.key === 'a:0')!.idxAt).toBe('below');
+    // 위에도 아래에도 띠가 있는 가운데 줄은 아래에 둔다(위로 올려도 겹친다)
+    const mid = placeScene({ strips: [row('r0', 0, false), row('r1', 1, true), row('r2', 2, false)] });
+    expect(mid.boxes.find((b) => b.key === 'r1:0')!.idxAt).toBe('below');
+  });
+
   it('긴 글자는 상자에 맞게 줄인다', () => {
     expect(fitFont('A', 40, FONT.box)).toBe(FONT.box);
     expect(fitFont('SEPTEMBER', 40, FONT.box)).toBeLessThan(FONT.box);

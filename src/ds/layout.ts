@@ -23,6 +23,8 @@ export const TAG_TIP = 5;
 const BADGE_OUT = 8;
 /** 노드 아래 작은 글씨(sub)가 상자 아래로 나가는 만큼 */
 export const SUB_DROP = 10;
+/** 칸 위에 적는 번호가 차지하는 높이 */
+export const IDX_ABOVE = FONT.idx + 5;
 /** 간선 끝과 상자 사이의 틈 */
 const EDGE_GAP = 2;
 /** 자기 자신으로 돌아오는 간선(고리)의 반지름. 상자의 오른쪽 위 모서리를 중심으로 돈다 */
@@ -47,9 +49,9 @@ export interface PBox extends Rect {
   font: number;
   /** 노드 아래 작은 글씨 */
   sub?: string;
-  /** 칸 밖에 적는 번호. 가로 띠는 아래, 세로 띠는 왼쪽 */
+  /** 칸 밖에 적는 번호. 가로 띠는 아래, 세로 띠는 왼쪽. 바로 아래에 다른 띠가 쌓여 있으면 위(행렬의 열 번호) */
   idx?: string;
-  idxAt?: 'below' | 'left';
+  idxAt?: 'below' | 'left' | 'above';
   mark?: DsMark;
   order?: number;
   opacity: number;
@@ -241,6 +243,15 @@ export function placeScene(scene: DsScene): Placed {
     }
   };
 
+  // 가로 띠가 위아래로 쌓여 있으면(행렬, 나란한 표) 윗줄의 번호가 아랫줄과 겹친다.
+  // 바로 아래에 다른 가로 띠가 붙어 있고 위는 비어 있는 띠는 번호를 칸 위에 적는다
+  const flat = (scene.strips ?? []).filter((t) => !t.vertical);
+  const stacked = (a: (typeof flat)[number], b: (typeof flat)[number]) => {
+    const dy = b.at[1] - a.at[1];
+    return dy > 0 && dy <= 1.001 && a.at[0] < b.at[0] + b.cells.length && b.at[0] < a.at[0] + a.cells.length;
+  };
+  const idxAbove = new Set(flat.filter((t) => flat.some((u) => stacked(t, u)) && !flat.some((u) => stacked(u, t))).map((t) => t.id));
+
   for (const t of scene.strips ?? []) {
     const cells: PBox[] = t.cells.map((c, i) => {
       const gx = t.at[0] + (t.vertical ? 0 : i);
@@ -258,7 +269,7 @@ export function placeScene(scene: DsScene): Placed {
       };
       if (c.idx !== undefined) {
         b.idx = c.idx;
-        b.idxAt = t.vertical ? 'left' : 'below';
+        b.idxAt = t.vertical ? 'left' : idxAbove.has(t.id) ? 'above' : 'below';
       }
       if (c.mark) b.mark = c.mark;
       if (c.order !== undefined) b.order = c.order;
@@ -272,6 +283,7 @@ export function placeScene(scene: DsScene): Placed {
       if (b.idx !== undefined) {
         const w = textEm(b.idx) * FONT.idx;
         if (t.vertical) grow(b.x - b.w / 2 - 6 - w, b.y, b.x, b.y);
+        else if (b.idxAt === 'above') grow(b.x - w / 2, b.y - b.h / 2 - IDX_ABOVE, b.x + w / 2, b.y);
         else grow(b.x - w / 2, b.y, b.x + w / 2, b.y + b.h / 2 + FONT.idx + 5);
       }
     }
@@ -348,6 +360,7 @@ export function placeScene(scene: DsScene): Placed {
     groups.set(t.to, list);
   }
   const tags: PTag[] = [];
+  const idxOver = new Set(boxes.filter((b) => b.idxAt === 'above').map((b) => b.key));
   for (const [to, list] of groups) {
     const r = rects[to];
     if (!r) continue;
@@ -364,7 +377,8 @@ export function placeScene(scene: DsScene): Placed {
       });
       grow(r.x, r.y - TAG_H / 2, x, r.y + TAG_H / 2);
     } else {
-      const top = r.y - r.h / 2;
+      // 번호를 칸 위에 적은 칸은 그 번호 위에 이름표를 단다
+      const top = r.y - r.h / 2 - (idxOver.has(to) ? IDX_ABOVE : 0);
       let x = r.x - total / 2;
       list.forEach((t, i) => {
         const w = widths[i]!;

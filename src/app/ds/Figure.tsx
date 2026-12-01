@@ -47,6 +47,10 @@ function Box({ b, pickNo }: { b: PBox; pickNo?: number }) {
           <text className={s.idx} x={x - 6} y={b.y} dy="0.35em" fontSize={FONT.idx} textAnchor="end">
             {b.idx}
           </text>
+        ) : b.idxAt === 'above' ? (
+          <text className={s.idx} x={b.x} y={y - 5} fontSize={FONT.idx} textAnchor="middle">
+            {b.idx}
+          </text>
         ) : (
           <text className={s.idx} x={b.x} y={y + b.h + FONT.idx + 2} fontSize={FONT.idx} textAnchor="middle">
             {b.idx}

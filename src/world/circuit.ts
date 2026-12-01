@@ -4,7 +4,7 @@ import type { Passing } from '../sim/delays';
 import { gateCells, gateDoors, roadEnds, sizeOf, type Door, type SceneSpec } from './doors';
 import { faces, onLeft, onRight, Scene, type Deco, type Prim, type PropGroup, type Rendered } from './iso';
 import { C } from './island';
-import type { WalkPath } from './walkers';
+import type { WalkPath } from './walkers.ts';
 
 export type { SceneSpec } from './doors';
 

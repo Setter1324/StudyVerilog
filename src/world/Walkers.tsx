@@ -14,7 +14,7 @@ import {
   type WalkerKind,
   type WalkerPose,
   type WalkPath,
-} from './walkers';
+} from './walkers.ts';
 import st from './Walkers.module.css';
 
 /** 칸 걷기(섬 지도)에서 한 칸을 걷는 시간 (5.5) */
