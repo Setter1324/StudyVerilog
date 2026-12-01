@@ -29,7 +29,7 @@ import { captionAt } from '../../world/caption';
 import { buildCircuit, circuitWalkers, passingText } from '../../world/circuit';
 import { gateOuts, topologyOf } from '../../world/doors';
 import { Trail } from '../../world/Trail';
-import { WalkerTags, Walkers, type ViewClock } from '../../world/Walkers';
+import { WalkerTags, Walkers, type ViewClock } from '../../world/Walkers.tsx';
 import { IsoSvg } from '../../world/IsoSvg';
 import { TopBar } from '../TopBar';
 import s from './Play.module.css';

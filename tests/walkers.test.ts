@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { project, standPose, walkPose, type Track } from '../src/world/walkers';
+import { project, standPose, walkPose, type Track } from '../src/world/walkers.ts';
 
 // 스테이지 1-1의 A(4칸)와 C(3칸). A는 OR(3,2)의 위 문, C는 AND(6,3)의 아래 문으로 들어간다
 const A: Track = { cells: [[0, 1], [1, 1], [2, 1], [3, 1]], to: [3, 2] };

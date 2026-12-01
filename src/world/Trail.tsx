@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { sizeOf, type SceneSpec } from './doors';
-import { project, trackPoints, type WalkPath } from './walkers';
-import type { ViewClock } from './Walkers';
+import { project, trackPoints, type WalkPath } from './walkers.ts';
+import type { ViewClock } from './Walkers.tsx';
 
 const f1 = (x: number) => x.toFixed(1);
 
