@@ -168,3 +168,9 @@
 .loading p {
   margin: 0;
 }
+
+.retry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+}

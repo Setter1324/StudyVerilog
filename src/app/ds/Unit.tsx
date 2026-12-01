@@ -180,8 +180,13 @@ export function Unit({ id, devStep }: { id: string; devStep?: number }) {
       )}
       {state.status === 'error' && (
         <div className={s.loading} role="alert">
-          <p>단원을 불러오지 못했어요. 연결을 확인하고 다시 받아 봐요.</p>
-          <Button onClick={state.retry}>다시 받기</Button>
+          <p>단원을 불러오지 못했어요. 연결을 확인하고 다시 받아 봐요. 계속 안 되면 새로 고침해요(사이트가 새 판으로 바뀌었을 수 있어요).</p>
+          <div className={s.retry}>
+            <Button onClick={state.retry}>다시 받기</Button>
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              새로 고침
+            </Button>
+          </div>
         </div>
       )}
     </Page>

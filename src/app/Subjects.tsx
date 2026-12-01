@@ -7,6 +7,7 @@ import { Button, Card, Chip, ProgressBar } from '../ui';
 import { buildValueSprite } from '../world/island';
 import { IsoSvg } from '../world/IsoSvg';
 import { Footer } from './Footer';
+import { LoadBoundary } from './LoadBoundary';
 import s from './Subjects.module.css';
 import { TopBar } from './TopBar';
 
@@ -132,9 +133,11 @@ export function Subjects() {
             progress={{ value: dCount.done, max: dCount.total }}
             emphasis={emphasis('ds')}
             art={
-              <Suspense fallback={null}>
-                <TreeArt className={s.tree} />
-              </Suspense>
+              <LoadBoundary fallback={null}>
+                <Suspense fallback={null}>
+                  <TreeArt className={s.tree} />
+                </Suspense>
+              </LoadBoundary>
             }
           />
         </ul>
