@@ -73,6 +73,7 @@ export function checkUnit(u: DsUnit): string[] {
       if (!Number.isFinite(q.answer)) out.push(`${where}: answer`);
     } else if (q.kind === 'order') {
       if (q.answer.length < 2) out.push(`${where}: answer는 둘 이상이어야 한다`);
+      if (new Set(q.answer).size !== q.answer.length) out.push(`${where}: answer에 같은 것이 두 번 나온다`);
       if (q.items) {
         if ([...q.items].sort().join('\n') !== [...q.answer].sort().join('\n')) out.push(`${where}: answer는 items를 늘어놓은 것이어야 한다`);
       } else {
@@ -89,19 +90,20 @@ export function checkUnit(u: DsUnit): string[] {
 /** 목록과 단원 파일이 서로 맞는가 */
 export function checkIndex(lectures: DsLecture[], units: DsUnit[]): string[] {
   const out: string[] = [];
-  const have = new Set(units.map((u) => u.id));
+  const have = new Map(units.map((u) => [u.id, u.title]));
   const listed = new Set<string>();
   for (const l of lectures) {
     if (l.id !== `d${String(l.no).padStart(2, '0')}`) out.push(`강의 id "${l.id}"와 no ${l.no}가 다르다`);
     if (blank(l.title) || blank(l.topics)) out.push(`${l.id}: title이나 topics가 비었다`);
     if (l.exam !== 'mid' && l.exam !== 'final') out.push(`${l.id}: exam`);
-    for (const id of l.units) {
+    for (const { id, title } of l.units) {
       if (!id.startsWith(`${l.id}-`)) out.push(`${l.id}: 단원 ${id}는 이 강의 것이 아니다`);
       if (!have.has(id)) out.push(`${l.id}: 단원 ${id}의 파일이 없다`);
+      else if (have.get(id) !== title) out.push(`${l.id}: 단원 ${id}의 제목이 파일과 다르다`);
       if (listed.has(id)) out.push(`단원 ${id}가 목록에 두 번 있다`);
       listed.add(id);
     }
   }
-  for (const id of have) if (!listed.has(id)) out.push(`단원 ${id}가 목록에 없다`);
+  for (const id of have.keys()) if (!listed.has(id)) out.push(`단원 ${id}가 목록에 없다`);
   return out;
 }

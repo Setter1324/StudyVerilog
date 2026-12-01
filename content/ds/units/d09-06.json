@@ -393,8 +393,8 @@
     {
       "kind": "choice",
       "prompt": "12개를 모두 넣은 뒤의 루트는?",
-      "choices": ["MAR", "MAY", "JAN", "JULY"],
-      "answer": 2,
+      "choices": ["JAN", "MAY", "MAR", "JULY"],
+      "answer": 0,
       "why": "JUNE을 넣을 때 MAR에서 LR 회전이 일어나요. 이때 올라간 JAN 노드가 새 루트이고, 그 뒤로는 루트가 바뀌지 않아요."
     },
     {
@@ -407,8 +407,8 @@
     {
       "kind": "choice",
       "prompt": "OCT를 넣을 때 일어나는 회전은?",
-      "choices": ["RR", "RL", "LL", "회전 없음"],
-      "answer": 0,
+      "choices": ["회전 없음", "RL", "LL", "RR"],
+      "answer": 3,
       "why": "OCT는 NOV의 오른쪽에 들어가요. MAY의 BF가 -2가 되고 MAY에서 오른쪽(NOV), 오른쪽(OCT)이라 RR이에요."
     },
     {

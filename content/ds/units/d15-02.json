@@ -1,0 +1,613 @@
+{
+  "id": "d15-02",
+  "title": "적재 밀도, 동의어, 충돌, 오버플로",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "해시 테이블이 얼마나 찼는지는 두 가지 비율로 말해요. **식별자 밀도**(identifier density)는 `n/T`예요. n은 지금 표에 든 식별자의 수이고, T는 x가 될 수 있는 서로 다른 값의 수예요. **적재 밀도**(loading density, loading factor)는 `α = n/(s·b)`, 곧 전체 슬롯 가운데 찬 슬롯의 비율이에요.",
+    "앞 단원의 표로 세어 보면 식별자가 8개, 슬롯이 2 × 26 = 52칸이라 α = 8/52 ≈ 0.15예요.",
+    "보통 버킷 수 b는 T보다 훨씬 작아요. 될 수 있는 식별자는 아주 많은데 버킷은 26개뿐이니, `f`는 서로 다른 식별자 여럿을 같은 버킷으로 보낼 수밖에 없어요. `f(i1) = f(i2)`인 두 식별자 i1, i2를 `f`에 대한 **동의어**(synonym)라고 해요. 첫 글자로 해시하면 acos, atan 둘은 f 값이 모두 0이라 동의어예요.",
+    "**충돌**(collision)은 서로 다른 두 식별자가 같은 버킷으로 해시되는 것이고, **오버플로**(overflow)는 이미 가득 찬 버킷으로 해시되는 것이에요. 둘은 같은 말이 아니에요. 슬롯이 2개면 첫 충돌 때는 아직 한 칸이 남아 있어서 오버플로가 아니에요.",
+    "버킷에 슬롯이 하나뿐이면(s = 1) 사정이 달라요. 식별자가 하나만 들어 있어도 그 버킷은 가득 찬 것이라, 충돌이 일어나면 반드시 오버플로예요."
+  ],
+  "viz": {
+    "title": "같은 버킷에서 만날 때",
+    "unit": "슬롯 1개 = 1칸. 표 전체는 버킷 b개 × 슬롯 s개",
+    "space": "O(s·b). 식별자 수 n과 상관없이 고정",
+    "frames": [
+      {
+        "say": "식별자 8개가 든 표예요. 슬롯이 26 × 2 = 52칸이니 적재 밀도는 α = 8/52 ≈ 0.15예요. 표의 대부분이 비어 있어요.",
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "n = 8, s·b = 2 × 26 = 52. α = 8/52" }
+      },
+      {
+        "say": "버킷 0의 두 식별자는 f 값이 0으로 같아요. f 값이 같은 식별자끼리를 동의어라고 해요. 버킷 2의 둘, 버킷 5의 둘도 서로 동의어예요.",
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "now" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "now" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5", "mark": "now" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan", "mark": "now" },
+              { "text": "" },
+              { "text": "ceil", "mark": "now" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor", "mark": "now" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "n = 8, s·b = 2 × 26 = 52. α = 8/52" }
+      },
+      {
+        "say": "버킷 0에 둘째 식별자가 올 때 그 버킷에는 이미 다른 식별자가 있었어요. 이것이 충돌이에요. 슬롯 하나가 남아 있었으니 오버플로는 아니에요.",
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "done" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan", "mark": "now" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "n = 8, s·b = 2 × 26 = 52. α = 8/52" }
+      },
+      {
+        "say": "clock을 넣으려고 해요. f(clock) = 2인데 버킷 2의 슬롯 두 개가 모두 찼어요. 가득 찬 버킷으로 해시된 것, 이것이 오버플로예요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "clock", "w": 2, "sub": "f = 2", "mark": "warn" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "warn" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil", "mark": "warn" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "n = 8, s·b = 2 × 26 = 52. α = 8/52" }
+      },
+      {
+        "say": "슬롯이 1개(s = 1)인 표에 같은 8개를 넣으면 atan, ceil, floor는 충돌하는 순간 들어갈 슬롯이 없어요. 충돌 3번이 곧 오버플로 3번이에요.",
+        "nodes": [
+          { "id": "atan", "at": [2.25, 0], "text": "atan", "w": 2, "mark": "warn" },
+          { "id": "ceil", "at": [2.25, 2], "text": "ceil", "w": 2, "mark": "warn" },
+          { "id": "floor", "at": [2.25, 5], "text": "floor", "w": 2, "mark": "warn" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "warn" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "warn" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5", "mark": "warn" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "mem": { "struct": 26, "extra": 0, "note": "버킷 26개 × 슬롯 1개 = 26칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "버킷이 26개이고 버킷마다 슬롯이 2개인 표의 적재 밀도가 0.5가 되려면 식별자가 몇 개 들어 있어야 하나요?",
+      "answer": 26,
+      "why": "α = n/(s·b)예요. 슬롯이 2 × 26 = 52칸이니 n = 0.5 × 52 = 26개예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림의 표(s = 2, 첫 글자 해시)에 clock을 넣으려고 하면 어떻게 되나요?",
+      "choices": ["버킷 2의 남은 슬롯에 들어간다", "충돌 없이 버킷 3에 들어간다", "비어 있는 버킷 1에 들어간다", "버킷 2가 가득 차 있어서 오버플로가 일어난다"],
+      "answer": 3,
+      "why": "f(clock) = 2인데 버킷 2의 슬롯 두 개에 이미 식별자가 들어 있어요. 가득 찬 버킷으로 해시됐으니 오버플로예요.",
+      "show": {
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "첫 글자로 해시할 때 char의 동의어는?",
+      "choices": ["atan", "define", "float", "ceil"],
+      "answer": 3,
+      "why": "동의어는 해시 값이 같은 식별자예요. char와 ceil은 둘 다 c로 시작해서 f 값이 2예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "버킷마다 슬롯이 1개(s = 1)일 때 충돌과 오버플로의 관계는?",
+      "choices": ["충돌이 일어나도 오버플로는 일어나지 않는다", "둘은 아무 관계가 없다", "오버플로가 일어나도 충돌은 아니다", "충돌이 일어나면 반드시 오버플로다"],
+      "answer": 3,
+      "why": "슬롯이 하나면 식별자 하나만 들어 있어도 버킷이 가득 찬 거예요. 다른 식별자가 같은 버킷으로 오면 충돌이자 오버플로예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "빈 표(b = 26, s = 2, 첫 글자 해시)에 acos, atan, char, ceil, define, exp, float, floor를 차례로 넣는 동안 충돌은 몇 번 일어나나요?",
+      "answer": 3,
+      "why": "atan, ceil, floor가 들어올 때 그 버킷에 이미 다른 식별자가 있었어요. 세 번 모두 슬롯이 남아 있어서 오버플로는 한 번도 없어요."
+    }
+  ]
+}

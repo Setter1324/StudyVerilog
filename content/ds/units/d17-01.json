@@ -1,0 +1,338 @@
+{
+  "id": "d17-01",
+  "title": "탐색 문제란 무엇인가",
+  "draft": "강의자료(Lecture 17)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**탐색**(search)은 지금 상태에서 원하는 상태까지 가는 방법을 찾는 일이에요. 길찾기, 칩의 배선, 자원 계획, 로봇의 동작 계획, 기계 번역, 음성 인식, 비디오 게임처럼 겉보기에 다른 문제들이 같은 틀로 적혀요. 틀이 같으니 알고리즘 하나로 여러 문제를 풀 수 있어요.",
+    "**탐색 문제**(search problem)는 세 가지로 정해져요. 첫째는 **상태 공간**(state space), 곧 세계가 놓일 수 있는 상태들의 모임이에요. 둘째는 **후속 함수**(successor function)예요. 어떤 상태에서 할 수 있는 동작과, 그 동작을 했을 때의 다음 상태와 비용을 알려 줘요. 셋째는 **시작 상태**(start state)와 **목표 테스트**(goal test)예요. 목표 테스트는 어떤 상태가 목표인지 판정하는 검사예요.",
+    "**해**(solution)는 시작 상태를 목표 상태로 바꾸는 **동작의 열**, 곧 계획(plan)이에요. 답은 목표 상태 하나가 아니라 거기까지 \"무엇을 어떤 순서로 하는가\"예요.",
+    "루마니아 여행 예로 보면, 상태 공간은 도시들이고 후속 함수는 도로를 따라 이웃 도시로 가는 것(비용은 거리)이에요. 시작 상태는 Arad, 목표 테스트는 \"지금 있는 도시가 Bucharest인가?\"예요. 해는 Arad에서 Bucharest까지 거쳐 가는 도로의 순서예요.",
+    "탐색은 실제 세계가 아니라 세계의 **모델**(model) 위에서 해요. 계획을 하나하나 실제로 해 보는 것이 아니라 전부 시뮬레이션 속에서 따져 봐요. 그래서 탐색으로 얻은 계획은 모델이 정확한 만큼만 좋아요."
+  ],
+  "viz": {
+    "title": "작은 탐색 문제 뜯어보기",
+    "frames": [
+      {
+        "say": "강의의 작은 예시예요. 동그라미 12개가 상태 공간이에요. 상태 하나가 노드 하나예요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S" },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ]
+      },
+      {
+        "say": "시작 상태는 S예요. 목표 테스트는 \"이 상태가 G인가?\"이고, 통과하는 상태는 G 하나예요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S", "mark": "now" },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ],
+        "tags": [
+          { "text": "시작", "to": "S" },
+          { "text": "목표", "to": "G" }
+        ]
+      },
+      {
+        "say": "S에서 할 수 있는 동작은 화살표 3개예요. 후속 함수는 S의 다음 상태로 d, e, p를 알려 줘요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S" },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d", "mark": "now" },
+          { "id": "e", "at": [5.5, 3], "text": "e", "mark": "now" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p", "mark": "now" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true, "mark": "now" },
+          { "from": "S", "to": "e", "arrow": true, "mark": "now" },
+          { "from": "S", "to": "p", "arrow": true, "mark": "now" },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ],
+        "tags": [
+          { "text": "시작", "to": "S" }
+        ]
+      },
+      {
+        "say": "a와 q에서는 나가는 화살표가 없어요. 후속 상태가 없는 막다른 상태예요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S" },
+          { "id": "a", "at": [3, 0], "text": "a", "mark": "now" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q", "mark": "now" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ]
+      },
+      {
+        "say": "S → e → r → f → G처럼 시작에서 목표까지 이어지는 동작의 열이 해예요. 이 해는 동작 4개짜리예요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S", "mark": "done", "order": 1 },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e", "mark": "done", "order": 2 },
+          { "id": "f", "at": [8.5, 2], "text": "f", "mark": "done", "order": 4 },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r", "mark": "done", "order": 3 },
+          { "id": "G", "at": [10.5, 1], "text": "G", "mark": "done", "order": 5 }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true, "mark": "done" },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true, "mark": "done" },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true, "mark": "done" },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true, "mark": "done" }
+        ]
+      },
+      {
+        "say": "S → d → e → r → f → G도 해예요. 동작은 5개예요. 해가 여럿이면 어느 것을 찾는지는 탐색 방법에 달렸어요.",
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S", "mark": "done", "order": 1 },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d", "mark": "done", "order": 2 },
+          { "id": "e", "at": [5.5, 3], "text": "e", "mark": "done", "order": 3 },
+          { "id": "f", "at": [8.5, 2], "text": "f", "mark": "done", "order": 5 },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r", "mark": "done", "order": 4 },
+          { "id": "G", "at": [10.5, 1], "text": "G", "mark": "done", "order": 6 }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true, "mark": "done" },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true, "mark": "done" },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true, "mark": "done" },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true, "mark": "done" },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true, "mark": "done" }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "탐색 문제를 정하는 것이 아닌 것은?",
+      "choices": ["상태들을 어떤 순서로 살펴볼지 정하는 규칙", "후속 함수(동작, 다음 상태, 비용)", "시작 상태와 목표 테스트", "상태 공간"],
+      "answer": 0,
+      "why": "살펴보는 순서는 문제가 아니라 문제를 푸는 탐색 알고리즘이 정해요. 문제는 상태 공간, 후속 함수, 시작 상태와 목표 테스트로 정해져요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "탐색 문제의 해(solution)는 무엇인가요?",
+      "choices": ["상태 공간에 있는 모든 상태의 목록", "목표 테스트를 통과하는 상태 하나", "시작 상태를 목표 상태로 바꾸는 동작의 열", "시작 상태의 후속 상태들"],
+      "answer": 2,
+      "why": "해는 계획이에요. 어디에 닿는지가 아니라 시작 상태에서 목표 상태까지 어떤 동작을 차례로 하는지를 말해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 그래프에서 상태 d의 후속 상태를 모두 고른 것은?",
+      "choices": ["b, c", "S", "b, c, e", "a, b, c, e"],
+      "answer": 2,
+      "why": "d에서 나가는 화살표는 b, c, e로 가는 3개예요. S는 d로 들어오는 쪽이고, a는 동작을 두 번 해야 닿아요.",
+      "show": {
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S" },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "이 그래프에서 S에서 G까지 가는 해 가운데 동작 수가 가장 적은 것은 동작 몇 개짜리인가요?",
+      "answer": 4,
+      "why": "G로 들어가는 화살표는 f에서만 나와요. f는 r에서, r은 e에서만 올 수 있으니 가장 짧은 길은 S → e → r → f → G, 동작 4개예요.",
+      "show": {
+        "nodes": [
+          { "id": "S", "at": [0, 3], "text": "S" },
+          { "id": "a", "at": [3, 0], "text": "a" },
+          { "id": "b", "at": [1.5, 1], "text": "b" },
+          { "id": "c", "at": [4.5, 1], "text": "c" },
+          { "id": "d", "at": [3, 2], "text": "d" },
+          { "id": "e", "at": [5.5, 3], "text": "e" },
+          { "id": "f", "at": [8.5, 2], "text": "f" },
+          { "id": "h", "at": [5.5, 4.5], "text": "h" },
+          { "id": "p", "at": [2, 6], "text": "p" },
+          { "id": "q", "at": [8, 6], "text": "q" },
+          { "id": "r", "at": [8.5, 4], "text": "r" },
+          { "id": "G", "at": [10.5, 1], "text": "G" }
+        ],
+        "edges": [
+          { "from": "S", "to": "d", "arrow": true },
+          { "from": "S", "to": "e", "arrow": true },
+          { "from": "S", "to": "p", "arrow": true },
+          { "from": "d", "to": "b", "arrow": true },
+          { "from": "d", "to": "c", "arrow": true },
+          { "from": "d", "to": "e", "arrow": true },
+          { "from": "b", "to": "a", "arrow": true },
+          { "from": "c", "to": "a", "arrow": true },
+          { "from": "e", "to": "h", "arrow": true },
+          { "from": "e", "to": "r", "arrow": true },
+          { "from": "h", "to": "p", "arrow": true },
+          { "from": "h", "to": "q", "arrow": true },
+          { "from": "p", "to": "q", "arrow": true },
+          { "from": "r", "to": "f", "arrow": true },
+          { "from": "f", "to": "c", "arrow": true },
+          { "from": "f", "to": "G", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "탐색 알고리즘은 실제 세계에서 계획을 하나씩 직접 해 보면서 답을 찾는다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "탐색은 세계의 모델 위에서 해요. 계획은 모두 시뮬레이션 속에서 따져 보고, 그래서 결과는 모델이 정확한 만큼만 좋아요."
+    }
+  ]
+}

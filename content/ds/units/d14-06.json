@@ -1,0 +1,885 @@
+{
+  "id": "d14-06",
+  "title": "병합과 비교 횟수",
+  "draft": "강의자료(Lecture 14)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**병합**(merging)은 정렬된 두 배열 `A[1..n]`과 `B[1..m]`을 정렬된 배열 `C[1..n+m]` 하나로 합치는 일이에요. 위치 `a`, `b`, `c`를 모두 1에서 출발시켜요. `A[a]`가 `B[b]`보다 작거나 같으면 `A[a]`를 `C[c]`에 쓰고 `a`를 한 칸 옮겨요. 아니면 `B[b]`를 쓰고 `b`를 옮겨요. 어느 쪽이든 `c`도 한 칸 옮겨요. 한쪽 배열이 다 떨어지면 남은 쪽의 원소를 그대로 복사해요.",
+    "이 방법이 맞는 이유는 두 배열이 이미 정렬되어 있기 때문이에요. 아직 쓰지 않은 원소 가운데 가장 작은 것은 반드시 `A[a]`나 `B[b]` 가운데 하나예요. 그래서 맨 앞의 두 원소만 견주면 다음에 쓸 원소가 정해져요.",
+    "비교 한 번에 원소 하나가 `C`로 가고, 마지막 원소는 비교 없이 옮겨져요. 그래서 비교는 많아야 `n + m − 1`번이에요. 한쪽이 일찍 떨어져 남은 원소가 여럿이면 그만큼 덜 해요. 강의자료에는 최대 비교 수가 `n − 1`이라고 적혀 있는데, 합친 원소 수를 `n`이라고 부를 때의 값이에요.",
+    "이 값으로 병합 정렬의 최악 비교 횟수를 적을 수 있어요. `n = 2^k`일 때 크기가 `n/2`인 두 조각을 각각 정렬하고 병합하므로 `W(n) = 2W(n/2) + (n−1)`, `W(1) = 0`이에요. 차례로 구하면 `W(2) = 1`, `W(4) = 5`, `W(8) = 17`이에요. 병합 정렬은 θ(n lg n)이에요.",
+    "병합의 결과를 적을 `C`는 입력과 따로 있어야 해요. 입력이 모두 `n + m`칸이면 출력에도 `n + m`칸이 들어요."
+  ],
+  "viz": {
+    "title": "A와 B를 C로 병합하기",
+    "unit": "배열 칸 1개 = 1칸",
+    "space": "O(n + m). 출력 배열 C가 입력과 따로 필요하다",
+    "frames": [
+      {
+        "say": "정렬된 두 배열 A(7칸)와 B(5칸)를 C(12칸)에 합쳐요. a, b, c는 모두 1번 칸에서 출발해요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:0" },
+          { "text": "b", "to": "B:0" },
+          { "text": "c", "to": "C:0" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[1]의 1과 B[1]의 2를 견줘요. 1이 작으니 C[1]에 쓰고 a를 한 칸 옮겨요. (비교 1번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "now" },
+              { "text": "4", "idx": "2" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "now" },
+              { "text": "3", "idx": "2" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:0" },
+          { "text": "b", "to": "B:0" },
+          { "text": "c", "to": "C:0" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[2]의 4와 B[1]의 2를 견줘요. 2가 작으니 C[2]에 쓰고 b를 한 칸 옮겨요. (비교 2번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "now" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "now" },
+              { "text": "3", "idx": "2" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "new" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:1" },
+          { "text": "b", "to": "B:0" },
+          { "text": "c", "to": "C:1" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[2]의 4와 B[2]의 3을 견줘요. 3이 작으니 C[3]에 쓰고 b를 한 칸 옮겨요. (비교 3번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "now" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "now" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2", "mark": "new" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:1" },
+          { "text": "b", "to": "B:1" },
+          { "text": "c", "to": "C:2" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[2]의 4와 B[3]의 5를 견줘요. 4가 작으니 C[4]에 쓰고 a를 한 칸 옮겨요. (비교 4번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "now" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "now" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3", "mark": "new" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:1" },
+          { "text": "b", "to": "B:2" },
+          { "text": "c", "to": "C:3" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[3]의 6과 B[3]의 5를 견줘요. 5가 작으니 C[5]에 쓰고 b를 한 칸 옮겨요. (비교 5번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "now" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "now" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4", "mark": "new" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:2" },
+          { "text": "b", "to": "B:2" },
+          { "text": "c", "to": "C:4" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[3]의 6과 B[4]의 11을 견줘요. 6이 작으니 C[6]에 쓰고 a를 한 칸 옮겨요. (비교 6번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "now" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "now" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5", "mark": "new" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:2" },
+          { "text": "b", "to": "B:3" },
+          { "text": "c", "to": "C:5" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[4]의 7과 B[4]의 11을 견줘요. 7이 작으니 C[7]에 쓰고 a를 한 칸 옮겨요. (비교 7번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "now" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "now" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5" },
+              { "text": "6", "idx": "6", "mark": "new" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:3" },
+          { "text": "b", "to": "B:3" },
+          { "text": "c", "to": "C:6" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[5]의 8과 B[4]의 11을 견줘요. 8이 작으니 C[8]에 쓰고 a를 한 칸 옮겨요. (비교 8번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "8", "idx": "5", "mark": "now" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "now" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5" },
+              { "text": "6", "idx": "6" },
+              { "text": "7", "idx": "7", "mark": "new" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:4" },
+          { "text": "b", "to": "B:3" },
+          { "text": "c", "to": "C:7" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[6]의 9와 B[4]의 11을 견줘요. 9가 작으니 C[9]에 쓰고 a를 한 칸 옮겨요. (비교 9번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "8", "idx": "5", "mark": "done" },
+              { "text": "9", "idx": "6", "mark": "now" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "now" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5" },
+              { "text": "6", "idx": "6" },
+              { "text": "7", "idx": "7" },
+              { "text": "8", "idx": "8", "mark": "new" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:5" },
+          { "text": "b", "to": "B:3" },
+          { "text": "c", "to": "C:8" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "A[7]의 10과 B[4]의 11을 견줘요. 10이 작으니 C[10]에 쓰고 a를 한 칸 옮겨요. (비교 10번째)",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "8", "idx": "5", "mark": "done" },
+              { "text": "9", "idx": "6", "mark": "done" },
+              { "text": "10", "idx": "7", "mark": "now" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "now" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5" },
+              { "text": "6", "idx": "6" },
+              { "text": "7", "idx": "7" },
+              { "text": "8", "idx": "8" },
+              { "text": "9", "idx": "9", "mark": "new" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:6" },
+          { "text": "b", "to": "B:3" },
+          { "text": "c", "to": "C:9" }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "a가 8이 되어 n = 7을 넘었어요. A가 다 떨어졌으니 B에 남은 11, 12를 비교 없이 그대로 복사해요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "8", "idx": "5", "mark": "done" },
+              { "text": "9", "idx": "6", "mark": "done" },
+              { "text": "10", "idx": "7", "mark": "done" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "done" },
+              { "text": "12", "idx": "5", "mark": "done" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "4", "idx": "4" },
+              { "text": "5", "idx": "5" },
+              { "text": "6", "idx": "6" },
+              { "text": "7", "idx": "7" },
+              { "text": "8", "idx": "8" },
+              { "text": "9", "idx": "9" },
+              { "text": "10", "idx": "10", "mark": "new" },
+              { "text": "11", "idx": "11", "mark": "new" },
+              { "text": "12", "idx": "12", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      },
+      {
+        "say": "C에 12개가 정렬되어 들어갔어요. 비교는 10번. 최대인 n + m − 1 = 11번보다 적은 것은 끝의 두 원소를 비교 없이 옮겼기 때문이에요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "6", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "8", "idx": "5", "mark": "done" },
+              { "text": "9", "idx": "6", "mark": "done" },
+              { "text": "10", "idx": "7", "mark": "done" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "done" },
+              { "text": "11", "idx": "4", "mark": "done" },
+              { "text": "12", "idx": "5", "mark": "done" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "2", "idx": "2", "mark": "done" },
+              { "text": "3", "idx": "3", "mark": "done" },
+              { "text": "4", "idx": "4", "mark": "done" },
+              { "text": "5", "idx": "5", "mark": "done" },
+              { "text": "6", "idx": "6", "mark": "done" },
+              { "text": "7", "idx": "7", "mark": "done" },
+              { "text": "8", "idx": "8", "mark": "done" },
+              { "text": "9", "idx": "9", "mark": "done" },
+              { "text": "10", "idx": "10", "mark": "done" },
+              { "text": "11", "idx": "11", "mark": "done" },
+              { "text": "12", "idx": "12", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 12, "extra": 12, "note": "추가 12칸은 출력 배열 C(n + m칸). 변수 a, b, c는 세지 않았다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "두 배열을 병합해요. `C`로 옮겨 가는 칸을 처음 다섯 개만 순서대로 누르세요.",
+      "answer": ["A:0", "B:0", "B:1", "A:1", "B:2"],
+      "why": "맨 앞의 두 원소를 견줘 작은 쪽을 옮겨요. 1(A), 2(B), 3(B), 4(A), 5(B) 순서예요.",
+      "show": {
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "이 두 배열을 끝까지 병합하면 비교는 모두 몇 번인가요?",
+      "answer": 10,
+      "why": "비교 10번으로 1부터 10까지가 C로 가고 A가 다 떨어져요. B에 남은 11과 12는 비교 없이 복사해요.",
+      "show": {
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "5", "idx": "3" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "크기가 n, m인 두 정렬된 배열을 병합할 때 비교는 많아야 몇 번인가요?",
+      "choices": ["n과 m 가운데 작은 쪽", "n + m", "n × m", "n + m − 1"],
+      "answer": 3,
+      "why": "비교 한 번에 원소 하나가 옮겨지고 마지막 하나는 비교 없이 옮겨져요. 그래서 원소 수보다 1 적은 n + m − 1번이 최대예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "`W(n) = 2W(n/2) + (n−1)`, `W(1) = 0`일 때 `W(8)`은?",
+      "answer": 17,
+      "why": "W(2) = 2×0 + 1 = 1, W(4) = 2×1 + 3 = 5, W(8) = 2×5 + 7 = 17."
+    },
+    {
+      "kind": "choice",
+      "prompt": "병합하는 중이에요. 다음에 일어나는 일은?",
+      "choices": ["6을 C[4]에 쓰고 a를 옮긴다", "5를 C[4]에 쓰고 b를 옮긴다", "4를 C[4]에 쓰고 b를 옮긴다", "4를 C[4]에 쓰고 a를 옮긴다"],
+      "answer": 3,
+      "why": "A[2]의 4와 B[3]의 5를 견줘요. 4가 작으니 4를 쓰고, 4를 내준 A 쪽의 a를 옮겨요.",
+      "show": {
+        "strips": [
+          {
+            "id": "A",
+            "at": [0, 0],
+            "label": "A",
+            "cells": [
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "now" },
+              { "text": "6", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "8", "idx": "5" },
+              { "text": "9", "idx": "6" },
+              { "text": "10", "idx": "7" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [8, 0],
+            "label": "B",
+            "cells": [
+              { "text": "2", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "5", "idx": "3", "mark": "now" },
+              { "text": "11", "idx": "4" },
+              { "text": "12", "idx": "5" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [0, 3],
+            "label": "C",
+            "cells": [
+              { "text": "1", "idx": "1" },
+              { "text": "2", "idx": "2" },
+              { "text": "3", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "a", "to": "A:1" },
+          { "text": "b", "to": "B:2" },
+          { "text": "c", "to": "C:3" }
+        ]
+      }
+    }
+  ]
+}

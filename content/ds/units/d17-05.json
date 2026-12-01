@@ -1,0 +1,366 @@
+{
+  "id": "d17-05",
+  "title": "탐색을 재는 네 기준과 DFS의 성질",
+  "draft": "강의자료(Lecture 17)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "탐색 알고리즘은 네 가지로 평가해요. **완전성**(complete): 해가 있으면 반드시 찾는가. **최적성**(optimal): 비용이 가장 적은 길을 찾는다고 보장하는가. **시간 복잡도**: 노드를 얼마나 많이 펼치는가. **공간 복잡도**: 프린지가 얼마나 커지는가.",
+    "크기를 말하려면 탐색 트리를 단순하게 그려요. 모든 노드의 자식 수를 **분기 계수**(branching factor) b, 가장 깊은 곳의 깊이를 **최대 깊이**(maximum depth) m이라고 해요. 그러면 층마다 노드가 1, b, b^2, ..., b^m개이고, 다 더하면 `1 + b + b^2 + ... + b^m = O(b^m)`이에요. 해는 여러 깊이에 있을 수 있어요.",
+    "DFS의 시간부터 봐요. DFS는 트리의 왼쪽부터 펼쳐 가요. 해가 오른쪽 끝에 있으면 트리 전체를 처리할 수도 있어요. m이 유한하면 O(b^m)이에요.",
+    "DFS의 공간은 작아요. 스택에는 루트에서 지금 노드까지 내려온 길 위에 있는 노드들의 **형제**만 남아요. 한 층에 많아야 b개씩, m층이니 O(bm)이에요. 트리 전체는 지수로 커지는데 프린지는 깊이에 비례해서만 커져요. DFS의 가장 큰 장점이에요.",
+    "DFS는 완전하지 않을 수 있어요. 상태 공간에 사이클이 있으면 m이 무한해져서 한 가지를 끝없이 내려갈 수 있어요. 사이클을 막아야만 완전해요. 최적도 아니에요. 깊이나 비용을 따지지 않고 가장 왼쪽에서 만난 해를 내놓기 때문이에요."
+  ],
+  "viz": {
+    "title": "b = 2, m = 3인 트리와 DFS의 스택",
+    "unit": "프린지(스택)에 든 노드 1개 = 1칸",
+    "space": "O(bm). 트리의 노드는 O(b^m)개",
+    "frames": [
+      {
+        "say": "b = 2, m = 3인 탐색 트리예요. 모든 노드의 자식이 2개이고 가장 깊은 곳이 깊이 3이에요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1" },
+          { "id": "n2", "at": [1.5, 1], "text": "2" },
+          { "id": "n4", "at": [0.5, 2], "text": "4" },
+          { "id": "n8", "at": [0, 3], "text": "8" },
+          { "id": "n9", "at": [1, 3], "text": "9" },
+          { "id": "n5", "at": [2.5, 2], "text": "5" },
+          { "id": "n10", "at": [2, 3], "text": "10" },
+          { "id": "n11", "at": [3, 3], "text": "11" },
+          { "id": "n3", "at": [5.5, 1], "text": "3" },
+          { "id": "n6", "at": [4.5, 2], "text": "6" },
+          { "id": "n12", "at": [4, 3], "text": "12" },
+          { "id": "n13", "at": [5, 3], "text": "13" },
+          { "id": "n7", "at": [6.5, 2], "text": "7" },
+          { "id": "n14", "at": [6, 3], "text": "14" },
+          { "id": "n15", "at": [7, 3], "text": "15" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8" },
+          { "from": "n4", "to": "n9" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10" },
+          { "from": "n5", "to": "n11" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6" },
+          { "from": "n6", "to": "n12" },
+          { "from": "n6", "to": "n13" },
+          { "from": "n3", "to": "n7" },
+          { "from": "n7", "to": "n14" },
+          { "from": "n7", "to": "n15" }
+        ]
+      },
+      {
+        "say": "층마다 노드가 1, 2, 4, 8개예요. 전체 15개 가운데 맨 아래 층이 8개로 절반을 넘어요. 전체 크기가 O(b^m)인 이유예요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1" },
+          { "id": "n2", "at": [1.5, 1], "text": "2" },
+          { "id": "n4", "at": [0.5, 2], "text": "4" },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "now" },
+          { "id": "n9", "at": [1, 3], "text": "9", "mark": "now" },
+          { "id": "n5", "at": [2.5, 2], "text": "5" },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "now" },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "now" },
+          { "id": "n3", "at": [5.5, 1], "text": "3" },
+          { "id": "n6", "at": [4.5, 2], "text": "6" },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "now" },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "now" },
+          { "id": "n7", "at": [6.5, 2], "text": "7" },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "now" },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8" },
+          { "from": "n4", "to": "n9" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10" },
+          { "from": "n5", "to": "n11" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6" },
+          { "from": "n6", "to": "n12" },
+          { "from": "n6", "to": "n13" },
+          { "from": "n3", "to": "n7" },
+          { "from": "n7", "to": "n14" },
+          { "from": "n7", "to": "n15" }
+        ]
+      },
+      {
+        "say": "여기서 DFS를 돌려요. 1을 꺼내 펼치면 자식 2, 3이 스택에 들어가요. 흐린 노드는 아직 만들지 않은 것이에요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1", "mark": "now", "order": 1 },
+          { "id": "n2", "at": [1.5, 1], "text": "2", "mark": "new" },
+          { "id": "n4", "at": [0.5, 2], "text": "4", "mark": "dim" },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "dim" },
+          { "id": "n9", "at": [1, 3], "text": "9", "mark": "dim" },
+          { "id": "n5", "at": [2.5, 2], "text": "5", "mark": "dim" },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "dim" },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "dim" },
+          { "id": "n3", "at": [5.5, 1], "text": "3", "mark": "new" },
+          { "id": "n6", "at": [4.5, 2], "text": "6", "mark": "dim" },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "dim" },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "dim" },
+          { "id": "n7", "at": [6.5, 2], "text": "7", "mark": "dim" },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "dim" },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4", "mark": "dim" },
+          { "from": "n4", "to": "n8", "mark": "dim" },
+          { "from": "n4", "to": "n9", "mark": "dim" },
+          { "from": "n2", "to": "n5", "mark": "dim" },
+          { "from": "n5", "to": "n10", "mark": "dim" },
+          { "from": "n5", "to": "n11", "mark": "dim" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6", "mark": "dim" },
+          { "from": "n6", "to": "n12", "mark": "dim" },
+          { "from": "n6", "to": "n13", "mark": "dim" },
+          { "from": "n3", "to": "n7", "mark": "dim" },
+          { "from": "n7", "to": "n14", "mark": "dim" },
+          { "from": "n7", "to": "n15", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "fr",
+            "at": [0, 4.5],
+            "label": "프린지(스택) · 작은 숫자는 깊이",
+            "cells": [
+              { "text": "3", "idx": "1", "mark": "new" },
+              { "text": "2", "idx": "1", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "fr:1" }
+        ],
+        "mem": { "struct": 0, "extra": 2, "note": "추가 칸은 스택(프린지)에 든 노드 수" }
+      },
+      {
+        "say": "2를 꺼내 펼쳐요. 자식 4, 5가 쌓이고 3은 아래에서 기다려요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1", "mark": "done", "order": 1 },
+          { "id": "n2", "at": [1.5, 1], "text": "2", "mark": "now", "order": 2 },
+          { "id": "n4", "at": [0.5, 2], "text": "4", "mark": "new" },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "dim" },
+          { "id": "n9", "at": [1, 3], "text": "9", "mark": "dim" },
+          { "id": "n5", "at": [2.5, 2], "text": "5", "mark": "new" },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "dim" },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "dim" },
+          { "id": "n3", "at": [5.5, 1], "text": "3" },
+          { "id": "n6", "at": [4.5, 2], "text": "6", "mark": "dim" },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "dim" },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "dim" },
+          { "id": "n7", "at": [6.5, 2], "text": "7", "mark": "dim" },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "dim" },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8", "mark": "dim" },
+          { "from": "n4", "to": "n9", "mark": "dim" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10", "mark": "dim" },
+          { "from": "n5", "to": "n11", "mark": "dim" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6", "mark": "dim" },
+          { "from": "n6", "to": "n12", "mark": "dim" },
+          { "from": "n6", "to": "n13", "mark": "dim" },
+          { "from": "n3", "to": "n7", "mark": "dim" },
+          { "from": "n7", "to": "n14", "mark": "dim" },
+          { "from": "n7", "to": "n15", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "fr",
+            "at": [0, 4.5],
+            "label": "프린지(스택) · 작은 숫자는 깊이",
+            "cells": [
+              { "text": "3", "idx": "1" },
+              { "text": "5", "idx": "2", "mark": "new" },
+              { "text": "4", "idx": "2", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "fr:2" }
+        ],
+        "mem": { "struct": 0, "extra": 3, "note": "추가 칸은 스택(프린지)에 든 노드 수" }
+      },
+      {
+        "say": "4를 꺼내 펼쳐요. 스택은 3, 5, 9, 8로 4개예요. 이 탐색에서 스택이 가장 클 때예요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1", "mark": "done", "order": 1 },
+          { "id": "n2", "at": [1.5, 1], "text": "2", "mark": "done", "order": 2 },
+          { "id": "n4", "at": [0.5, 2], "text": "4", "mark": "now", "order": 3 },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "new" },
+          { "id": "n9", "at": [1, 3], "text": "9", "mark": "new" },
+          { "id": "n5", "at": [2.5, 2], "text": "5" },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "dim" },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "dim" },
+          { "id": "n3", "at": [5.5, 1], "text": "3" },
+          { "id": "n6", "at": [4.5, 2], "text": "6", "mark": "dim" },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "dim" },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "dim" },
+          { "id": "n7", "at": [6.5, 2], "text": "7", "mark": "dim" },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "dim" },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8" },
+          { "from": "n4", "to": "n9" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10", "mark": "dim" },
+          { "from": "n5", "to": "n11", "mark": "dim" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6", "mark": "dim" },
+          { "from": "n6", "to": "n12", "mark": "dim" },
+          { "from": "n6", "to": "n13", "mark": "dim" },
+          { "from": "n3", "to": "n7", "mark": "dim" },
+          { "from": "n7", "to": "n14", "mark": "dim" },
+          { "from": "n7", "to": "n15", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "fr",
+            "at": [0, 4.5],
+            "label": "프린지(스택) · 작은 숫자는 깊이",
+            "cells": [
+              { "text": "3", "idx": "1" },
+              { "text": "5", "idx": "2" },
+              { "text": "9", "idx": "3", "mark": "new" },
+              { "text": "8", "idx": "3", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "fr:3" }
+        ],
+        "mem": { "struct": 0, "extra": 4, "note": "추가 칸은 스택(프린지)에 든 노드 수" }
+      },
+      {
+        "say": "맨 아래 8까지 내려왔어요. 스택에 남은 3, 5, 9는 지나온 길 1 → 2 → 4 → 8 위 노드들의 형제예요. 층마다 하나씩이에요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1", "mark": "done", "order": 1 },
+          { "id": "n2", "at": [1.5, 1], "text": "2", "mark": "done", "order": 2 },
+          { "id": "n4", "at": [0.5, 2], "text": "4", "mark": "done", "order": 3 },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "now", "order": 4 },
+          { "id": "n9", "at": [1, 3], "text": "9" },
+          { "id": "n5", "at": [2.5, 2], "text": "5" },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "dim" },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "dim" },
+          { "id": "n3", "at": [5.5, 1], "text": "3" },
+          { "id": "n6", "at": [4.5, 2], "text": "6", "mark": "dim" },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "dim" },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "dim" },
+          { "id": "n7", "at": [6.5, 2], "text": "7", "mark": "dim" },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "dim" },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8" },
+          { "from": "n4", "to": "n9" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10", "mark": "dim" },
+          { "from": "n5", "to": "n11", "mark": "dim" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6", "mark": "dim" },
+          { "from": "n6", "to": "n12", "mark": "dim" },
+          { "from": "n6", "to": "n13", "mark": "dim" },
+          { "from": "n3", "to": "n7", "mark": "dim" },
+          { "from": "n7", "to": "n14", "mark": "dim" },
+          { "from": "n7", "to": "n15", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "fr",
+            "at": [0, 4.5],
+            "label": "프린지(스택) · 작은 숫자는 깊이",
+            "cells": [
+              { "text": "3", "idx": "1" },
+              { "text": "5", "idx": "2" },
+              { "text": "9", "idx": "3" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "fr:2" }
+        ],
+        "mem": { "struct": 0, "extra": 3, "note": "추가 칸은 스택(프린지)에 든 노드 수" }
+      },
+      {
+        "say": "해가 맨 오른쪽 끝에 있다면 15개를 모두 꺼내야 해요. 시간은 O(b^m)이에요. 그래도 그동안 스택은 4개를 넘지 않았어요.",
+        "nodes": [
+          { "id": "n1", "at": [3.5, 0], "text": "1", "mark": "done", "order": 1 },
+          { "id": "n2", "at": [1.5, 1], "text": "2", "mark": "done", "order": 2 },
+          { "id": "n4", "at": [0.5, 2], "text": "4", "mark": "done", "order": 3 },
+          { "id": "n8", "at": [0, 3], "text": "8", "mark": "done", "order": 4 },
+          { "id": "n9", "at": [1, 3], "text": "9", "mark": "done", "order": 5 },
+          { "id": "n5", "at": [2.5, 2], "text": "5", "mark": "done", "order": 6 },
+          { "id": "n10", "at": [2, 3], "text": "10", "mark": "done", "order": 7 },
+          { "id": "n11", "at": [3, 3], "text": "11", "mark": "done", "order": 8 },
+          { "id": "n3", "at": [5.5, 1], "text": "3", "mark": "done", "order": 9 },
+          { "id": "n6", "at": [4.5, 2], "text": "6", "mark": "done", "order": 10 },
+          { "id": "n12", "at": [4, 3], "text": "12", "mark": "done", "order": 11 },
+          { "id": "n13", "at": [5, 3], "text": "13", "mark": "done", "order": 12 },
+          { "id": "n7", "at": [6.5, 2], "text": "7", "mark": "done", "order": 13 },
+          { "id": "n14", "at": [6, 3], "text": "14", "mark": "done", "order": 14 },
+          { "id": "n15", "at": [7, 3], "text": "15", "mark": "now", "order": 15 }
+        ],
+        "edges": [
+          { "from": "n1", "to": "n2" },
+          { "from": "n2", "to": "n4" },
+          { "from": "n4", "to": "n8" },
+          { "from": "n4", "to": "n9" },
+          { "from": "n2", "to": "n5" },
+          { "from": "n5", "to": "n10" },
+          { "from": "n5", "to": "n11" },
+          { "from": "n1", "to": "n3" },
+          { "from": "n3", "to": "n6" },
+          { "from": "n6", "to": "n12" },
+          { "from": "n6", "to": "n13" },
+          { "from": "n3", "to": "n7" },
+          { "from": "n7", "to": "n14" },
+          { "from": "n7", "to": "n15" }
+        ],
+        "mem": { "struct": 0, "extra": 0, "note": "추가 칸은 스택(프린지)에 든 노드 수" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "탐색 알고리즘이 완전(complete)하다는 것은?",
+      "choices": ["탐색 트리의 모든 노드를 펼친다", "항상 비용이 가장 적은 해를 찾는다", "해가 있으면 반드시 찾는다", "프린지가 비지 않는다"],
+      "answer": 2,
+      "why": "완전성은 해가 있을 때 찾아낸다는 보장이에요. 비용이 가장 적은 해를 찾는다는 보장은 최적성이에요."
+    },
+    { "kind": "number", "prompt": "분기 계수 b = 3, 최대 깊이 m = 2인 탐색 트리에는 노드가 모두 몇 개인가요?", "answer": 13, "why": "층마다 1, 3, 9개예요. 1 + 3 + 9 = 13." },
+    {
+      "kind": "number",
+      "prompt": "b = 3, m = 2인 트리를 DFS로 끝까지 훑어요. 노드를 펼칠 때 자식 3개를 한꺼번에 스택에 넣는다면, 스택에 가장 많이 들어 있을 때는 몇 개인가요?",
+      "answer": 5,
+      "why": "루트를 펼치면 3개, 그중 하나를 꺼내 펼치면 남은 형제 2개에 새 자식 3개가 더해져 5개예요. 층마다 형제만 남으니 O(bm)이고, 전체 노드 수 13과는 상관없어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "DFS는 항상 비용이 가장 적은 해를 찾는다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "DFS는 깊이나 비용을 따지지 않고 가장 왼쪽에서 만난 해를 내놓아요. 예시에서도 동작 4개짜리 해를 두고 5개짜리를 내놓았어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "DFS가 완전하지 않을 수 있는 이유는?",
+      "choices": ["얕은 노드를 먼저 펼친다", "프린지가 지수로 커져서 메모리가 모자란다", "목표 테스트를 하지 않는다", "최대 깊이 m이 무한할 수 있어서 한 가지를 끝없이 내려갈 수 있다"],
+      "answer": 3,
+      "why": "사이클이 있으면 같은 상태들을 돌며 끝없이 깊어질 수 있어요. 그러면 다른 가지에 해가 있어도 닿지 못해요. 사이클을 막아야 완전해요."
+    }
+  ]
+}

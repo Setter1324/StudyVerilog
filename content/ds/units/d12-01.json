@@ -1,0 +1,308 @@
+{
+  "id": "d12-01",
+  "title": "최단 경로와 경로의 길이",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "간선에 **가중치**(weight)가 붙은 그래프에서 **경로의 길이**(length of a path)는 그 경로가 지나는 간선들의 가중치를 모두 더한 값이에요. 앞 강의에서는 지나는 간선의 수를 길이라고 했지만, 여기서는 개수가 아니라 **합**이에요.",
+    "경로가 시작하는 정점을 **출발점**(source), 끝나는 정점을 **도착점**(destination)이라고 해요. 출발점에서 도착점까지 가는 경로는 여러 개일 수 있어요. 그 가운데 길이가 가장 작은 것이 **최단 경로**(shortest path)예요.",
+    "간선을 적게 지난다고 짧은 것이 아니에요. 간선 하나로 바로 가는 길보다 다른 정점을 거쳐 돌아가는 길의 합이 더 작을 수 있어요. 그래서 가중치를 실제로 더해서 견줘야 해요.",
+    "이 강의의 앞부분은 두 가지를 가정해요. 그래프는 **방향 그래프**(directed graph)이고 가중치는 모두 **양수**예요. 방향 그래프라서 간선은 화살표 방향으로만 지날 수 있어요. 양수라는 가정은 다음 단원에 나오는 알고리즘이 옳다는 근거가 돼요."
+  ],
+  "viz": {
+    "title": "같은 두 정점, 여러 경로",
+    "frames": [
+      {
+        "say": "강의의 예시 그래프예요. 정점 8개는 도시이고 화살표는 방향 간선 11개, 간선 위의 숫자는 가중치예요. 4(BOST)에서 떠나는 경로를 볼게요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now" },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      },
+      {
+        "say": "4에서 3으로 바로 가는 간선이 있어요. 이 경로의 길이는 1500이에요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI", "mark": "now", "order": 2 },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true, "mark": "now" },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      },
+      {
+        "say": "5를 거치는 4 → 5 → 3은 250 + 1000 = 1250이에요. 간선을 하나 더 지나지만 더 짧아요. 4에서 3까지의 최단 경로는 이쪽이에요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI", "mark": "now", "order": 3 },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "now", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      },
+      {
+        "say": "이번에는 4에서 0까지 가 볼게요. 4 → 3 → 2 → 0은 1500 + 1200 + 1000 = 3700이에요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA", "mark": "now", "order": 4 },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN", "mark": "now", "order": 3 },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI", "mark": "now", "order": 2 },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true, "mark": "now" },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true, "mark": "now" },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      },
+      {
+        "say": "앞부분을 4 → 5 → 3으로 바꾸면 250 + 1000 + 1200 + 1000 = 3450으로 줄어요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA", "mark": "now", "order": 5 },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN", "mark": "now", "order": 4 },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI", "mark": "now", "order": 3 },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "now", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true, "mark": "now" },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      },
+      {
+        "say": "4 → 5 → 7 → 0은 250 + 1400 + 1700 = 3350이에요. 4에서 0까지 가는 경로 6개 가운데 가장 짧아요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA", "mark": "now", "order": 4 },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST", "mark": "now", "order": 1 },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY", "mark": "now", "order": 2 },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO", "mark": "now", "order": 3 }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true, "mark": "now" }
+        ]
+      },
+      {
+        "say": "방향도 봐야 해요. 0으로 들어오는 간선은 셋이지만 0에서 나가는 간선은 없어요. 그래서 0을 출발점으로 하면 어디로도 갈 수 없어요.",
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA", "mark": "now" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST" },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "0", "text": "300", "arrow": true, "mark": "now" },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true, "mark": "now" }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "가중치가 붙은 그래프에서 경로의 길이는 무엇인가요?",
+      "choices": ["지나는 간선 가운데 가장 큰 가중치", "지나는 간선의 수", "지나는 정점의 수", "지나는 간선들의 가중치를 더한 값"],
+      "answer": 3,
+      "why": "이 강의에서 길이는 개수가 아니라 가중치의 합이에요. 최단 경로는 이 합이 가장 작은 경로예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 경로 4 → 5 → 6 → 7의 길이는?",
+      "answer": 2150,
+      "why": "250 + 900 + 1000 = 2150이에요. 지나는 간선의 가중치를 모두 더해요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST" },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 4를 출발점으로 할 때 7까지 가는 최단 경로의 길이는?",
+      "answer": 1650,
+      "why": "7로 가는 경로는 둘이에요. 4 → 5 → 7은 250 + 1400 = 1650, 4 → 5 → 6 → 7은 2150이에요. 작은 쪽이 최단 경로예요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST" },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "출발점에서 도착점까지 간선을 가장 적게 지나는 경로가 언제나 최단 경로다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "4에서 3까지는 간선 하나짜리 경로가 1500이고, 5를 거치는 간선 둘짜리 경로가 1250이에요. 개수가 아니라 합으로 견줘요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림에서 2를 출발점으로 할 때 0까지 가는 최단 경로는?",
+      "choices": ["2 → 0", "2 → 1 → 0", "두 경로의 길이가 같다"],
+      "answer": 0,
+      "why": "2 → 0은 1000, 2 → 1 → 0은 800 + 300 = 1100이에요. 돌아가는 길이 늘 짧은 것도 아니라서 더해 봐야 알아요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [1, 4.5], "text": "0", "sub": "LA" },
+          { "id": "1", "at": [0, 0.5], "text": "1", "sub": "SF" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "sub": "DEN" },
+          { "id": "3", "at": [7, 0.5], "text": "3", "sub": "CHI" },
+          { "id": "4", "at": [12.5, 0], "text": "4", "sub": "BOST" },
+          { "id": "5", "at": [11, 2], "text": "5", "sub": "NY" },
+          { "id": "6", "at": [12, 4.5], "text": "6", "sub": "MIA" },
+          { "id": "7", "at": [6.5, 4.5], "text": "7", "sub": "NO" }
+        ],
+        "edges": [
+          { "from": "4", "to": "3", "text": "1500", "arrow": true },
+          { "from": "4", "to": "5", "text": "250", "arrow": true },
+          { "from": "5", "to": "3", "text": "1000", "arrow": true },
+          { "from": "3", "to": "2", "text": "1200", "arrow": true },
+          { "from": "2", "to": "1", "text": "800", "arrow": true },
+          { "from": "2", "to": "0", "text": "1000", "arrow": true },
+          { "from": "1", "to": "0", "text": "300", "arrow": true },
+          { "from": "5", "to": "7", "text": "1400", "arrow": true },
+          { "from": "5", "to": "6", "text": "900", "arrow": true },
+          { "from": "6", "to": "7", "text": "1000", "arrow": true },
+          { "from": "7", "to": "0", "text": "1700", "arrow": true }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1179 @@
+{
+  "id": "d15-01",
+  "title": "심볼 테이블과 해시 테이블",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**심볼 테이블**(symbol table)은 이름(name)과 속성(attribute)을 짝지어 모아 둔 것이에요. 컴파일러를 예로 들면 이름은 프로그램에 나온 식별자(identifier)이고, 속성은 그 식별자의 초깃값이나 그 식별자를 쓰는 줄 번호의 목록이에요.",
+    "심볼 테이블에 하는 기본 연산은 다섯 가지예요. 이름이 있는지 찾기(searching), 새 이름 넣기(inserting), 이름 지우기(deleting), 이름의 속성 가져오기(retrieving), 속성 고치기(modifying). 어느 것을 하든 먼저 그 이름이 어디에 있는지부터 알아내야 해요.",
+    "**해싱**(hashing)은 심볼 테이블을 만드는 방법 가운데 하나예요. 이름을 다른 이름들과 하나씩 비교하며 찾아가는 대신, 이름으로 **계산**을 해서 저장할 자리를 바로 구해요.",
+    "**정적 해싱**(static hashing)에서는 식별자를 크기가 고정된 표인 **해시 테이블**(hash table) `ht`에 담아요. `ht`는 **버킷**(bucket) b개 `ht[0]`~`ht[b-1]`로 나뉘고, 버킷 하나에는 **슬롯**(slot)이 s개 있어요. 슬롯 하나에 식별자 하나가 들어가니 표 전체는 s·b칸이에요.",
+    "**해시 함수**(hash function) `f(x)`는 식별자 x를 버킷 번호 0~b-1 가운데 하나로 바꿔요. 아래 그림은 b = 26, s = 2이고, `f(x)`가 x의 첫 글자를 a는 0, b는 1, ..., z는 25로 바꾸는 예예요."
+  ],
+  "viz": {
+    "title": "첫 글자로 버킷 찾기 (b = 26, s = 2)",
+    "unit": "슬롯 1개 = 1칸. 표 전체는 버킷 b개 × 슬롯 s개",
+    "space": "O(s·b). 식별자 수 n과 상관없이 고정",
+    "frames": [
+      {
+        "say": "버킷 26개(0~25)에 슬롯이 2개씩 있는 해시 테이블이에요. 가로로 붙은 두 칸이 버킷 하나이고, 왼쪽 숫자가 버킷 번호예요.",
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "acos: 첫 글자 a는 0번이에요. f(acos) = 0이니 버킷 0의 빈 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "acos", "w": 2, "sub": "f = 0" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "new" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "atan: 첫 글자가 또 a라서 f(atan) = 0. 버킷 0의 첫 슬롯은 이미 차 있어서 둘째 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "atan", "w": 2, "sub": "f = 0" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "char: 첫 글자 c는 2번이에요. f(char) = 2이니 버킷 2의 빈 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "char", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "new" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "ceil: 첫 글자가 또 c라서 f(ceil) = 2. 버킷 2의 첫 슬롯은 이미 차 있어서 둘째 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "ceil", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "define: 첫 글자 d는 3번이에요. f(define) = 3이니 버킷 3의 빈 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "define", "w": 2, "sub": "f = 3" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3", "mark": "new" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "exp: 첫 글자 e는 4번이에요. f(exp) = 4이니 버킷 4의 빈 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "exp", "w": 2, "sub": "f = 4" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4", "mark": "new" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "float: 첫 글자 f는 5번이에요. f(float) = 5이니 버킷 5의 빈 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "float", "w": 2, "sub": "f = 5" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5", "mark": "new" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "floor: 첫 글자가 또 f라서 f(floor) = 5. 버킷 5의 첫 슬롯은 이미 차 있어서 둘째 슬롯에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "floor", "w": 2, "sub": "f = 5" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      },
+      {
+        "say": "ceil을 찾을 때도 같은 계산을 해요. f(ceil) = 2이니 버킷 2의 슬롯 두 개만 보면 돼요. 나머지 버킷 25개는 보지 않아요.",
+        "nodes": [
+          { "id": "key", "at": [12, 0], "text": "ceil", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "float", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "ceil", "mark": "now", "order": 2 },
+              { "text": "" },
+              { "text": "" },
+              { "text": "floor" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ],
+        "mem": { "struct": 52, "extra": 0, "note": "버킷 26개 × 슬롯 2개 = 52칸. 식별자가 몇 개 들었든 그대로다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "해시 함수 f(x)가 하는 일은?",
+      "choices": ["표에 든 식별자들을 알파벳 순서로 정렬한다", "식별자 x를 버킷 번호 0~b-1 가운데 하나로 바꾼다", "식별자 x를 표의 처음부터 하나씩 비교한다", "표가 차면 버킷 수 b를 늘린다"],
+      "answer": 1,
+      "why": "해싱은 비교하며 찾는 대신 식별자로 계산을 해서 버킷 번호를 바로 구해요. 그 계산이 해시 함수예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "b = 26, s = 2인 해시 테이블에는 식별자를 많아야 몇 개 담을 수 있나요?",
+      "answer": 52,
+      "why": "버킷 26개에 슬롯이 2개씩이라 26 × 2 = 52칸이에요. 슬롯 하나에 식별자 하나가 들어가요."
+    },
+    {
+      "kind": "number",
+      "prompt": "f(x)가 x의 첫 글자를 a는 0, b는 1, ..., z는 25로 바꿀 때 f(float)는 얼마인가요?",
+      "answer": 5,
+      "why": "float의 첫 글자는 f예요. a, b, c, d, e, f 순서로 여섯째라서 5예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림의 표(b = 26, s = 2, 첫 글자 해시)에 ceil을 넣으면 어디에 들어가나요?",
+      "choices": ["버킷 3의 첫 슬롯", "들어갈 자리가 없다", "버킷 1의 첫 슬롯", "버킷 2의 남은 슬롯"],
+      "answer": 3,
+      "why": "f(ceil) = 2예요. 버킷 2에는 식별자가 하나만 있고 슬롯이 하나 남아 있어서 거기에 들어가요.",
+      "show": {
+        "strips": [
+          {
+            "id": "a0",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "a1",
+            "at": [2, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "atan" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "b0",
+            "at": [5, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" }
+            ]
+          },
+          {
+            "id": "b1",
+            "at": [6, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "c0",
+            "at": [9, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "c1",
+            "at": [10, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "정적 해싱의 해시 테이블은 식별자를 넣을 때마다 버킷이 하나씩 늘어난다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "정적 해싱의 표는 크기가 고정돼 있어요. 버킷 b개, 슬롯 s개로 처음에 정한 s·b칸이 그대로예요."
+    }
+  ]
+}
