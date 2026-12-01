@@ -1,0 +1,23 @@
+{
+  "subject": "DATA STRUCTURE",
+  "note": "데이터 구조 강의 목록(최종계획서 17장). units는 1부(개념) 단원이고 본문은 units/<id>.json이다. 비어 있으면 준비 중. 기말 범위(9~17강)부터 만든다.",
+  "lectures": [
+    { "id": "d01", "no": 1, "title": "스택과 큐", "topics": "스택(LIFO), 큐(FIFO), 원형 큐", "exam": "mid", "units": [] },
+    { "id": "d02", "no": 2, "title": "연결 리스트", "topics": "단일 연결 리스트, 삽입과 삭제, 뒤집기, 이어 붙이기", "exam": "mid", "units": [] },
+    { "id": "d03", "no": 3, "title": "트리", "topics": "용어, 이진 트리의 성질, 배열·연결 표현, 순회", "exam": "mid", "units": [] },
+    { "id": "d04", "no": 4, "title": "이진 탐색 트리", "topics": "탐색, 삽입, 삭제", "exam": "mid", "units": [] },
+    { "id": "d05", "no": 5, "title": "성능 분석", "topics": "공간·시간 복잡도, O·Ω·Θ, 순회와 탐색의 성능", "exam": "mid", "units": [] },
+    { "id": "d06", "no": 6, "title": "힙", "topics": "최대 힙, 우선순위 큐, 삽입과 삭제", "exam": "mid", "units": [] },
+    { "id": "d07", "no": 7, "title": "이항 힙", "topics": "이항 트리, 합치기, 최솟값 삭제, 분할 상환", "exam": "mid", "units": [] },
+    { "id": "d08", "no": 8, "title": "좌향 트리", "topics": "shortest(x), 최소 좌향 트리, 합치기", "exam": "mid", "units": [] },
+    { "id": "d09", "no": 9, "title": "AVL 트리", "topics": "균형 인수, 회전 네 가지, 삽입, 성능", "exam": "final", "units": ["d09-01", "d09-02", "d09-03", "d09-04", "d09-05", "d09-06", "d09-07", "d09-08"] },
+    { "id": "d10", "no": 10, "title": "다원 탐색 트리", "topics": "m원 탐색 트리, B-트리, 2-3 트리, B+-트리", "exam": "final", "units": [] },
+    { "id": "d11", "no": 11, "title": "그래프", "topics": "용어, 인접 행렬과 인접 리스트, DFS, BFS", "exam": "final", "units": [] },
+    { "id": "d12", "no": 12, "title": "최단 경로", "topics": "Dijkstra, 음수 간선과 Bellman-Ford, 모든 쌍 최단 경로", "exam": "final", "units": [] },
+    { "id": "d13", "no": 13, "title": "신장 트리", "topics": "DFS·BFS 신장 트리, Kruskal, Prim", "exam": "final", "units": [] },
+    { "id": "d14", "no": 14, "title": "정렬", "topics": "순차 탐색, 삽입 정렬, 병합 정렬, 퀵 정렬", "exam": "final", "units": [] },
+    { "id": "d15", "no": 15, "title": "해싱", "topics": "해시 함수, 선형 탐사, 체이닝", "exam": "final", "units": [] },
+    { "id": "d16", "no": 16, "title": "게임 트리", "topics": "minimax, 평가 함수, α-β 가지치기", "exam": "final", "units": [] },
+    { "id": "d17", "no": 17, "title": "탐색", "topics": "상태 공간, DFS, BFS, 반복 심화, 균일 비용 탐색", "exam": "final", "units": [] }
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "id": "d09-06",
+  "title": "삽입 예시: 달 이름 12개",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "달 이름 12개를 MAR, MAY, NOV, AUG, APR, JAN, DEC, JULY, FEB, JUNE, OCT, SEPT 순서로 넣어요. 키는 원래 이름(MARCH, MAY, ...)의 알파벳 순서로 비교해요. 예를 들어 JULY는 JUNE보다 앞이에요(L이 N보다 앞).",
+    "삽입 한 번은 늘 같은 세 단계예요. 이진 탐색 트리처럼 내려가 자리를 찾아 붙이고, 지나온 길의 BF를 고치고, ±2가 생겼으면 새 노드에 가장 가까운 그 조상에서 회전해요.",
+    "어느 삽입에서 회전이 일어나고 어느 삽입은 그냥 지나가는지 구분하면서 따라가 보세요."
+  ],
+  "viz": {
+    "title": "12개를 차례로 넣기",
+    "unit": "AVL 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, bf)",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "(a) MAR: 빈 트리라서 루트가 돼요.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [],
+        "mem": { "struct": 4, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "(b) MAY: MAR 아래에 붙여요. ±2인 노드가 없어 회전하지 않아요.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF -1", "mark": "now", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "MAY" }
+        ],
+        "mem": { "struct": 8, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "(c) NOV: MAR → MAY 아래에 붙여요. MAR의 BF가 -2라서 RR 회전을 해요.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF -2", "mark": "warn", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 12, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "RR 회전: MAY 노드가 올라가고 MAR 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF 0", "mark": "now" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 12, "extra": 2, "note": "추가 2칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(d) AUG: MAY → MAR 아래에 붙여요. ±2인 노드가 없어 회전하지 않아요.",
+        "nodes": [
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF +1", "mark": "now", "order": 2 },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1", "mark": "now", "order": 1 },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "AUG" },
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 16, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "(e) APR: MAY → MAR → AUG 아래에 붙여요. ±2인 노드는 MAR, MAY. 그중 APR에 가까운 MAR에서 LL 회전을 해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0", "mark": "new" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1", "mark": "now", "order": 3 },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF +2", "mark": "warn", "order": 2 },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +2", "mark": "now", "order": 1 },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 20, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "LL 회전: AUG 노드가 올라가고 MAR 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0", "mark": "now" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 20, "extra": 2, "note": "추가 2칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(f) JAN: MAY → AUG → MAR 아래에 붙여요. MAY의 BF가 +2라서 LR 회전을 해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "JAN", "at": [4, 3], "text": "JAN", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF +1", "mark": "now", "order": 3 },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +2", "mark": "warn", "order": 1 },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "MAR", "to": "JAN" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 24, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "LR 회전: MAR 노드가 올라가고 MAY, AUG 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0", "mark": "now" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1", "mark": "now" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 24, "extra": 3, "note": "추가 3칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(g) DEC: MAR → AUG → JAN 아래에 붙여요. ±2인 노드가 없어 회전하지 않아요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF +1", "mark": "now", "order": 3 },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "now", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 28, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "(h) JULY: MAR → AUG → JAN 아래에 붙여요. ±2인 노드가 없어 회전하지 않아요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "now", "order": 3 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "now", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "(i) FEB: MAR → AUG → JAN → DEC 아래에 붙여요. ±2인 노드는 AUG, MAR. 그중 FEB에 가까운 AUG에서 RL 회전을 해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -2", "mark": "warn", "order": 2 },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF -1", "mark": "now", "order": 4 },
+          { "id": "FEB", "at": [3, 4], "text": "FEB", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF +1", "mark": "now", "order": 3 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2", "mark": "now", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 36, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "RL 회전: DEC 노드가 올라가고 AUG, JAN 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1", "mark": "now" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "now" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 36, "extra": 3, "note": "추가 3칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(j) JUNE: MAR → DEC → JAN → JULY 아래에 붙여요. MAR의 BF가 +2라서 LR 회전을 해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF -1", "mark": "now", "order": 3 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF -1", "mark": "now", "order": 4 },
+          { "id": "JUNE", "at": [6, 4], "text": "JUNE", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2", "mark": "warn", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 40, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "LR 회전: JAN 노드가 올라가고 MAR, DEC 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF +1", "mark": "now" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "JULY", "at": [5, 2], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 2], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 3], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 40, "extra": 3, "note": "추가 3칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(k) OCT: JAN → MAR → MAY → NOV 아래에 붙여요. MAY의 BF가 -2라서 RR 회전을 해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF +1" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "sub": "BF -1", "mark": "now", "order": 1 },
+          { "id": "JULY", "at": [5, 2], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "MAY", "at": [8, 2], "text": "MAY", "sub": "BF -2", "mark": "warn", "order": 3 },
+          { "id": "NOV", "at": [9, 3], "text": "NOV", "sub": "BF -1", "mark": "now", "order": 4 },
+          { "id": "OCT", "at": [10, 4], "text": "OCT", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" }
+        ],
+        "mem": { "struct": 44, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "RR 회전: NOV 노드가 올라가고 MAY 노드가 그 아래로 가요. 모든 BF가 다시 -1, 0, +1 안이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF +1" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "sub": "BF 0" },
+          { "id": "JULY", "at": [5, 2], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF 0" },
+          { "id": "MAY", "at": [8, 3], "text": "MAY", "sub": "BF 0", "mark": "now" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "now" },
+          { "id": "OCT", "at": [10, 3], "text": "OCT", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "NOV", "to": "MAY" },
+          { "from": "MAR", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" }
+        ],
+        "mem": { "struct": 44, "extra": 2, "note": "추가 2칸은 회전에 쓰는 임시 포인터" }
+      },
+      {
+        "say": "(l) SEPT: JAN → MAR → NOV → OCT 아래에 붙여요. ±2인 노드가 없어 회전하지 않아요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF +1" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "sub": "BF -1", "mark": "now", "order": 1 },
+          { "id": "JULY", "at": [5, 2], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF -1", "mark": "now", "order": 2 },
+          { "id": "MAY", "at": [8, 3], "text": "MAY", "sub": "BF 0" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF -1", "mark": "now", "order": 3 },
+          { "id": "OCT", "at": [10, 3], "text": "OCT", "sub": "BF -1", "mark": "now", "order": 4 },
+          { "id": "SEPT", "at": [11, 4], "text": "SEPT", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "NOV", "to": "MAY" },
+          { "from": "MAR", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ],
+        "mem": { "struct": 48, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "이 12번의 삽입에서 회전은 모두 몇 번 일어나나요?",
+      "answer": 6,
+      "why": "NOV(RR), APR(LL), JAN(LR), FEB(RL), JUNE(LR), OCT(RR)에서 한 번씩, 모두 6번이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "12개를 모두 넣은 뒤의 루트는?",
+      "choices": ["MAR", "MAY", "JAN", "JULY"],
+      "answer": 2,
+      "why": "JUNE을 넣을 때 MAR에서 LR 회전이 일어나요. 이때 올라간 JAN 노드가 새 루트이고, 그 뒤로는 루트가 바뀌지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "일곱 번째 삽입(DEC)에서 일어나는 일은?",
+      "choices": ["회전 없음", "LL 회전", "LR 회전", "RL 회전"],
+      "answer": 0,
+      "why": "새 노드 DEC의 자리는 JAN의 왼쪽이에요. 길 위의 BF가 ±1로 바뀔 뿐 ±2는 생기지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "OCT를 넣을 때 일어나는 회전은?",
+      "choices": ["RR", "RL", "LL", "회전 없음"],
+      "answer": 0,
+      "why": "OCT는 NOV의 오른쪽에 들어가요. MAY의 BF가 -2가 되고 MAY에서 오른쪽(NOV), 오른쪽(OCT)이라 RR이에요."
+    },
+    {
+      "kind": "order",
+      "prompt": "완성된 트리에서 SEPT를 찾을 때 비교하는 노드를 차례로 누르세요.",
+      "answer": ["JAN", "MAR", "NOV", "OCT", "SEPT"],
+      "why": "루트 JAN에서 시작해요. SEPT는 JAN, MAR, NOV, OCT보다 모두 뒤라서 계속 오른쪽으로 내려가요.",
+      "show": {
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN" },
+          { "id": "JULY", "at": [5, 2], "text": "JULY" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR" },
+          { "id": "MAY", "at": [8, 3], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV" },
+          { "id": "OCT", "at": [10, 3], "text": "OCT" },
+          { "id": "SEPT", "at": [11, 4], "text": "SEPT" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "NOV", "to": "MAY" },
+          { "from": "MAR", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ]
+      }
+    }
+  ]
+}

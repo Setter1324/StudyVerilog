@@ -1,0 +1,191 @@
+{
+  "id": "d09-01",
+  "title": "왜 균형 트리가 필요한가",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이진 탐색 트리(BST)에서 탐색과 삽입은 루트에서 한 줄을 따라 내려가는 일이에요. 그래서 걸리는 시간은 트리의 높이에 비례해요.",
+    "키가 고르게 들어오면 높이는 log n 정도라 O(log n)이에요. 하지만 BST는 **넣는 순서**에 따라 모양이 달라져요. 정렬된 순서로 넣으면 새 키가 늘 가장 커서 오른쪽으로만 이어지고, 높이가 n인 한 줄짜리 트리가 돼요. 이때는 O(n)이에요.",
+    "**균형 트리**(balanced tree)는 넣고 뺄 때마다 모양을 조금씩 고쳐서 높이를 log n 수준으로 묶어 둬요. 그러면 최악의 경우에도 O(log n)이에요. AVL 트리는 Adelson-Velskii와 Landis가 만든 균형 트리예요."
+  ],
+  "viz": {
+    "title": "같은 키 12개, 다른 모양",
+    "unit": "BST 노드 1개 = 3칸(data, 왼쪽 자식, 오른쪽 자식). AVL 노드는 bf 칸이 하나 더 있어 4칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "달 이름 12개를 알파벳 순서로 BST에 넣어 볼게요. 먼저 APR이 루트가 돼요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 0], "text": "APR", "mark": "new" }
+        ],
+        "edges": [],
+        "mem": { "struct": 3, "extra": 0 }
+      },
+      {
+        "say": "AUG는 APR보다 뒤라서 오른쪽, 그다음 DEC도 AUG보다 뒤라서 또 오른쪽으로 가요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 0], "text": "APR" },
+          { "id": "AUG", "at": [1, 0.6], "text": "AUG", "mark": "new" },
+          { "id": "DEC", "at": [2, 1.2], "text": "DEC", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "APR", "to": "AUG" },
+          { "from": "AUG", "to": "DEC" }
+        ],
+        "mem": { "struct": 9, "extra": 0 }
+      },
+      {
+        "say": "새 키가 늘 가장 뒤라서 12개가 모두 오른쪽으로만 이어져요. 높이가 12예요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 0], "text": "APR" },
+          { "id": "AUG", "at": [1, 0.6], "text": "AUG" },
+          { "id": "DEC", "at": [2, 1.2], "text": "DEC" },
+          { "id": "FEB", "at": [3, 1.8], "text": "FEB" },
+          { "id": "JAN", "at": [4, 2.4], "text": "JAN" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY" },
+          { "id": "JUNE", "at": [6, 3.6], "text": "JUNE" },
+          { "id": "MAR", "at": [7, 4.2], "text": "MAR" },
+          { "id": "MAY", "at": [8, 4.8], "text": "MAY" },
+          { "id": "NOV", "at": [9, 5.4], "text": "NOV" },
+          { "id": "OCT", "at": [10, 6], "text": "OCT" },
+          { "id": "SEPT", "at": [11, 6.6], "text": "SEPT" }
+        ],
+        "edges": [
+          { "from": "APR", "to": "AUG" },
+          { "from": "AUG", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "FEB", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JUNE", "to": "MAR" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ],
+        "mem": { "struct": 36, "extra": 0 }
+      },
+      {
+        "say": "SEPT를 찾으려면 APR부터 차례로 12개를 모두 비교해야 해요. 연결 리스트를 훑는 것과 같아요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 0], "text": "APR", "mark": "done", "order": 1 },
+          { "id": "AUG", "at": [1, 0.6], "text": "AUG", "mark": "done", "order": 2 },
+          { "id": "DEC", "at": [2, 1.2], "text": "DEC", "mark": "done", "order": 3 },
+          { "id": "FEB", "at": [3, 1.8], "text": "FEB", "mark": "done", "order": 4 },
+          { "id": "JAN", "at": [4, 2.4], "text": "JAN", "mark": "done", "order": 5 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "mark": "done", "order": 6 },
+          { "id": "JUNE", "at": [6, 3.6], "text": "JUNE", "mark": "done", "order": 7 },
+          { "id": "MAR", "at": [7, 4.2], "text": "MAR", "mark": "done", "order": 8 },
+          { "id": "MAY", "at": [8, 4.8], "text": "MAY", "mark": "done", "order": 9 },
+          { "id": "NOV", "at": [9, 5.4], "text": "NOV", "mark": "done", "order": 10 },
+          { "id": "OCT", "at": [10, 6], "text": "OCT", "mark": "done", "order": 11 },
+          { "id": "SEPT", "at": [11, 6.6], "text": "SEPT", "mark": "now", "order": 12 }
+        ],
+        "edges": [
+          { "from": "APR", "to": "AUG" },
+          { "from": "AUG", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "FEB", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JUNE", "to": "MAR" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ],
+        "mem": { "struct": 36, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      },
+      {
+        "say": "같은 키 12개를 AVL 트리에 넣으면 이런 모양이에요. 높이가 5예요. 노드마다 bf 칸이 하나씩 늘어 메모리는 조금 더 써요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN" },
+          { "id": "JULY", "at": [5, 2], "text": "JULY" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR" },
+          { "id": "MAY", "at": [8, 3], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV" },
+          { "id": "OCT", "at": [10, 3], "text": "OCT" },
+          { "id": "SEPT", "at": [11, 4], "text": "SEPT" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "NOV", "to": "MAY" },
+          { "from": "MAR", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ],
+        "mem": { "struct": 48, "extra": 0 }
+      },
+      {
+        "say": "SEPT를 찾는 길은 JAN → MAR → NOV → OCT → SEPT. 비교 5번이면 끝나요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "mark": "done", "order": 1 },
+          { "id": "JULY", "at": [5, 2], "text": "JULY" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "mark": "done", "order": 2 },
+          { "id": "MAY", "at": [8, 3], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "mark": "done", "order": 3 },
+          { "id": "OCT", "at": [10, 3], "text": "OCT", "mark": "done", "order": 4 },
+          { "id": "SEPT", "at": [11, 4], "text": "SEPT", "mark": "now", "order": 5 }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "NOV", "to": "MAY" },
+          { "from": "MAR", "to": "NOV" },
+          { "from": "NOV", "to": "OCT" },
+          { "from": "OCT", "to": "SEPT" }
+        ],
+        "mem": { "struct": 48, "extra": 1, "note": "추가 1칸은 내려가는 포인터" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "키가 n개 든 BST에서 탐색이 가장 오래 걸릴 때의 시간은?",
+      "choices": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "answer": 2,
+      "why": "한쪽으로만 자란 BST는 높이가 n이에요. 맨 아래 키를 찾으려면 n개를 모두 비교해요."
+    },
+    {
+      "kind": "number",
+      "prompt": "키 12개를 정렬된 순서로 넣은 BST에서 가장 큰 키를 찾으려면 노드 몇 개와 비교하나요?",
+      "answer": 12,
+      "why": "모든 노드가 오른쪽으로 한 줄이고 가장 큰 키는 맨 끝에 있어요. 12개를 모두 지나요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "같은 키들이라면 넣는 순서가 달라도 BST의 모양은 같다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "BST의 모양은 넣는 순서가 정해요. 같은 12개가 한 줄이 되기도 하고 높이 5인 트리가 되기도 해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "균형 트리가 보장하는 것은?",
+      "choices": ["탐색과 삽입이 최악에도 O(log n)", "모든 키가 잎에 있다", "노드 수가 항상 2의 거듭제곱보다 1 작다", "삽입할 때 비교를 하지 않는다"],
+      "answer": 0,
+      "why": "높이를 log n 수준으로 묶어 두기 때문에 한 줄을 내려가는 연산이 최악에도 O(log n)이에요."
+    }
+  ]
+}

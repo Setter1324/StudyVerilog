@@ -1,0 +1,183 @@
+{
+  "id": "d09-03",
+  "title": "어디에 넣었는가: LL, LR, RL, RR",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "새 노드 Y를 붙이면 Y에서 루트까지 올라가는 길 위의 노드만 높이가 달라질 수 있어요. 그 길에서 BF가 +2나 -2가 된 노드 가운데 **Y에 가장 가까운 조상**을 A라고 불러요. 회전은 A에서 해요.",
+    "회전의 이름은 A에서 Y 쪽으로 내려가는 **처음 두 걸음**이에요. 왼쪽, 왼쪽이면 LL. 왼쪽, 오른쪽이면 LR. 오른쪽, 왼쪽이면 RL. 오른쪽, 오른쪽이면 RR이에요.",
+    "LL과 RR은 세 노드가 한 줄로 늘어선 모양이고, LR과 RL은 가운데서 꺾인 모양이에요. 모양에 따라 고치는 법이 달라서, 먼저 어느 경우인지부터 가려내요."
+  ],
+  "viz": {
+    "title": "A에서 두 걸음",
+    "frames": [
+      {
+        "say": "A(30)에서 왼쪽으로 한 걸음(20), 또 왼쪽으로 한 걸음(10). LL이에요.",
+        "nodes": [
+          { "id": "10", "at": [0, 2], "text": "10", "sub": "BF 0", "mark": "new" },
+          { "id": "20", "at": [1, 1], "text": "20", "sub": "BF +1" },
+          { "id": "30", "at": [2, 0], "text": "30", "sub": "BF +2", "mark": "warn" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "30", "to": "20" }
+        ],
+        "tags": [
+          { "text": "A", "to": "30" },
+          { "text": "Y", "to": "10" }
+        ]
+      },
+      {
+        "say": "A(30)에서 왼쪽(10), 그다음 오른쪽(20). 꺾인 모양, LR이에요.",
+        "nodes": [
+          { "id": "10", "at": [0, 1], "text": "10", "sub": "BF -1" },
+          { "id": "20", "at": [1, 2], "text": "20", "sub": "BF 0", "mark": "new" },
+          { "id": "30", "at": [2, 0], "text": "30", "sub": "BF +2", "mark": "warn" }
+        ],
+        "edges": [
+          { "from": "30", "to": "10" },
+          { "from": "10", "to": "20" }
+        ],
+        "tags": [
+          { "text": "A", "to": "30" },
+          { "text": "Y", "to": "20" }
+        ]
+      },
+      {
+        "say": "A(10)에서 오른쪽(30), 그다음 왼쪽(20). RL이에요.",
+        "nodes": [
+          { "id": "10", "at": [0, 0], "text": "10", "sub": "BF -2", "mark": "warn" },
+          { "id": "20", "at": [1, 2], "text": "20", "sub": "BF 0", "mark": "new" },
+          { "id": "30", "at": [2, 1], "text": "30", "sub": "BF +1" }
+        ],
+        "edges": [
+          { "from": "30", "to": "20" },
+          { "from": "10", "to": "30" }
+        ],
+        "tags": [
+          { "text": "A", "to": "10" },
+          { "text": "Y", "to": "20" }
+        ]
+      },
+      {
+        "say": "A(10)에서 오른쪽(20), 또 오른쪽(30). RR이에요.",
+        "nodes": [
+          { "id": "10", "at": [0, 0], "text": "10", "sub": "BF -2", "mark": "warn" },
+          { "id": "20", "at": [1, 1], "text": "20", "sub": "BF -1" },
+          { "id": "30", "at": [2, 2], "text": "30", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "10", "to": "20" },
+          { "from": "20", "to": "30" }
+        ],
+        "tags": [
+          { "text": "A", "to": "10" },
+          { "text": "Y", "to": "30" }
+        ]
+      },
+      {
+        "say": "±2인 노드가 둘(MAY, MAR)이에요. 새 노드 APR에 더 가까운 MAR가 A예요. MAR에서 왼쪽(AUG), 왼쪽(APR)이니 LL.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0", "mark": "new" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF +2", "mark": "warn" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +2" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAR" },
+          { "text": "Y", "to": "APR" }
+        ]
+      },
+      {
+        "say": "Y가 두 걸음보다 더 아래에 있어도 처음 두 걸음만 봐요. A(AUG)에서 오른쪽(JAN), 왼쪽(DEC), 그 아래에 FEB. RL이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -2", "mark": "warn" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF -1" },
+          { "id": "FEB", "at": [3, 4], "text": "FEB", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF +1" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "AUG" },
+          { "text": "Y", "to": "FEB" }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "40을 넣었더니 50의 BF가 +2가 됐어요. 어떤 회전인가요?",
+      "choices": ["LL", "LR", "RL", "RR"],
+      "answer": 1,
+      "why": "A는 50이에요. 50에서 왼쪽(30), 그다음 오른쪽(40)으로 내려가니 LR이에요.",
+      "show": {
+        "nodes": [
+          { "id": "30", "at": [0, 1], "text": "30", "sub": "BF -1" },
+          { "id": "40", "at": [1, 2], "text": "40", "sub": "BF 0", "mark": "new" },
+          { "id": "50", "at": [2, 0], "text": "50", "sub": "BF +2" }
+        ],
+        "edges": [
+          { "from": "50", "to": "30" },
+          { "from": "30", "to": "40" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "90을 넣었더니 40과 60의 BF가 둘 다 -2가 됐어요. 어느 노드에서 회전하나요?",
+      "choices": ["40", "60", "80", "90"],
+      "answer": 1,
+      "why": "±2인 노드 가운데 새 노드에 가장 가까운 조상에서 회전해요. 90에 더 가까운 것은 60이에요.",
+      "show": {
+        "nodes": [
+          { "id": "20", "at": [0, 1], "text": "20", "sub": "BF 0" },
+          { "id": "40", "at": [1, 0], "text": "40", "sub": "BF -2" },
+          { "id": "60", "at": [2, 1], "text": "60", "sub": "BF -2" },
+          { "id": "80", "at": [3, 2], "text": "80", "sub": "BF -1" },
+          { "id": "90", "at": [4, 3], "text": "90", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "40", "to": "20" },
+          { "from": "40", "to": "60" },
+          { "from": "60", "to": "80" },
+          { "from": "80", "to": "90" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "회전의 이름 RL이 뜻하는 것은?",
+      "choices": ["새 노드가 A의 오른쪽 자식의 왼쪽 부분 트리에 들어갔다", "새 노드가 A의 왼쪽 자식의 오른쪽 부분 트리에 들어갔다", "루트에서 오른쪽, 왼쪽 순서로 비교했다", "오른쪽 자식이 왼쪽 자식보다 많다"],
+      "answer": 0,
+      "why": "이름은 A에서 새 노드 쪽으로 내려가는 처음 두 걸음이에요. R(오른쪽) 다음 L(왼쪽)이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "LL, RR과 LR, RL의 모양 차이는?",
+      "choices": ["LL과 RR은 한 줄, LR과 RL은 꺾인 모양", "LL과 RR은 꺾인 모양, LR과 RL은 한 줄", "넷 다 한 줄이다", "넷 다 꺾인 모양이다"],
+      "answer": 0,
+      "why": "같은 방향으로 두 번 내려가면 한 줄, 방향을 바꾸면 꺾인 모양이에요."
+    }
+  ]
+}

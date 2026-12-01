@@ -1,0 +1,235 @@
+{
+  "id": "d09-05",
+  "title": "이중 회전: LR과 RL",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "LR은 꺾인 모양이에요. A의 왼쪽 자식이 B, B의 오른쪽 자식이 C이고, 새 노드는 C이거나 C 아래에 있어요. 이때는 가운데 값인 **C를 맨 위로** 올려요. B는 C의 왼쪽 자식, A는 C의 오른쪽 자식이 돼요.",
+    "C가 가지고 있던 부분 트리 둘은 나눠 줘요. C의 왼쪽 부분 트리는 B의 오른쪽으로, C의 오른쪽 부분 트리는 A의 왼쪽으로 가요. 키의 크기가 B < (C의 왼쪽) < C < (C의 오른쪽) < A 순서이기 때문이에요.",
+    "회전 뒤 C의 BF는 0이에요. A와 B의 BF는 새 노드가 C의 어느 쪽에 들어갔는지에 따라 달라요. C가 바로 새 노드였으면 둘 다 0, C의 왼쪽에 들어갔으면 A가 -1(B는 0), C의 오른쪽에 들어갔으면 B가 +1(A는 0)이에요.",
+    "RL은 LR의 좌우를 바꾼 것이에요."
+  ],
+  "viz": {
+    "title": "LR 한 번, RL 한 번",
+    "unit": "AVL 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, bf)",
+    "space": "O(n). 회전에 드는 추가 공간은 O(1)",
+    "frames": [
+      {
+        "say": "APR까지 넣은 AVL 트리예요. 다음에 넣을 키: JAN.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF 0" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 20, "extra": 0 }
+      },
+      {
+        "say": "새 노드 JAN의 자리는 MAY → AUG → MAR를 지나 MAR의 왼쪽이에요. MAY의 BF가 +2. 왼쪽(AUG), 오른쪽(MAR)이니 LR이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "order": 2 },
+          { "id": "JAN", "at": [4, 3], "text": "JAN", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF +1", "order": 3 },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +2", "mark": "warn", "order": 1 },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "MAR", "to": "JAN" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAY" },
+          { "text": "B", "to": "AUG" },
+          { "text": "C", "to": "MAR" }
+        ],
+        "mem": { "struct": 24, "extra": 0 }
+      },
+      {
+        "say": "C(MAR)가 맨 위로 올라가요. B(AUG)는 C의 왼쪽, A(MAY)는 C의 오른쪽이 돼요. C의 왼쪽에 있던 JAN도 따라 움직여 B의 오른쪽에 붙어요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAY" },
+          { "text": "B", "to": "AUG" },
+          { "text": "C", "to": "MAR" }
+        ],
+        "mem": { "struct": 24, "extra": 3, "note": "추가 3칸은 임시 포인터 a, b, c" }
+      },
+      {
+        "say": "새 노드가 C의 왼쪽에 들어간 경우라서 A(MAY)의 BF는 -1, B(AUG)와 C(MAR)는 0이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0", "mark": "now" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF 0" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1", "mark": "now" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAY" },
+          { "text": "B", "to": "AUG" },
+          { "text": "C", "to": "MAR" }
+        ],
+        "mem": { "struct": 24, "extra": 0 }
+      },
+      {
+        "say": "RL도 볼게요. DEC, JULY 두 개를 더 넣은 트리예요. 둘 다 회전 없이 들어갔어요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0 }
+      },
+      {
+        "say": "새 노드 FEB의 자리는 DEC의 오른쪽이에요. ±2인 MAR와 AUG 가운데 FEB에 가까운 AUG가 A예요. 오른쪽(JAN), 왼쪽(DEC)이니 RL이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -2", "mark": "warn" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF -1" },
+          { "id": "FEB", "at": [3, 4], "text": "FEB", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF +1" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "AUG" },
+          { "text": "B", "to": "JAN" },
+          { "text": "C", "to": "DEC" }
+        ],
+        "mem": { "struct": 36, "extra": 0 }
+      },
+      {
+        "say": "C(DEC)가 올라가요. A(AUG)는 C의 왼쪽, B(JAN)는 C의 오른쪽이 돼요. C의 오른쪽에 있던 FEB도 따라 움직여 B의 왼쪽에 붙어요. MAR의 BF도 +1로 돌아와요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "now" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0", "mark": "now" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "AUG" },
+          { "text": "B", "to": "JAN" },
+          { "text": "C", "to": "DEC" }
+        ],
+        "mem": { "struct": 36, "extra": 3, "note": "추가 3칸은 임시 포인터 a, b, c" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "LR 회전에서 새 부분 트리의 루트가 되는 노드는?",
+      "choices": ["A", "B (A의 왼쪽 자식)", "C (B의 오른쪽 자식)", "새로 넣은 노드 Y"],
+      "answer": 2,
+      "why": "꺾인 모양에서는 가운데 값인 C가 올라가고 B와 A가 C의 왼쪽, 오른쪽 자식이 돼요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "LR 회전에서 C의 왼쪽 부분 트리는 어디로 가나요?",
+      "choices": ["B의 오른쪽", "A의 왼쪽", "A의 오른쪽", "B의 왼쪽"],
+      "answer": 0,
+      "why": "C의 왼쪽 부분 트리는 B보다 크고 C보다 작아요. 그래서 B의 오른쪽에 붙어요. C의 오른쪽 부분 트리는 A의 왼쪽으로 가요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 트리에 JAN 하나를 더 넣은 뒤의 루트는?",
+      "choices": ["MAY", "AUG", "MAR", "JAN"],
+      "answer": 2,
+      "why": "새 노드 JAN의 자리는 MAR의 왼쪽이고, MAY의 BF가 +2가 돼요. A=MAY, B=AUG, C=MAR인 LR 회전이라 C인 MAR가 루트가 돼요.",
+      "show": {
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF 0" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "LR 회전에서 새 노드가 C의 오른쪽에 들어갔어요. 회전 뒤의 BF는?",
+      "choices": ["A 0, B +1, C 0", "A -1, B 0, C 0", "셋 다 0", "A +1, B 0, C 0"],
+      "answer": 0,
+      "why": "C의 오른쪽 부분 트리(한 층 높아진 쪽)는 A의 왼쪽으로 가서 A는 0이 돼요. B는 낮은 쪽인 C의 왼쪽 부분 트리를 오른쪽에 받아 +1이 돼요."
+    }
+  ]
+}
