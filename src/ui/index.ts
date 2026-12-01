@@ -12,3 +12,5 @@ export { ZonePin, type ZoneId } from './ZonePin';
 export { Sheet } from './Sheet';
 export { StageStones, type Stone } from './StageStones';
 export { SunTrack } from './SunTrack';
+// 재생 바 아이콘: 플레이 화면과 데이터 구조 단원이 같이 쓴다 (최종계획서 6.1, 17.2)
+export { TransportIcon, type TransportIconName } from './TransportIcon';
