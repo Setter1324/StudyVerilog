@@ -1,0 +1,502 @@
+{
+  "id": "d12-05",
+  "title": "음수 간선과 Dijkstra 알고리즘의 한계",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이제 가정 하나를 풀어요. 간선의 비용이 **음수**(negative cost)일 수도 있다고 해요. 풀 문제는 그대로예요. 출발점 하나에서 모든 정점까지의 최단 경로예요.",
+    "대신 조건을 하나 붙여요. **비용의 합이 0보다 작은 사이클(cycle)은 없다**고 해요. 그런 사이클이 있으면 한 바퀴 돌 때마다 길이가 줄어들어요. 돌수록 더 짧은 경로가 끝없이 나오니 최단 경로를 정할 수 없어요.",
+    "음수 간선이 있으면 Dijkstra 알고리즘은 틀린 답을 낼 수 있어요. 이 알고리즘은 dist가 가장 작은 정점을 곧바로 확정해요. \"다른 길은 더 먼 정점을 거친 뒤 양수를 더하니 더 길다\"가 근거였어요. 음수 간선이 있으면 더 먼 정점을 거친 뒤에 음수를 더해 오히려 짧아지는 길이 생겨요. 그런데 이미 확정한 정점은 다시 고치지 않아요.",
+    "아래 그림은 강의의 예시 그래프(정점 1~6, 출발점 1, 간선 6 → 2의 비용 -6)에 Dijkstra 알고리즘을 그대로 돌린 것이에요. 2를 3으로 확정한 뒤에야 더 짧은 길 1 → 4 → 6 → 2(길이 2)가 드러나요. 2가 틀리니 2를 거쳐 가는 3과 5도 틀려요.",
+    "음수 간선이 있을 때 쓰는 것이 다음 단원의 Bellman-Ford 알고리즘이에요."
+  ],
+  "viz": {
+    "title": "음수 간선이 있는 그래프에 그대로 돌리면",
+    "unit": "length 행렬은 n × n칸, dist와 s는 n칸씩. 여기서는 n = 6",
+    "space": "O(n²). 행렬이 n²칸이고 dist와 s는 O(n)",
+    "frames": [
+      {
+        "say": "강의의 예시 그래프예요. 간선 6 → 2의 비용이 -6이에요. 출발점은 1이고, dist에는 간선 1 → 2의 3과 간선 1 → 4의 7만 적혀요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "new" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4", "mark": "new" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 12, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸" }
+      },
+      {
+        "say": "Dijkstra 알고리즘을 그대로 돌려 볼게요. S 밖에서 가장 작은 값은 2번 정점의 3이에요. 2까지의 거리를 3으로 확정해요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "now" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "now" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "2" }
+        ],
+        "mem": { "struct": 36, "extra": 13, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "2에서 나가는 간선을 봐요. 3: 3 + 4 = 7, ∞였으니 고쳐요. 4: 3 + 5 = 8, 7보다 커서 그대로예요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "done", "order": 2 },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true, "mark": "now" },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "7", "idx": "3", "mark": "new" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "new" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "2" }
+        ],
+        "mem": { "struct": 36, "extra": 13, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "3과 4가 7로 같아요. 어느 쪽을 먼저 골라도 결과는 같으니 3부터 확정해요. 5: 7 + 3 = 10, ∞였으니 고쳐요. 6: 7 + 6 = 13, ∞였으니 고쳐요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "done", "order": 2 },
+          { "id": "3", "at": [6.5, 0], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "6", "text": "6", "arrow": true, "mark": "now" },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "7", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4" },
+              { "text": "10", "idx": "5", "mark": "new" },
+              { "text": "13", "idx": "6", "mark": "new" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "new" },
+              { "text": "F" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "3" }
+        ],
+        "mem": { "struct": 36, "extra": 13, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "4를 확정해요. 5: 7 + 9 = 16, 10보다 커서 그대로예요. 6: 7 + 1 = 8, 13보다 작아 고쳐요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "done", "order": 2 },
+          { "id": "3", "at": [6.5, 0], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 4 },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true, "mark": "done" },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true, "mark": "now" },
+          { "from": "4", "to": "6", "text": "1", "arrow": true, "mark": "now" },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "done" },
+              { "text": "7", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "10", "idx": "5" },
+              { "text": "8", "idx": "6", "mark": "new" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "new" },
+              { "text": "F" },
+              { "text": "F" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "4" }
+        ],
+        "mem": { "struct": 36, "extra": 13, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "6을 확정해요. 6 → 2로 가면 8 − 6 = 2로, 적어 둔 3보다 짧아요. 하지만 2는 이미 S에 있어서 고치지 않아요. 여기서 틀려요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "warn", "order": 2 },
+          { "id": "3", "at": [6.5, 0], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 4 },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "mark": "done", "order": 5 }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true, "mark": "done" },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true, "mark": "done" },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true, "mark": "warn" }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "warn" },
+              { "text": "7", "idx": "3", "mark": "done" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "10", "idx": "5" },
+              { "text": "8", "idx": "6", "mark": "done" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "T", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "u", "to": "6" }
+        ],
+        "mem": { "struct": 36, "extra": 13, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸 + 고른 정점 u 1칸" }
+      },
+      {
+        "say": "끝난 뒤의 dist와 실제 최단 거리를 견줘요. 2는 3이 아니라 2, 3은 7이 아니라 6, 5는 10이 아니라 9예요. 2가 틀리자 2를 거쳐 가는 3과 5도 틀렸어요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "mark": "warn", "order": 2 },
+          { "id": "3", "at": [6.5, 0], "text": "3", "mark": "warn", "order": 3 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 4 },
+          { "id": "5", "at": [6.5, 4], "text": "5", "mark": "warn" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "mark": "done", "order": 5 }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true, "mark": "done" },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true, "mark": "done" },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "dist",
+            "at": [8, 1],
+            "label": "dist",
+            "cells": [
+              { "text": "0", "idx": "1", "mark": "done" },
+              { "text": "3", "idx": "2", "mark": "warn" },
+              { "text": "7", "idx": "3", "mark": "warn" },
+              { "text": "7", "idx": "4", "mark": "done" },
+              { "text": "10", "idx": "5", "mark": "warn" },
+              { "text": "8", "idx": "6", "mark": "done" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [8, 2],
+            "label": "s",
+            "cells": [
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "T", "mark": "done" },
+              { "text": "F" },
+              { "text": "T", "mark": "done" }
+            ]
+          },
+          {
+            "id": "real",
+            "at": [8, 4],
+            "label": "실제",
+            "cells": [
+              { "text": "0" },
+              { "text": "2", "mark": "new" },
+              { "text": "6", "mark": "new" },
+              { "text": "7" },
+              { "text": "9", "mark": "new" },
+              { "text": "8" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 12, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + s 6칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "그림에서 경로 1 → 4 → 6 → 2의 길이는?",
+      "answer": 2,
+      "why": "7 + 1 + (-6) = 2예요. 바로 가는 간선 1 → 2의 3보다 짧아요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1" },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 그래프에서 Dijkstra 알고리즘이 2까지의 거리를 3으로 내는 까닭은?",
+      "choices": ["6을 끝까지 고르지 않는다", "2를 먼저 확정해서, 나중에 나온 더 짧은 길로 고치지 않는다", "음수를 더하면 오버플로가 난다", "1에서 2로 가는 간선이 없다"],
+      "answer": 1,
+      "why": "2는 첫 반복에서 3으로 확정돼요. 나중에 6을 골랐을 때 8 − 6 = 2인 길이 나오지만 S에 든 정점은 고치지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "음수 간선이 하나라도 있으면 그 그래프에는 비용의 합이 음수인 사이클이 반드시 있다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "이 그래프의 사이클 2 → 4 → 6 → 2는 5 + 1 − 6 = 0, 2 → 3 → 6 → 2는 4 + 6 − 6 = 4예요. 음수 간선이 있어도 사이클의 합은 음수가 아니에요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1" },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "비용의 합이 음수인 사이클은 없다고 가정하는 까닭은?",
+      "choices": ["사이클을 돌면 길이가 늘어나니까", "사이클이 있으면 인접 행렬로 적을 수 없으니까", "음수는 dist 배열에 담을 수 없으니까", "돌 때마다 길이가 줄어 최단 경로가 정해지지 않으니까"],
+      "answer": 3,
+      "why": "합이 음수인 사이클을 한 바퀴 더 돌면 길이가 또 줄어요. 가장 짧은 경로라는 것이 없어져요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 1을 출발점으로 할 때 3까지의 실제 최단 거리는?",
+      "answer": 6,
+      "why": "1 → 4 → 6 → 2 → 3이 7 + 1 − 6 + 4 = 6이에요. 1 → 2 → 3의 3 + 4 = 7보다 짧아요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1" },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ]
+      }
+    }
+  ]
+}

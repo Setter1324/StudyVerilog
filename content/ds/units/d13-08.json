@@ -1,0 +1,661 @@
+{
+  "id": "d13-08",
+  "title": "Prim의 near와 성능, Kruskal과 비교",
+  "draft": "강의자료(Lecture 13)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "Prim 알고리즘에서 시간이 드는 곳은 \"한쪽 끝만 TV 안인 가장 싼 간선\"을 찾는 일이에요. 이것을 쉽게 하려고 TV 밖의 정점 v마다 **near(v)**를 기억해 둬요. near(v)는 TV 안의 정점 가운데 v까지의 간선이 가장 싼 정점이에요.",
+    "그러면 한 단계는 이렇게 돼요. TV 밖의 정점들을 훑어 near(v)까지의 비용이 가장 작은 v를 골라요. 간선 (near(v), v)를 T에 넣고 v를 TV에 넣어요. 그다음 TV에 새로 들어온 v 덕분에 더 싸게 닿을 수 있게 된 정점이 있으면 그 정점의 near를 v로 고쳐요. 이렇게 near를 맞춰 두면 다음 단계에서도 정점들만 훑으면 돼요.",
+    "정점을 하나씩 TV에 넣으니 반복은 O(n)번이고, 한 번마다 가장 싼 간선을 고르는 데 O(n)이 걸려요. 그래서 Prim 알고리즘 전체는 `O(n²)`이에요.",
+    "Kruskal 알고리즘과 견주면 이래요. Kruskal은 **간선**을 싼 것부터 보며 떨어진 조각들을 이어 가고, 사이클 검사에 union-find를 쓰고, `O(e log e)`예요. Prim은 **정점**을 하나씩 들이며 트리 하나를 키우고, 정점이 TV 안인지 밖인지만 보면 되고, `O(n²)`이에요."
+  ],
+  "viz": {
+    "title": "near로 고르기, 그리고 두 알고리즘 나란히 보기",
+    "unit": "간선 1개 = 3칸(두 끝 정점, 비용). near와 TV 표시는 정점마다 1칸씩",
+    "space": "O(n + e)",
+    "frames": [
+      {
+        "say": "TV = {0}. 0과 간선으로 이어진 1과 5는 near가 0이에요. 나머지는 TV와 이어진 간선이 아직 없어 비워 둬요(-).",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "now" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "0", "idx": "1", "mark": "new" },
+              { "text": "-", "idx": "2" },
+              { "text": "-", "idx": "3" },
+              { "text": "-", "idx": "4" },
+              { "text": "0", "idx": "5", "mark": "new" },
+              { "text": "-", "idx": "6" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "28", "mark": "new" },
+              { "text": "-" },
+              { "text": "-" },
+              { "text": "-" },
+              { "text": "10", "mark": "new" },
+              { "text": "-" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 14, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 0개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 10(정점 5). 간선 (0,5)를 넣고 5를 TV에 넣어요. 5가 들어와서 near(4) = 5(비용 25)가 생겨요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "new", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "now" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "0", "idx": "1" },
+              { "text": "-", "idx": "2" },
+              { "text": "-", "idx": "3" },
+              { "text": "5", "idx": "4", "mark": "new" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "-", "idx": "6" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "28" },
+              { "text": "-" },
+              { "text": "-" },
+              { "text": "25", "mark": "new" },
+              { "text": "", "mark": "done" },
+              { "text": "-" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 17, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 1개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 25(정점 4). 간선 (5,4)를 넣고 4를 TV에 넣어요. 4가 들어와서 near(3) = 4(비용 22), near(6) = 4(비용 24)가 생겨요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "new", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22", "mark": "now" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "0", "idx": "1" },
+              { "text": "-", "idx": "2" },
+              { "text": "4", "idx": "3", "mark": "new" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "4", "idx": "6", "mark": "new" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "28" },
+              { "text": "-" },
+              { "text": "22", "mark": "new" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "24", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 20, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 2개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 22(정점 3). 간선 (4,3)을 넣고 3을 TV에 넣어요. 그러자 near(2) = 3(비용 12)가 생기고, near(6)은 4에서 3으로 바뀌어요(24 → 18).",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "new", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "now" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "now" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2", "mark": "new" },
+              { "text": "TV", "idx": "3", "mark": "done" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "3", "idx": "6", "mark": "new" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "28" },
+              { "text": "12", "mark": "new" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "18", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 23, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 3개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 12(정점 2). 간선 (3,2)를 넣고 2를 TV에 넣어요. 2가 들어와서 near(1)은 0에서 2로 바뀌어요(28 → 16).",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "new", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "now" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "now" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "2", "idx": "1", "mark": "new" },
+              { "text": "TV", "idx": "2", "mark": "done" },
+              { "text": "TV", "idx": "3", "mark": "done" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "3", "idx": "6" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "16", "mark": "new" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "18" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 26, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 4개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 16(정점 1). 간선 (2,1)을 넣고 1을 TV에 넣어요. 1이 들어와서 near(6)은 3에서 1로 바뀌어요(18 → 14).",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "new", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "now" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "TV", "idx": "1", "mark": "done" },
+              { "text": "TV", "idx": "2", "mark": "done" },
+              { "text": "TV", "idx": "3", "mark": "done" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "1", "idx": "6", "mark": "new" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "14", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 29, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 5개 × 3칸" }
+      },
+      {
+        "say": "비용 줄에서 가장 작은 값은 14(정점 6). 간선 (1,6)을 넣고 6을 TV에 넣어요. 모든 정점이 TV에 들어왔어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "done", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6", "mark": "new", "order": 7 }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "done" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "TV", "idx": "1", "mark": "done" },
+              { "text": "TV", "idx": "2", "mark": "done" },
+              { "text": "TV", "idx": "3", "mark": "done" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "TV", "idx": "6", "mark": "done" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 32, "note": "추가 = near 7칸 + TV 표시 7칸 + T의 간선 6개 × 3칸" }
+      },
+      {
+        "say": "두 알고리즘을 견주어 볼게요. Kruskal이 간선 3개를 고른 때예요. (0,5), (2,3), (1,6)이 서로 떨어진 세 조각이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0" },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14", "mark": "done" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "k",
+            "at": [0.5, 6],
+            "label": "Kruskal이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 2 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 3 },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28" }
+            ]
+          },
+          {
+            "id": "p",
+            "at": [0.5, 8],
+            "label": "Prim이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10" },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "Prim이 간선 3개를 고른 때예요. (0,5), (5,4), (4,3)이 한 줄로 이어진 트리 하나예요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "k",
+            "at": [0.5, 6],
+            "label": "Kruskal이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 2 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 3 },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28" }
+            ]
+          },
+          {
+            "id": "p",
+            "at": [0.5, 8],
+            "label": "Prim이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "끝까지 가면 둘 다 같은 간선 6개, 비용 99. 띠의 번호가 고른 순서예요. Kruskal은 싼 것부터 차례로, Prim은 트리에 닿는 것 가운데 싼 것부터예요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0" },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "dim" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "done" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "dim" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "k",
+            "at": [0.5, 6],
+            "label": "Kruskal이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 2 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 3 },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 4 },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 5 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 6 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          },
+          {
+            "id": "p",
+            "at": [0.5, 8],
+            "label": "Prim이 고른 순서",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 6 },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 5 },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "TV 밖의 정점 v에 대해 near(v)는 무엇인가요?",
+      "choices": ["v의 이웃 가운데 번호가 가장 작은 정점", "TV 밖의 정점 가운데 v에 가장 가까운 정점", "TV 안의 정점 가운데 v까지의 간선이 가장 싼 정점", "v 바로 앞에 TV에 들어온 정점"],
+      "answer": 2,
+      "why": "near(v)는 TV 안에 있어야 해요. 간선 (near(v), v)가 v를 트리에 붙이는 가장 싼 방법이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "TV = {0,5,4}이고 near(6) = 4(비용 24)예요. 다음 단계에서 정점 3이 TV에 들어오면 near(6)은 어떻게 되나요?",
+      "choices": ["비워진다", "그대로 4다(비용 24)", "1로 바뀐다(비용 14)", "3으로 바뀐다(비용 18)"],
+      "answer": 3,
+      "why": "(3,6)의 비용 18이 지금의 24보다 싸니 near(6)을 3으로 고쳐요. (1,6)은 14로 더 싸지만 1은 아직 TV 밖이라 near가 될 수 없어요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22", "mark": "now" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "near",
+            "at": [0.5, 6],
+            "label": "near",
+            "cells": [
+              { "text": "TV", "idx": "0", "mark": "done" },
+              { "text": "0", "idx": "1" },
+              { "text": "-", "idx": "2" },
+              { "text": "4", "idx": "3" },
+              { "text": "TV", "idx": "4", "mark": "done" },
+              { "text": "TV", "idx": "5", "mark": "done" },
+              { "text": "4", "idx": "6" }
+            ]
+          },
+          {
+            "id": "cost",
+            "at": [0.5, 8],
+            "label": "near까지의 비용",
+            "cells": [
+              { "text": "", "mark": "done" },
+              { "text": "28" },
+              { "text": "-" },
+              { "text": "22" },
+              { "text": "", "mark": "done" },
+              { "text": "", "mark": "done" },
+              { "text": "24" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "정점이 n개인 그래프에서 강의의 Prim 알고리즘의 시간 복잡도는?",
+      "choices": ["O(e log e)", "O(n²)", "O(n)", "O(log n)"],
+      "answer": 1,
+      "why": "반복이 O(n)번이고, 한 번마다 가장 싼 간선을 고르는 데 O(n)이 걸려요. O(e log e)는 Kruskal 알고리즘이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "Kruskal 알고리즘과 Prim 알고리즘의 차이로 옳은 것은?",
+      "choices": [
+        "둘 다 union-find로 사이클을 검사한다",
+        "Kruskal은 정점을, Prim은 간선을 비용 순으로 본다",
+        "Kruskal의 T는 도중에 여러 조각일 수 있지만 Prim의 T는 늘 트리 하나다",
+        "Prim은 비용이 가장 큰 간선부터 고른다"
+      ],
+      "answer": 2,
+      "why": "Kruskal은 그래프 전체에서 싼 간선부터 골라 떨어진 조각이 생길 수 있어요. Prim은 지금의 트리에 닿은 간선만 골라 트리 하나를 키워요."
+    },
+    {
+      "kind": "order",
+      "prompt": "near를 쓰는 Prim 알고리즘의 한 단계를 순서대로 누르세요.",
+      "items": ["새로 들어온 정점 덕분에 더 싸진 정점의 near 고치기", "TV 밖 정점 가운데 near까지의 비용이 가장 작은 v 고르기", "간선 (near(v), v)를 T에 넣고 v를 TV에 넣기"],
+      "answer": ["TV 밖 정점 가운데 near까지의 비용이 가장 작은 v 고르기", "간선 (near(v), v)를 T에 넣고 v를 TV에 넣기", "새로 들어온 정점 덕분에 더 싸진 정점의 near 고치기"],
+      "why": "먼저 가장 싼 v를 골라야 넣을 간선이 정해져요. v가 TV에 들어온 뒤에야 v를 거쳐 더 싸게 닿는 정점이 생기므로 near는 마지막에 고쳐요."
+    }
+  ]
+}

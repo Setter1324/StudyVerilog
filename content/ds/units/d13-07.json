@@ -1,0 +1,726 @@
+{
+  "id": "d13-07",
+  "title": "Prim 알고리즘: 트리 하나를 키우기",
+  "draft": "강의자료(Lecture 13)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**Prim 알고리즘**도 탐욕법이지만 고르는 방식이 달라요. 정점 하나로 된 트리에서 시작해 **트리 하나를 계속 키워요.** 그래서 어느 단계에서 멈춰 봐도 그때까지 고른 간선들은 하나로 이어진 트리예요.",
+    "트리에 들어온 정점의 모임을 TV라고 해요. 단계마다 한쪽 끝은 TV 안에, 다른 쪽 끝은 TV 밖에 있는 간선 가운데 비용이 가장 작은 (u, v)를 골라 T에 넣고, 밖에 있던 정점 v를 TV에 넣어요.",
+    "왜 \"한쪽 끝만 TV 안\"이어야 할까요? 두 끝이 모두 TV 안이면 둘은 이미 트리로 이어져 있어서 사이클이 돼요. 두 끝이 모두 밖이면 지금의 트리와 떨어진 조각이 생겨서 트리 하나가 아니게 돼요. 한쪽만 안에 있는 간선을 넣어야 트리가 정점 하나만큼 커져요. 그래서 정점이 TV 안인지 밖인지만 보면 되고, 사이클 검사를 따로 하지 않아요.",
+    "T의 간선이 n-1개가 되면 끝나요. 도중에 고를 간선이 하나도 없으면 멈추는데, 이때는 T의 간선이 n-1개보다 적으니 신장 트리가 없는 것이에요.",
+    "Kruskal 알고리즘은 그래프 전체에서 가장 싼 간선부터 보지만, Prim 알고리즘은 **지금 트리에 닿아 있는 간선** 가운데서만 골라요. 그래서 같은 그래프에서도 간선이 뽑히는 순서가 달라요."
+  ],
+  "viz": {
+    "title": "정점 0에서 시작해 트리 키우기",
+    "unit": "간선 1개 = 3칸(두 끝 정점, 비용). TV 표시는 정점마다 1칸",
+    "space": "O(n + e)",
+    "frames": [
+      {
+        "say": "TV = {0}에서 시작해요. T는 비어 있어요. 아래 띠는 Kruskal 때와 같이 간선을 비용 순으로 늘어놓은 것이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10" },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 7, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 0개 × 3칸" }
+      },
+      {
+        "say": "TV = {0}. 한쪽 끝만 TV 안인 간선은 (0,5) 10, (0,1) 28. 가장 싼 것은 (0,5)예요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "now" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "now" },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 7, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 0개 × 3칸" }
+      },
+      {
+        "say": "(0,5)를 T에 넣고 5를 TV에 넣어요. 첫 번째 간선은 Kruskal과 같은 10이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "new", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25" },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 10, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 1개 × 3칸" }
+      },
+      {
+        "say": "TV = {0,5}. 한쪽 끝만 TV 안인 간선은 (5,4) 25, (0,1) 28. 가장 싼 것은 (5,4)예요. 더 싼 12, 14, 16, 18, 22, 24는 두 끝이 모두 TV 밖이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "now" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "now" },
+              { "text": "0-1", "idx": "28", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 10, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 1개 × 3칸" }
+      },
+      {
+        "say": "(5,4)를 T에 넣고 4를 TV에 넣어요. Prim의 두 번째 간선은 25, Kruskal의 두 번째 간선은 12였어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "new", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 13, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 2개 × 3칸" }
+      },
+      {
+        "say": "TV = {0,5,4}. 한쪽 끝만 TV 안인 간선은 (4,3) 22, (4,6) 24, (0,1) 28. 가장 싼 것은 (4,3)이에요. 더 싼 12, 14, 16, 18은 두 끝이 모두 TV 밖이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22", "mark": "now" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "now" },
+              { "text": "4-6", "idx": "24", "mark": "now" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 13, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 2개 × 3칸" }
+      },
+      {
+        "say": "(4,3)을 T에 넣고 3을 TV에 넣어요. Prim의 세 번째 간선은 22, Kruskal의 세 번째 간선은 14였어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "new", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 16, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 3개 × 3칸" }
+      },
+      {
+        "say": "TV = {0,5,4,3}. 한쪽 끝만 TV 안인 간선은 (3,2) 12, (3,6) 18, (4,6) 24, (0,1) 28. 가장 싼 것은 (3,2)예요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "now" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "now" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "now" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18", "mark": "now" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24", "mark": "now" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 16, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 3개 × 3칸" }
+      },
+      {
+        "say": "(3,2)를 T에 넣고 2를 TV에 넣어요. Prim의 네 번째 간선은 12, Kruskal의 네 번째 간선은 16이었어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "new", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 19, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 4개 × 3칸" }
+      },
+      {
+        "say": "TV = {0,5,4,3,2}. 한쪽 끝만 TV 안인 간선은 (2,1) 16, (3,6) 18, (4,6) 24, (0,1) 28. 가장 싼 것은 (2,1)이에요. 더 싼 14는 두 끝이 모두 TV 밖이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "now" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "now" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "now" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16", "mark": "now" },
+              { "text": "3-6", "idx": "18", "mark": "now" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24", "mark": "now" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 19, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 4개 × 3칸" }
+      },
+      {
+        "say": "(2,1)을 T에 넣고 1을 TV에 넣어요. Prim의 다섯 번째 간선은 16, Kruskal의 다섯 번째 간선은 22였어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "new", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "dim" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 5 },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 22, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 5개 × 3칸" }
+      },
+      {
+        "say": "TV = {0,5,4,3,2,1}. 한쪽 끝만 TV 안인 간선은 (1,6) 14, (3,6) 18, (4,6) 24. 가장 싼 것은 (1,6)이에요. (0,1)은 두 끝이 모두 TV 안이 되어 후보에서 빠졌어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "done", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "dim" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "now" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "now" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14", "mark": "now" },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 5 },
+              { "text": "3-6", "idx": "18", "mark": "now" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24", "mark": "now" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 22, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 5개 × 3칸" }
+      },
+      {
+        "say": "(1,6)을 T에 넣고 6을 TV에 넣어요. Prim의 여섯 번째 간선은 14, Kruskal의 여섯 번째 간선은 25였어요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "done", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6", "mark": "new", "order": 7 }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "dim" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "done" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "dim" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 6 },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 5 },
+              { "text": "3-6", "idx": "18", "mark": "dim" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24", "mark": "dim" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 25, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 6개 × 3칸" }
+      },
+      {
+        "say": "T의 간선이 6개가 되어 끝나요. 고른 순서는 10, 25, 22, 12, 16, 14. Kruskal과 순서는 달라도 간선 6개와 비용의 합 99는 같아요.",
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1", "mark": "done", "order": 6 },
+          { "id": "2", "at": [8.5, 2], "text": "2", "mark": "done", "order": 5 },
+          { "id": "3", "at": [6.5, 4], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6", "mark": "done", "order": 7 }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28", "mark": "dim" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16", "mark": "done" },
+          { "from": "1", "to": "6", "text": "14", "mark": "done" },
+          { "from": "2", "to": "3", "text": "12", "mark": "done" },
+          { "from": "3", "to": "4", "text": "22", "mark": "done" },
+          { "from": "3", "to": "6", "text": "18", "mark": "dim" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24", "mark": "dim" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12", "mark": "done", "order": 4 },
+              { "text": "1-6", "idx": "14", "mark": "done", "order": 6 },
+              { "text": "1-2", "idx": "16", "mark": "done", "order": 5 },
+              { "text": "3-6", "idx": "18", "mark": "dim" },
+              { "text": "3-4", "idx": "22", "mark": "done", "order": 3 },
+              { "text": "4-6", "idx": "24", "mark": "dim" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 25, "note": "구조는 그래프의 간선 9개 × 3칸. 추가 = TV 표시 7칸 + T의 간선 6개 × 3칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "이 그래프에서 Prim 알고리즘을 정점 0에서 시작해요. TV에 들어오는 순서대로 정점을 누르세요(0부터).",
+      "answer": ["0", "5", "4", "3", "2", "1", "6"],
+      "why": "0에서 시작해 (0,5) 10, (5,4) 25, (4,3) 22, (3,2) 12, (2,1) 16, (1,6) 14 순서로 간선을 골라요. 그때마다 밖에 있던 끝 정점이 들어와요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0" },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "Prim 알고리즘이 단계마다 고르는 간선은?",
+      "choices": ["한쪽 끝만 TV에 속하는 간선 가운데 비용이 가장 작은 것", "그래프에 남은 모든 간선 가운데 비용이 가장 작은 것", "두 끝이 모두 TV에 속하는 간선 가운데 비용이 가장 작은 것", "방금 TV에 들어온 정점에 붙은 간선 가운데 비용이 가장 작은 것"],
+      "answer": 0,
+      "why": "후보는 TV의 어느 정점에든 붙어 있고 다른 끝이 TV 밖인 간선 전부예요. 방금 들어온 정점의 간선만 보는 것이 아니에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "TV = {0,5,4}이고 번호는 들어온 순서예요. 다음에 고르는 간선은?",
+      "choices": ["(4,3)", "(2,3)", "(4,6)", "(0,1)"],
+      "answer": 0,
+      "why": "한쪽 끝만 TV 안인 간선은 (4,3) 22, (4,6) 24, (0,1) 28이고 가장 싼 것은 (4,3)이에요. (2,3)은 12로 더 싸지만 두 끝이 모두 TV 밖이라 후보가 아니에요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "mark": "done", "order": 3 },
+          { "id": "5", "at": [0.5, 2], "text": "5", "mark": "done", "order": 2 },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10", "mark": "done" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25", "mark": "done" },
+          { "from": "4", "to": "6", "text": "24" }
+        ],
+        "strips": [
+          {
+            "id": "e",
+            "at": [0.5, 6],
+            "label": "비용 순 간선",
+            "cells": [
+              { "text": "0-5", "idx": "10", "mark": "done", "order": 1 },
+              { "text": "2-3", "idx": "12" },
+              { "text": "1-6", "idx": "14" },
+              { "text": "1-2", "idx": "16" },
+              { "text": "3-6", "idx": "18" },
+              { "text": "3-4", "idx": "22" },
+              { "text": "4-6", "idx": "24" },
+              { "text": "4-5", "idx": "25", "mark": "done", "order": 2 },
+              { "text": "0-1", "idx": "28" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "Prim 알고리즘에서는 어느 단계에서든 그때까지 고른 간선들이 하나의 트리를 이룬다.",
+      "choices": ["O", "X"],
+      "answer": 0,
+      "why": "고르는 간선은 늘 한쪽 끝이 지금의 트리에 닿아 있어요. 그래서 떨어진 조각이 생기지 않고 트리 하나가 커져요."
+    },
+    {
+      "kind": "number",
+      "prompt": "같은 그래프에서 Prim 알고리즘을 정점 3에서 시작하면 처음 고르는 간선의 비용은 얼마인가요?",
+      "answer": 12,
+      "why": "TV = {3}일 때 후보는 3에 붙은 간선 (3,2) 12, (3,6) 18, (3,4) 22예요. 가장 싼 것은 12예요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [2.5, 0], "text": "0" },
+          { "id": "1", "at": [6.5, 0], "text": "1" },
+          { "id": "2", "at": [8.5, 2], "text": "2" },
+          { "id": "3", "at": [6.5, 4], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [0.5, 2], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "text": "28" },
+          { "from": "0", "to": "5", "text": "10" },
+          { "from": "1", "to": "2", "text": "16" },
+          { "from": "1", "to": "6", "text": "14" },
+          { "from": "2", "to": "3", "text": "12" },
+          { "from": "3", "to": "4", "text": "22" },
+          { "from": "3", "to": "6", "text": "18" },
+          { "from": "4", "to": "5", "text": "25" },
+          { "from": "4", "to": "6", "text": "24" }
+        ]
+      }
+    }
+  ]
+}

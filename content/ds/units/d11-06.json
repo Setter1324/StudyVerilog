@@ -1,0 +1,727 @@
+{
+  "id": "d11-06",
+  "title": "인접 리스트와 역인접 리스트",
+  "draft": "강의자료(Lecture 11)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**인접 리스트**(adjacency lists)는 인접 행렬의 n개 행을 n개의 연결 리스트로 바꾼 것이에요. 정점마다 리스트가 하나씩 있고, 그 정점의 이웃만 노드로 달아요. 행렬에서 0을 적어 두던 칸은 아예 만들지 않아요. 리스트의 시작은 **머리 노드**(head node) 배열이 가리켜요. 리스트 노드는 이웃 정점의 번호를 담는 `data`와 다음 노드를 가리키는 `link`로 이뤄지고, 마지막 노드의 `link`는 0(NULL)이에요.",
+    "정점 n개, 간선 e개인 무방향 그래프에는 머리 노드 n개와 리스트 노드 **2e개**가 필요해요. 간선 (u, v) 하나가 u의 리스트에 한 번, v의 리스트에 한 번 들어가기 때문이에요. 그래서 한 리스트에 달린 노드의 수가 곧 그 정점의 차수예요. 그래프 전체의 간선 수는 머리 n개와 노드 2e개를 한 번씩 훑으면 되니 O(n + e)에 알 수 있어요.",
+    "방향 그래프에서는 간선 <u, v>가 u의 리스트에만 들어가요. 리스트의 길이는 그 정점의 진출 차수(out-degree)예요. 반대로 **진입 차수**(in-degree)는 구하기가 번거로워요. 어떤 정점으로 들어오는 간선은 다른 정점들의 리스트에 흩어져 있어서 모든 리스트를 뒤져야 해요.",
+    "그래서 **역인접 리스트**(inverse adjacency lists)를 따로 둬요. 정점 i의 리스트에 i로 **들어오는** 간선의 출발 정점을 달아 둔 것이에요. 이 리스트의 길이가 바로 진입 차수예요.",
+    "간선에 **가중치**(weight)가 붙을 수도 있어요. 가중치는 한 정점에서 다른 정점까지의 거리나, 이웃 정점으로 가는 데 드는 비용을 나타내요. 인접 행렬에서는 1 대신 가중치를 적고, 인접 리스트에서는 노드에 `weight` 칸을 하나 더 둬요."
+  ],
+  "viz": {
+    "title": "같은 그래프를 리스트로: G1, G4, G3",
+    "unit": "머리 칸 1개 = 1칸, 리스트 노드 1개 = 2칸(data, link)",
+    "space": "O(n + e)",
+    "frames": [
+      {
+        "say": "G1을 인접 리스트로 나타내 볼게요. 먼저 정점마다 리스트의 시작을 가리킬 머리 칸을 하나씩, 모두 4칸 둬요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.5], "text": "1" },
+          { "id": "2", "at": [3, 1.5], "text": "2" },
+          { "id": "3", "at": [1.5, 3], "text": "3" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "0", "to": "3" },
+          { "from": "1", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "머리 4칸 + 리스트 노드 0개 × 2칸" }
+      },
+      {
+        "say": "정점 0의 이웃 1, 2, 3을 노드로 만들어 줄줄이 달아요. 강의 그림에는 3, 1, 2 순서로 달려 있어요. 어느 순서로 달아도 같은 그래프예요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0", "mark": "now" },
+          { "id": "1", "at": [0, 1.5], "text": "1" },
+          { "id": "2", "at": [3, 1.5], "text": "2" },
+          { "id": "3", "at": [1.5, 3], "text": "3" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "3", "mark": "new" },
+          { "id": "L0_1", "at": [9, 0], "text": "1", "mark": "new" },
+          { "id": "L0_2", "at": [10.5, 0], "text": "2", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "now" },
+          { "from": "0", "to": "2", "mark": "now" },
+          { "from": "0", "to": "3", "mark": "now" },
+          { "from": "1", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "L0_1", "to": "L0_2", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0", "mark": "now" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 10, "extra": 0, "note": "머리 4칸 + 리스트 노드 3개 × 2칸" }
+      },
+      {
+        "say": "나머지 정점도 이웃을 달아요. 리스트 노드는 모두 12개로 간선 6개의 두 배예요. 4 + 12 × 2 = 28칸.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.5], "text": "1" },
+          { "id": "2", "at": [3, 1.5], "text": "2" },
+          { "id": "3", "at": [1.5, 3], "text": "3" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "3" },
+          { "id": "L0_1", "at": [9, 0], "text": "1" },
+          { "id": "L0_2", "at": [10.5, 0], "text": "2" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "2", "mark": "new" },
+          { "id": "L1_1", "at": [9, 1], "text": "3", "mark": "new" },
+          { "id": "L1_2", "at": [10.5, 1], "text": "0", "mark": "new" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "1", "mark": "new" },
+          { "id": "L2_1", "at": [9, 2], "text": "3", "mark": "new" },
+          { "id": "L2_2", "at": [10.5, 2], "text": "0", "mark": "new" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "0", "mark": "new" },
+          { "id": "L3_1", "at": [9, 3], "text": "1", "mark": "new" },
+          { "id": "L3_2", "at": [10.5, 3], "text": "2", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "0", "to": "3" },
+          { "from": "1", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "L0_1", "to": "L0_2", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "L3_1", "to": "L3_2", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "머리 4칸 + 리스트 노드 12개 × 2칸" }
+      },
+      {
+        "say": "간선 (0,1)은 0의 리스트에 노드 1로, 1의 리스트에 노드 0으로 두 번 나와요. 그래서 무방향 그래프의 리스트 노드는 2e개예요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0", "mark": "now" },
+          { "id": "1", "at": [0, 1.5], "text": "1", "mark": "now" },
+          { "id": "2", "at": [3, 1.5], "text": "2" },
+          { "id": "3", "at": [1.5, 3], "text": "3" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "3" },
+          { "id": "L0_1", "at": [9, 0], "text": "1", "mark": "now" },
+          { "id": "L0_2", "at": [10.5, 0], "text": "2" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "2" },
+          { "id": "L1_1", "at": [9, 1], "text": "3" },
+          { "id": "L1_2", "at": [10.5, 1], "text": "0", "mark": "now" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "1" },
+          { "id": "L2_1", "at": [9, 2], "text": "3" },
+          { "id": "L2_2", "at": [10.5, 2], "text": "0" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "0" },
+          { "id": "L3_1", "at": [9, 3], "text": "1" },
+          { "id": "L3_2", "at": [10.5, 3], "text": "2" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "now" },
+          { "from": "0", "to": "2" },
+          { "from": "0", "to": "3" },
+          { "from": "1", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "L0_1", "to": "L0_2", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "L3_1", "to": "L3_2", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "머리 4칸 + 리스트 노드 12개 × 2칸" }
+      },
+      {
+        "say": "2의 리스트에는 노드가 3개 달려 있어요. 리스트의 길이가 곧 정점 2의 차수예요. 행렬처럼 한 행을 다 더할 필요가 없어요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.5], "text": "1" },
+          { "id": "2", "at": [3, 1.5], "text": "2", "mark": "now" },
+          { "id": "3", "at": [1.5, 3], "text": "3" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "3" },
+          { "id": "L0_1", "at": [9, 0], "text": "1" },
+          { "id": "L0_2", "at": [10.5, 0], "text": "2" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "2" },
+          { "id": "L1_1", "at": [9, 1], "text": "3" },
+          { "id": "L1_2", "at": [10.5, 1], "text": "0" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "1", "mark": "now" },
+          { "id": "L2_1", "at": [9, 2], "text": "3", "mark": "now" },
+          { "id": "L2_2", "at": [10.5, 2], "text": "0", "mark": "now" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "0" },
+          { "id": "L3_1", "at": [9, 3], "text": "1" },
+          { "id": "L3_2", "at": [10.5, 3], "text": "2" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2", "mark": "now" },
+          { "from": "0", "to": "3" },
+          { "from": "1", "to": "2", "mark": "now" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3", "mark": "now" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "L0_1", "to": "L0_2", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "L3_1", "to": "L3_2", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2", "mark": "now" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "머리 4칸 + 리스트 노드 12개 × 2칸" }
+      },
+      {
+        "say": "G1은 완전 그래프라서 행렬에 0이 거의 없었어요. 이런 그래프는 리스트(28칸)가 행렬(16칸)보다 오히려 칸을 더 써요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.5], "text": "1" },
+          { "id": "2", "at": [3, 1.5], "text": "2" },
+          { "id": "3", "at": [1.5, 3], "text": "3" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "3" },
+          { "id": "L0_1", "at": [9, 0], "text": "1" },
+          { "id": "L0_2", "at": [10.5, 0], "text": "2" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "2" },
+          { "id": "L1_1", "at": [9, 1], "text": "3" },
+          { "id": "L1_2", "at": [10.5, 1], "text": "0" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "1" },
+          { "id": "L2_1", "at": [9, 2], "text": "3" },
+          { "id": "L2_2", "at": [10.5, 2], "text": "0" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "0" },
+          { "id": "L3_1", "at": [9, 3], "text": "1" },
+          { "id": "L3_2", "at": [10.5, 3], "text": "2" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "0", "to": "3" },
+          { "from": "1", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "L0_1", "to": "L0_2", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "L3_1", "to": "L3_2", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "머리 4칸 + 리스트 노드 12개 × 2칸 = 28칸. 인접 행렬은 4 × 4 = 16칸" }
+      },
+      {
+        "say": "G4는 머리 8칸에 리스트 노드 14개(간선 7개의 두 배)예요. 8 + 14 × 2 = 36칸으로 인접 행렬의 64칸보다 적어요. 0을 적어 둘 칸이 없기 때문이에요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.3], "text": "1" },
+          { "id": "2", "at": [3, 1.3], "text": "2" },
+          { "id": "3", "at": [1.5, 2.6], "text": "3" },
+          { "id": "4", "at": [1.5, 4.2], "text": "4" },
+          { "id": "5", "at": [0, 5.5], "text": "5" },
+          { "id": "6", "at": [3, 5.5], "text": "6" },
+          { "id": "7", "at": [1.5, 6.8], "text": "7" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "2" },
+          { "id": "L0_1", "at": [9, 0], "text": "1" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "3" },
+          { "id": "L1_1", "at": [9, 1], "text": "0" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "0" },
+          { "id": "L2_1", "at": [9, 2], "text": "3" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "1" },
+          { "id": "L3_1", "at": [9, 3], "text": "2" },
+          { "id": "L4_0", "at": [7.5, 4], "text": "5" },
+          { "id": "L5_0", "at": [7.5, 5], "text": "6" },
+          { "id": "L5_1", "at": [9, 5], "text": "4" },
+          { "id": "L6_0", "at": [7.5, 6], "text": "5" },
+          { "id": "L6_1", "at": [9, 6], "text": "7" },
+          { "id": "L7_0", "at": [7.5, 7], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "4", "to": "5" },
+          { "from": "5", "to": "6" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 0, "note": "머리 8칸 + 리스트 노드 14개 × 2칸 = 36칸. 인접 행렬은 8 × 8 = 64칸" }
+      },
+      {
+        "say": "간선 수를 세려면 머리 8칸을 차례로 따라가며 노드를 세요. 노드가 14개니 간선은 14 / 2 = 7개. 본 것이 머리 n개와 노드 2e개라서 O(n + e)예요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [0, 1.3], "text": "1" },
+          { "id": "2", "at": [3, 1.3], "text": "2" },
+          { "id": "3", "at": [1.5, 2.6], "text": "3" },
+          { "id": "4", "at": [1.5, 4.2], "text": "4" },
+          { "id": "5", "at": [0, 5.5], "text": "5" },
+          { "id": "6", "at": [3, 5.5], "text": "6" },
+          { "id": "7", "at": [1.5, 6.8], "text": "7" },
+          { "id": "L0_0", "at": [7.5, 0], "text": "2", "mark": "done" },
+          { "id": "L0_1", "at": [9, 0], "text": "1", "mark": "done" },
+          { "id": "L1_0", "at": [7.5, 1], "text": "3", "mark": "done" },
+          { "id": "L1_1", "at": [9, 1], "text": "0", "mark": "done" },
+          { "id": "L2_0", "at": [7.5, 2], "text": "0", "mark": "done" },
+          { "id": "L2_1", "at": [9, 2], "text": "3", "mark": "done" },
+          { "id": "L3_0", "at": [7.5, 3], "text": "1", "mark": "done" },
+          { "id": "L3_1", "at": [9, 3], "text": "2", "mark": "done" },
+          { "id": "L4_0", "at": [7.5, 4], "text": "5", "mark": "done" },
+          { "id": "L5_0", "at": [7.5, 5], "text": "6", "mark": "done" },
+          { "id": "L5_1", "at": [9, 5], "text": "4", "mark": "done" },
+          { "id": "L6_0", "at": [7.5, 6], "text": "5", "mark": "done" },
+          { "id": "L6_1", "at": [9, 6], "text": "7", "mark": "done" },
+          { "id": "L7_0", "at": [7.5, 7], "text": "6", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "2", "to": "3" },
+          { "from": "4", "to": "5" },
+          { "from": "5", "to": "6" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [6, 0],
+            "label": "머리 노드",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0", "mark": "done" },
+              { "text": "", "idx": "1", "mark": "done" },
+              { "text": "", "idx": "2", "mark": "done" },
+              { "text": "", "idx": "3", "mark": "done" },
+              { "text": "", "idx": "4", "mark": "done" },
+              { "text": "", "idx": "5", "mark": "done" },
+              { "text": "", "idx": "6", "mark": "done" },
+              { "text": "", "idx": "7", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 2, "note": "추가 2칸은 리스트를 따라가는 포인터와 세는 변수" }
+      },
+      {
+        "say": "G3은 방향 그래프예요. 간선 <u,v>는 u의 리스트에만 들어가요. 그래서 리스트 노드는 간선 수와 같은 3개이고, 나가는 간선이 없는 2의 머리 칸은 NULL이에요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1" },
+          { "id": "2", "at": [1.5, 3], "text": "2" },
+          { "id": "L0_0", "at": [5, 0], "text": "1" },
+          { "id": "L1_0", "at": [5, 1], "text": "2" },
+          { "id": "L1_1", "at": [6.5, 1], "text": "0" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true },
+          { "from": "1", "to": "0", "arrow": true },
+          { "from": "1", "to": "2", "arrow": true },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [3.5, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "NULL", "idx": "2" }
+            ]
+          }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "머리 3칸 + 리스트 노드 3개 × 2칸" }
+      },
+      {
+        "say": "1의 리스트 길이는 2예요. 정점 1에서 나가는 간선의 수, 곧 진출 차수예요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1", "mark": "now" },
+          { "id": "2", "at": [1.5, 3], "text": "2" },
+          { "id": "L0_0", "at": [5, 0], "text": "1" },
+          { "id": "L1_0", "at": [5, 1], "text": "2", "mark": "now" },
+          { "id": "L1_1", "at": [6.5, 1], "text": "0", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true },
+          { "from": "1", "to": "0", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "2", "arrow": true, "mark": "now" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [3.5, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1", "mark": "now" },
+              { "text": "NULL", "idx": "2" }
+            ]
+          }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "머리 3칸 + 리스트 노드 3개 × 2칸" }
+      },
+      {
+        "say": "정점 1의 진입 차수는 어떨까요? data가 1인 노드를 찾아 모든 리스트를 뒤져야 해요. 노드 3개를 다 보고서야 0의 리스트에 하나 있다는 것을 알아요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1", "mark": "now" },
+          { "id": "2", "at": [1.5, 3], "text": "2" },
+          { "id": "L0_0", "at": [5, 0], "text": "1", "mark": "now" },
+          { "id": "L1_0", "at": [5, 1], "text": "2", "mark": "done" },
+          { "id": "L1_1", "at": [6.5, 1], "text": "0", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "0", "arrow": true },
+          { "from": "1", "to": "2", "arrow": true },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [3.5, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0", "mark": "done" },
+              { "text": "", "idx": "1", "mark": "done" },
+              { "text": "NULL", "idx": "2", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 9, "extra": 2, "note": "추가 2칸은 리스트를 따라가는 포인터와 세는 변수" }
+      },
+      {
+        "say": "역인접 리스트를 따로 만들어요. 간선 <u,v>마다 v의 리스트에 u를 달아요. <0,1>은 1의 리스트에 0으로, <1,0>은 0의 리스트에 1로, <1,2>는 2의 리스트에 1로 들어가요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1" },
+          { "id": "2", "at": [1.5, 3], "text": "2" },
+          { "id": "L0_0", "at": [5, 0], "text": "1" },
+          { "id": "L1_0", "at": [5, 1], "text": "2" },
+          { "id": "L1_1", "at": [6.5, 1], "text": "0" },
+          { "id": "I0_0", "at": [10.5, 0], "text": "1", "mark": "new" },
+          { "id": "I1_0", "at": [10.5, 1], "text": "0", "mark": "new" },
+          { "id": "I2_0", "at": [10.5, 2], "text": "1", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true },
+          { "from": "1", "to": "0", "arrow": true },
+          { "from": "1", "to": "2", "arrow": true },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "Ih:0", "to": "I0_0", "arrow": true },
+          { "from": "Ih:1", "to": "I1_0", "arrow": true },
+          { "from": "Ih:2", "to": "I2_0", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [3.5, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "NULL", "idx": "2" }
+            ]
+          },
+          {
+            "id": "Ih",
+            "at": [9, 0],
+            "label": "역인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" }
+            ]
+          }
+        ],
+        "mem": { "struct": 18, "extra": 0, "note": "인접 리스트 9칸 + 역인접 리스트 9칸" }
+      },
+      {
+        "say": "이제 정점 1의 진입 차수는 역인접 리스트에서 1의 리스트만 보면 돼요. 노드가 1개니 진입 차수는 1이에요.",
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1", "mark": "now" },
+          { "id": "2", "at": [1.5, 3], "text": "2" },
+          { "id": "L0_0", "at": [5, 0], "text": "1" },
+          { "id": "L1_0", "at": [5, 1], "text": "2" },
+          { "id": "L1_1", "at": [6.5, 1], "text": "0" },
+          { "id": "I0_0", "at": [10.5, 0], "text": "1" },
+          { "id": "I1_0", "at": [10.5, 1], "text": "0", "mark": "now" },
+          { "id": "I2_0", "at": [10.5, 2], "text": "1" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "0", "arrow": true },
+          { "from": "1", "to": "2", "arrow": true },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "Ih:0", "to": "I0_0", "arrow": true },
+          { "from": "Ih:1", "to": "I1_0", "arrow": true },
+          { "from": "Ih:2", "to": "I2_0", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [3.5, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "NULL", "idx": "2" }
+            ]
+          },
+          {
+            "id": "Ih",
+            "at": [9, 0],
+            "label": "역인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1", "mark": "now" },
+              { "text": "", "idx": "2" }
+            ]
+          }
+        ],
+        "mem": { "struct": 18, "extra": 0, "note": "인접 리스트 9칸 + 역인접 리스트 9칸" }
+      },
+      {
+        "say": "간선에 가중치가 있으면 리스트 노드에 weight 칸이 하나 늘어 노드 1개가 3칸이 돼요. 인접 행렬은 칸 수는 그대로 두고 1 대신 가중치를 적어요.",
+        "strips": [
+          {
+            "id": "n2",
+            "at": [1, 1],
+            "label": "가중치가 없는 노드",
+            "cells": [
+              { "text": "data" },
+              { "text": "link" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [1, 3.5],
+            "label": "가중치가 있는 노드",
+            "cells": [
+              { "text": "data" },
+              { "text": "weight", "mark": "new" },
+              { "text": "link" }
+            ]
+          }
+        ],
+        "mem": { "struct": 12, "extra": 0, "note": "G3의 인접 리스트에 가중치를 달면 머리 3칸 + 리스트 노드 3개 × 3칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "정점 8개, 간선 10개인 무방향 그래프를 인접 리스트로 나타내면 리스트 노드는 몇 개인가요? (머리 노드는 빼고 세요.)",
+      "answer": 20,
+      "why": "무방향 간선 하나가 양 끝 정점의 리스트에 한 번씩 들어가요. 2 × 10 = 20개이고, 머리 노드는 정점 수만큼 8개예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "G3의 역인접 리스트에서 정점 2의 리스트에 달린 노드는?",
+      "choices": ["0", "0과 1", "1", "없다(NULL)"],
+      "answer": 2,
+      "why": "역인접 리스트에는 그 정점으로 들어오는 간선의 출발 정점을 달아요. 2로 들어오는 간선은 <1,2>뿐이에요. 비어 있는 것은 인접 리스트 쪽의 2예요.",
+      "show": {
+        "nodes": [
+          { "id": "0", "at": [1.5, 0], "text": "0" },
+          { "id": "1", "at": [1.5, 1.5], "text": "1" },
+          { "id": "2", "at": [1.5, 3], "text": "2" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "arrow": true },
+          { "from": "1", "to": "0", "arrow": true },
+          { "from": "1", "to": "2", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "방향 그래프의 인접 리스트만 있을 때 정점 v의 진입 차수를 구하는 방법은?",
+      "choices": ["v의 리스트에 달린 노드를 센다", "v의 머리 칸만 본다", "모든 정점의 리스트를 훑으며 data가 v인 노드를 센다", "리스트 노드의 수를 2로 나눈다"],
+      "answer": 2,
+      "why": "v의 리스트 길이는 진출 차수예요. v로 들어오는 간선은 다른 정점의 리스트에 흩어져 있어서 전부 훑어야 하고, 그래서 역인접 리스트를 따로 둬요."
+    },
+    {
+      "kind": "number",
+      "prompt": "머리 칸은 1칸, 리스트 노드는 2칸(data, link)으로 세요. 정점 5개, 간선 4개인 무방향 그래프의 인접 리스트는 모두 몇 칸인가요?",
+      "answer": 21,
+      "why": "머리 5칸에 리스트 노드 2 × 4 = 8개, 노드마다 2칸이니 5 + 16 = 21칸이에요. 인접 행렬이라면 5 × 5 = 25칸이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "간선에 가중치가 있는 그래프를 담으려면 무엇을 바꾸나요?",
+      "choices": [
+        "가중치만 담는 행렬을 정점마다 하나씩 둔다",
+        "행렬의 크기를 두 배로 늘린다",
+        "머리 노드 배열을 하나 더 둔다",
+        "행렬에는 1 대신 가중치를 적고, 리스트 노드에는 weight 칸을 더한다"
+      ],
+      "answer": 3,
+      "why": "간선이 있다는 표시 자리에 가중치를 함께 담으면 돼요. 행렬은 칸의 값만 바뀌고, 리스트는 노드가 한 칸 커져요."
+    }
+  ]
+}

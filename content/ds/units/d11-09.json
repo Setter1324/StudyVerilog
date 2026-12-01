@@ -1,0 +1,692 @@
+{
+  "id": "d11-09",
+  "title": "성능: O(e)와 O(n²)",
+  "draft": "강의자료(Lecture 11)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "깊이 우선 탐색이 하는 일을 세어 봐요. 정점마다 한 번씩 들어가고, 들어간 정점에서는 그 인접 리스트의 노드를 앞에서부터 끝까지 한 번 훑어요. 한 정점에 두 번 들어가지 않으니 **리스트 노드 하나를 두 번 보는 일도 없어요.**",
+    "무방향 그래프의 리스트 노드는 모두 2e개예요. 그래서 인접 리스트를 쓰는 깊이 우선 탐색은 **O(e)**예요.",
+    "인접 행렬을 쓰면 달라져요. 정점 v의 이웃을 알아내려면 v번 행의 n칸을 모두 봐야 해요. 이웃이 몇 안 되어도 0이 든 칸까지 다 지나가야 하기 때문이에요. 정점 n개가 저마다 n칸을 보니 **O(n²)**이에요.",
+    "너비 우선 탐색도 똑같아요. 큐에서 꺼낸 정점마다 인접 리스트를 한 번 훑으니 리스트 노드를 한 번씩 봐서 O(e)이고, 인접 행렬이면 O(n²)이에요. 두 탐색은 방문하는 순서가 다를 뿐 살펴보는 양은 같아요.",
+    "그래서 간선이 적은 희소 그래프에서는 인접 리스트로 탐색하는 쪽이 훨씬 적게 봐요. 그래프 G만 해도 리스트 노드는 20개인데 행렬은 64칸이에요."
+  ],
+  "viz": {
+    "title": "탐색하면서 본 칸 세기",
+    "unit": "머리 칸 1개 = 1칸, 리스트 노드 1개 = 2칸(data, link), 행렬의 한 칸 = 1칸",
+    "space": "인접 리스트 O(n + e), 인접 행렬 O(n²)",
+    "frames": [
+      {
+        "say": "그래프 G는 정점 8개, 간선 10개예요. 인접 리스트의 노드는 2e = 20개예요. 깊이 우선 탐색이 이 노드를 몇 번 보는지 세어 볼게요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0" },
+          { "id": "1", "at": [0.7, 1.3], "text": "1" },
+          { "id": "2", "at": [3.5, 1.3], "text": "2" },
+          { "id": "3", "at": [0, 2.6], "text": "3" },
+          { "id": "4", "at": [1.4, 2.6], "text": "4" },
+          { "id": "5", "at": [2.8, 2.6], "text": "5" },
+          { "id": "6", "at": [4.2, 2.6], "text": "6" },
+          { "id": "7", "at": [2.1, 3.9], "text": "7" },
+          { "id": "L0_0", "at": [8.9, 0], "text": "1" },
+          { "id": "L0_1", "at": [10.2, 0], "text": "2" },
+          { "id": "L1_0", "at": [8.9, 1], "text": "0" },
+          { "id": "L1_1", "at": [10.2, 1], "text": "3" },
+          { "id": "L1_2", "at": [11.5, 1], "text": "4" },
+          { "id": "L2_0", "at": [8.9, 2], "text": "0" },
+          { "id": "L2_1", "at": [10.2, 2], "text": "5" },
+          { "id": "L2_2", "at": [11.5, 2], "text": "6" },
+          { "id": "L3_0", "at": [8.9, 3], "text": "1" },
+          { "id": "L3_1", "at": [10.2, 3], "text": "7" },
+          { "id": "L4_0", "at": [8.9, 4], "text": "1" },
+          { "id": "L4_1", "at": [10.2, 4], "text": "7" },
+          { "id": "L5_0", "at": [8.9, 5], "text": "2" },
+          { "id": "L5_1", "at": [10.2, 5], "text": "7" },
+          { "id": "L6_0", "at": [8.9, 6], "text": "2" },
+          { "id": "L6_1", "at": [10.2, 6], "text": "7" },
+          { "id": "L7_0", "at": [8.9, 7], "text": "3" },
+          { "id": "L7_1", "at": [10.2, 7], "text": "4" },
+          { "id": "L7_2", "at": [11.5, 7], "text": "5" },
+          { "id": "L7_3", "at": [12.8, 7], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3" },
+          { "from": "1", "to": "4" },
+          { "from": "2", "to": "5" },
+          { "from": "2", "to": "6" },
+          { "from": "3", "to": "7" },
+          { "from": "4", "to": "7" },
+          { "from": "5", "to": "7" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "L4_0", "to": "L4_1", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true },
+          { "from": "L7_0", "to": "L7_1", "arrow": true },
+          { "from": "L7_1", "to": "L7_2", "arrow": true },
+          { "from": "L7_2", "to": "L7_3", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [7.4, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "mem": { "struct": 48, "extra": 8, "note": "인접 리스트 48칸. 추가 = visited 8칸 + 재귀 스택 0칸" }
+      },
+      {
+        "say": "0, 1, 3, 7, 4까지 들어갔다가 4에서 막혀 7로 돌아온 순간이에요. 지금까지 본 리스트 노드는 9개이고, 한 번 본 노드는 다시 보지 않아요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [0.7, 1.3], "text": "1", "mark": "done", "order": 2 },
+          { "id": "2", "at": [3.5, 1.3], "text": "2" },
+          { "id": "3", "at": [0, 2.6], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [1.4, 2.6], "text": "4", "mark": "done", "order": 5 },
+          { "id": "5", "at": [2.8, 2.6], "text": "5" },
+          { "id": "6", "at": [4.2, 2.6], "text": "6" },
+          { "id": "7", "at": [2.1, 3.9], "text": "7", "mark": "now", "order": 4 },
+          { "id": "L0_0", "at": [8.9, 0], "text": "1", "mark": "done" },
+          { "id": "L0_1", "at": [10.2, 0], "text": "2" },
+          { "id": "L1_0", "at": [8.9, 1], "text": "0", "mark": "done" },
+          { "id": "L1_1", "at": [10.2, 1], "text": "3", "mark": "done" },
+          { "id": "L1_2", "at": [11.5, 1], "text": "4" },
+          { "id": "L2_0", "at": [8.9, 2], "text": "0" },
+          { "id": "L2_1", "at": [10.2, 2], "text": "5" },
+          { "id": "L2_2", "at": [11.5, 2], "text": "6" },
+          { "id": "L3_0", "at": [8.9, 3], "text": "1", "mark": "done" },
+          { "id": "L3_1", "at": [10.2, 3], "text": "7", "mark": "done" },
+          { "id": "L4_0", "at": [8.9, 4], "text": "1", "mark": "done" },
+          { "id": "L4_1", "at": [10.2, 4], "text": "7", "mark": "done" },
+          { "id": "L5_0", "at": [8.9, 5], "text": "2" },
+          { "id": "L5_1", "at": [10.2, 5], "text": "7" },
+          { "id": "L6_0", "at": [8.9, 6], "text": "2" },
+          { "id": "L6_1", "at": [10.2, 6], "text": "7" },
+          { "id": "L7_0", "at": [8.9, 7], "text": "3", "mark": "done" },
+          { "id": "L7_1", "at": [10.2, 7], "text": "4", "mark": "done" },
+          { "id": "L7_2", "at": [11.5, 7], "text": "5" },
+          { "id": "L7_3", "at": [12.8, 7], "text": "6" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "done" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3", "mark": "done" },
+          { "from": "1", "to": "4" },
+          { "from": "2", "to": "5" },
+          { "from": "2", "to": "6" },
+          { "from": "3", "to": "7", "mark": "done" },
+          { "from": "4", "to": "7", "mark": "done" },
+          { "from": "5", "to": "7" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "L4_0", "to": "L4_1", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true },
+          { "from": "L7_0", "to": "L7_1", "arrow": true },
+          { "from": "L7_1", "to": "L7_2", "arrow": true },
+          { "from": "L7_2", "to": "L7_3", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [7.4, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7", "mark": "now" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "v", "to": "7" }
+        ],
+        "mem": { "struct": 48, "extra": 12, "note": "인접 리스트 48칸. 추가 = visited 8칸 + 재귀 스택 4칸" }
+      },
+      {
+        "say": "탐색이 끝났어요. 본 리스트 노드는 20개, 정확히 한 번씩이에요. 2e = 2 × 10 = 20이니 O(e)예요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [0.7, 1.3], "text": "1", "mark": "done", "order": 2 },
+          { "id": "2", "at": [3.5, 1.3], "text": "2", "mark": "done", "order": 7 },
+          { "id": "3", "at": [0, 2.6], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [1.4, 2.6], "text": "4", "mark": "done", "order": 5 },
+          { "id": "5", "at": [2.8, 2.6], "text": "5", "mark": "done", "order": 6 },
+          { "id": "6", "at": [4.2, 2.6], "text": "6", "mark": "done", "order": 8 },
+          { "id": "7", "at": [2.1, 3.9], "text": "7", "mark": "done", "order": 4 },
+          { "id": "L0_0", "at": [8.9, 0], "text": "1", "mark": "done" },
+          { "id": "L0_1", "at": [10.2, 0], "text": "2", "mark": "done" },
+          { "id": "L1_0", "at": [8.9, 1], "text": "0", "mark": "done" },
+          { "id": "L1_1", "at": [10.2, 1], "text": "3", "mark": "done" },
+          { "id": "L1_2", "at": [11.5, 1], "text": "4", "mark": "done" },
+          { "id": "L2_0", "at": [8.9, 2], "text": "0", "mark": "done" },
+          { "id": "L2_1", "at": [10.2, 2], "text": "5", "mark": "done" },
+          { "id": "L2_2", "at": [11.5, 2], "text": "6", "mark": "done" },
+          { "id": "L3_0", "at": [8.9, 3], "text": "1", "mark": "done" },
+          { "id": "L3_1", "at": [10.2, 3], "text": "7", "mark": "done" },
+          { "id": "L4_0", "at": [8.9, 4], "text": "1", "mark": "done" },
+          { "id": "L4_1", "at": [10.2, 4], "text": "7", "mark": "done" },
+          { "id": "L5_0", "at": [8.9, 5], "text": "2", "mark": "done" },
+          { "id": "L5_1", "at": [10.2, 5], "text": "7", "mark": "done" },
+          { "id": "L6_0", "at": [8.9, 6], "text": "2", "mark": "done" },
+          { "id": "L6_1", "at": [10.2, 6], "text": "7", "mark": "done" },
+          { "id": "L7_0", "at": [8.9, 7], "text": "3", "mark": "done" },
+          { "id": "L7_1", "at": [10.2, 7], "text": "4", "mark": "done" },
+          { "id": "L7_2", "at": [11.5, 7], "text": "5", "mark": "done" },
+          { "id": "L7_3", "at": [12.8, 7], "text": "6", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "done" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3", "mark": "done" },
+          { "from": "1", "to": "4" },
+          { "from": "2", "to": "5", "mark": "done" },
+          { "from": "2", "to": "6", "mark": "done" },
+          { "from": "3", "to": "7", "mark": "done" },
+          { "from": "4", "to": "7", "mark": "done" },
+          { "from": "5", "to": "7", "mark": "done" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "L4_0", "to": "L4_1", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true },
+          { "from": "L7_0", "to": "L7_1", "arrow": true },
+          { "from": "L7_1", "to": "L7_2", "arrow": true },
+          { "from": "L7_2", "to": "L7_3", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [7.4, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "mem": { "struct": 48, "extra": 8, "note": "인접 리스트 48칸. 추가 = visited 8칸 + 재귀 스택 0칸" }
+      },
+      {
+        "say": "같은 탐색을 인접 행렬로 해요. 이웃을 찾으려면 그 행의 칸을 0번 열부터 하나씩 봐야 해요. 같은 순간까지 본 칸이 27칸이에요. 0이 든 칸도 봐야 하기 때문이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [0.7, 1.3], "text": "1", "mark": "done", "order": 2 },
+          { "id": "2", "at": [3.5, 1.3], "text": "2" },
+          { "id": "3", "at": [0, 2.6], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [1.4, 2.6], "text": "4", "mark": "done", "order": 5 },
+          { "id": "5", "at": [2.8, 2.6], "text": "5" },
+          { "id": "6", "at": [4.2, 2.6], "text": "6" },
+          { "id": "7", "at": [2.1, 3.9], "text": "7", "mark": "now", "order": 4 }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "done" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3", "mark": "done" },
+          { "from": "1", "to": "4" },
+          { "from": "2", "to": "5" },
+          { "from": "2", "to": "6" },
+          { "from": "3", "to": "7", "mark": "done" },
+          { "from": "4", "to": "7", "mark": "done" },
+          { "from": "5", "to": "7" },
+          { "from": "6", "to": "7" }
+        ],
+        "strips": [
+          {
+            "id": "r0",
+            "at": [6, 0],
+            "label": "0",
+            "cells": [
+              { "text": "0", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "1", "idx": "2" },
+              { "text": "0", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "0", "idx": "6" },
+              { "text": "0", "idx": "7" }
+            ]
+          },
+          {
+            "id": "r1",
+            "at": [6, 1],
+            "label": "1",
+            "cells": [
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [6, 2],
+            "label": "2",
+            "cells": [
+              { "text": "1" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "1" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "r3",
+            "at": [6, 3],
+            "label": "3",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r4",
+            "at": [6, 4],
+            "label": "4",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r5",
+            "at": [6, 5],
+            "label": "5",
+            "cells": [
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "1" }
+            ]
+          },
+          {
+            "id": "r6",
+            "at": [6, 6],
+            "label": "6",
+            "cells": [
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "0" },
+              { "text": "1" }
+            ]
+          },
+          {
+            "id": "r7",
+            "at": [6, 7],
+            "label": "7",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1" },
+              { "text": "1" },
+              { "text": "0" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "v", "to": "7" }
+        ],
+        "mem": { "struct": 64, "extra": 12, "note": "인접 행렬 8 × 8칸. 추가 = visited 8칸 + 재귀 스택 4칸" }
+      },
+      {
+        "say": "끝났을 때 본 칸은 64칸이에요. 정점 8개가 저마다 자기 행의 8칸을 모두 봤어요. n² = 64, 그래서 O(n²)이에요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [0.7, 1.3], "text": "1", "mark": "done", "order": 2 },
+          { "id": "2", "at": [3.5, 1.3], "text": "2", "mark": "done", "order": 7 },
+          { "id": "3", "at": [0, 2.6], "text": "3", "mark": "done", "order": 3 },
+          { "id": "4", "at": [1.4, 2.6], "text": "4", "mark": "done", "order": 5 },
+          { "id": "5", "at": [2.8, 2.6], "text": "5", "mark": "done", "order": 6 },
+          { "id": "6", "at": [4.2, 2.6], "text": "6", "mark": "done", "order": 8 },
+          { "id": "7", "at": [2.1, 3.9], "text": "7", "mark": "done", "order": 4 }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "done" },
+          { "from": "0", "to": "2" },
+          { "from": "1", "to": "3", "mark": "done" },
+          { "from": "1", "to": "4" },
+          { "from": "2", "to": "5", "mark": "done" },
+          { "from": "2", "to": "6", "mark": "done" },
+          { "from": "3", "to": "7", "mark": "done" },
+          { "from": "4", "to": "7", "mark": "done" },
+          { "from": "5", "to": "7", "mark": "done" },
+          { "from": "6", "to": "7" }
+        ],
+        "strips": [
+          {
+            "id": "r0",
+            "at": [6, 0],
+            "label": "0",
+            "cells": [
+              { "text": "0", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "1", "idx": "2", "mark": "done" },
+              { "text": "0", "idx": "3", "mark": "done" },
+              { "text": "0", "idx": "4", "mark": "done" },
+              { "text": "0", "idx": "5", "mark": "done" },
+              { "text": "0", "idx": "6", "mark": "done" },
+              { "text": "0", "idx": "7", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r1",
+            "at": [6, 1],
+            "label": "1",
+            "cells": [
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [6, 2],
+            "label": "2",
+            "cells": [
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r3",
+            "at": [6, 3],
+            "label": "3",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r4",
+            "at": [6, 4],
+            "label": "4",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r5",
+            "at": [6, 5],
+            "label": "5",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r6",
+            "at": [6, 6],
+            "label": "6",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r7",
+            "at": [6, 7],
+            "label": "7",
+            "cells": [
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "0", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "0", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 64, "extra": 8, "note": "인접 행렬 8 × 8칸. 추가 = visited 8칸 + 재귀 스택 0칸" }
+      },
+      {
+        "say": "너비 우선 탐색도 세어 보면 같아요. 큐에서 꺼낸 정점마다 리스트를 한 번 훑어 노드 20개를 보고, 인접 행렬이면 행 8개를 다 봐서 64칸을 봐요.",
+        "nodes": [
+          { "id": "0", "at": [2.1, 0], "text": "0", "mark": "done", "order": 1 },
+          { "id": "1", "at": [0.7, 1.3], "text": "1", "mark": "done", "order": 2 },
+          { "id": "2", "at": [3.5, 1.3], "text": "2", "mark": "done", "order": 3 },
+          { "id": "3", "at": [0, 2.6], "text": "3", "mark": "done", "order": 4 },
+          { "id": "4", "at": [1.4, 2.6], "text": "4", "mark": "done", "order": 5 },
+          { "id": "5", "at": [2.8, 2.6], "text": "5", "mark": "done", "order": 6 },
+          { "id": "6", "at": [4.2, 2.6], "text": "6", "mark": "done", "order": 7 },
+          { "id": "7", "at": [2.1, 3.9], "text": "7", "mark": "done", "order": 8 },
+          { "id": "L0_0", "at": [8.9, 0], "text": "1", "mark": "done" },
+          { "id": "L0_1", "at": [10.2, 0], "text": "2", "mark": "done" },
+          { "id": "L1_0", "at": [8.9, 1], "text": "0", "mark": "done" },
+          { "id": "L1_1", "at": [10.2, 1], "text": "3", "mark": "done" },
+          { "id": "L1_2", "at": [11.5, 1], "text": "4", "mark": "done" },
+          { "id": "L2_0", "at": [8.9, 2], "text": "0", "mark": "done" },
+          { "id": "L2_1", "at": [10.2, 2], "text": "5", "mark": "done" },
+          { "id": "L2_2", "at": [11.5, 2], "text": "6", "mark": "done" },
+          { "id": "L3_0", "at": [8.9, 3], "text": "1", "mark": "done" },
+          { "id": "L3_1", "at": [10.2, 3], "text": "7", "mark": "done" },
+          { "id": "L4_0", "at": [8.9, 4], "text": "1", "mark": "done" },
+          { "id": "L4_1", "at": [10.2, 4], "text": "7", "mark": "done" },
+          { "id": "L5_0", "at": [8.9, 5], "text": "2", "mark": "done" },
+          { "id": "L5_1", "at": [10.2, 5], "text": "7", "mark": "done" },
+          { "id": "L6_0", "at": [8.9, 6], "text": "2", "mark": "done" },
+          { "id": "L6_1", "at": [10.2, 6], "text": "7", "mark": "done" },
+          { "id": "L7_0", "at": [8.9, 7], "text": "3", "mark": "done" },
+          { "id": "L7_1", "at": [10.2, 7], "text": "4", "mark": "done" },
+          { "id": "L7_2", "at": [11.5, 7], "text": "5", "mark": "done" },
+          { "id": "L7_3", "at": [12.8, 7], "text": "6", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "0", "to": "1", "mark": "done" },
+          { "from": "0", "to": "2", "mark": "done" },
+          { "from": "1", "to": "3", "mark": "done" },
+          { "from": "1", "to": "4", "mark": "done" },
+          { "from": "2", "to": "5", "mark": "done" },
+          { "from": "2", "to": "6", "mark": "done" },
+          { "from": "3", "to": "7", "mark": "done" },
+          { "from": "4", "to": "7" },
+          { "from": "5", "to": "7" },
+          { "from": "6", "to": "7" },
+          { "from": "Lh:0", "to": "L0_0", "arrow": true },
+          { "from": "L0_0", "to": "L0_1", "arrow": true },
+          { "from": "Lh:1", "to": "L1_0", "arrow": true },
+          { "from": "L1_0", "to": "L1_1", "arrow": true },
+          { "from": "L1_1", "to": "L1_2", "arrow": true },
+          { "from": "Lh:2", "to": "L2_0", "arrow": true },
+          { "from": "L2_0", "to": "L2_1", "arrow": true },
+          { "from": "L2_1", "to": "L2_2", "arrow": true },
+          { "from": "Lh:3", "to": "L3_0", "arrow": true },
+          { "from": "L3_0", "to": "L3_1", "arrow": true },
+          { "from": "Lh:4", "to": "L4_0", "arrow": true },
+          { "from": "L4_0", "to": "L4_1", "arrow": true },
+          { "from": "Lh:5", "to": "L5_0", "arrow": true },
+          { "from": "L5_0", "to": "L5_1", "arrow": true },
+          { "from": "Lh:6", "to": "L6_0", "arrow": true },
+          { "from": "L6_0", "to": "L6_1", "arrow": true },
+          { "from": "Lh:7", "to": "L7_0", "arrow": true },
+          { "from": "L7_0", "to": "L7_1", "arrow": true },
+          { "from": "L7_1", "to": "L7_2", "arrow": true },
+          { "from": "L7_2", "to": "L7_3", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "Lh",
+            "at": [7.4, 0],
+            "label": "인접 리스트",
+            "vertical": true,
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "mem": { "struct": 48, "extra": 8, "note": "인접 리스트 48칸. 추가 = visited 8칸 + 큐 0칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "인접 리스트를 쓰는 깊이 우선 탐색이 O(e)인 이유는?",
+      "choices": ["정점마다 리스트 노드를 e개씩 보기 때문", "간선을 하나씩 지우면서 탐색하기 때문", "재귀 호출이 e번 일어나기 때문", "리스트 노드 2e개를 많아야 한 번씩만 보기 때문"],
+      "answer": 3,
+      "why": "정점에 한 번씩만 들어가고, 들어간 정점의 리스트만 한 번 훑어요. 그래서 본 노드의 수가 2e를 넘지 않아요."
+    },
+    {
+      "kind": "number",
+      "prompt": "정점 8개, 간선 10개인 그래프 G를 인접 행렬에 담아 깊이 우선 탐색을 하면 행렬의 칸을 모두 몇 번 보나요?",
+      "answer": 64,
+      "why": "정점마다 자기 행의 8칸을 끝까지 봐요. 8 × 8 = 64번이고 간선이 몇 개인지와는 상관없어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "정점 6개, 간선 5개인 연결된 무방향 그래프를 인접 리스트로 너비 우선 탐색할 때 보는 리스트 노드는 몇 개인가요?",
+      "answer": 10,
+      "why": "모든 정점이 큐에서 한 번씩 나오고 그때마다 자기 리스트를 한 번 훑어요. 리스트 노드는 2e = 10개예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "너비 우선 탐색의 시간 복잡도는 깊이 우선 탐색과 견주어 어떤가요?",
+      "choices": ["같다. 인접 리스트면 O(e), 인접 행렬이면 O(n²)", "재귀가 없어서 인접 행렬에서도 O(e)이다", "큐를 쓰기 때문에 항상 더 느리다", "인접 리스트일 때만 다르다"],
+      "answer": 0,
+      "why": "어느 쪽이든 방문한 정점마다 이웃을 한 번씩 살펴요. 순서만 다르고 살펴보는 양은 같아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "정점이 1000개, 간선이 2000개인 그래프를 탐색해요. 어느 표현이 살펴볼 칸이 적은가요?",
+      "choices": ["둘이 같다", "인접 행렬. 행 1000개만 보면 된다", "인접 리스트. 리스트 노드 4000개를 본다", "시작 정점에 따라 다르다"],
+      "answer": 2,
+      "why": "리스트 노드는 2e = 4000개이고 행렬은 n² = 1000000칸이에요. 간선이 적은 희소 그래프일수록 차이가 커요."
+    }
+  ]
+}

@@ -1,0 +1,942 @@
+{
+  "id": "d15-07",
+  "title": "선형 탐사의 탐색과 평균 비교 횟수",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "탐색은 삽입할 때 지나간 길을 그대로 다시 가요. 찾는 키 k의 홈 버킷 `i = h(k)`에서 시작해요. 지금 보는 칸이 차 있는데 그 키가 k가 아니면 옆 칸으로 가요. 표를 원형으로 다루니 `j = (j + 1) % b`예요.",
+    "멈추는 경우는 셋이에요. k를 만나면 찾은 거예요. **빈 버킷**을 만나면 k는 표에 없어요. k가 있었다면 넣을 때 늦어도 이 빈칸에는 들어갔을 것이기 때문이에요. 한 바퀴를 돌아 **홈 버킷으로 돌아와도** 없는 거예요. 표가 가득 찬 경우예요.",
+    "강의의 예는 버킷 26개에 첫 글자 해시로 식별자 11개를 넣은 표예요. 11개를 한 번씩 찾으면서 살펴본 버킷 수를 더하면 41이고, 평균은 41/11 ≈ 3.73이에요(강의자료에는 3.72로 적혀 있어요). 적재 밀도 α = 11/26 ≈ 0.42로 표의 반도 차지 않았는데 꽤 큰 값이에요.",
+    "까닭은 키들이 한곳에 뭉치기 때문이에요. 홈 버킷이 찬 키는 옆 칸으로 밀려나 **다른 키의 홈 버킷**을 차지하고, 그 칸이 홈인 키가 또 밀려나요. 그래서 동의어가 아닌 키와도 비교하게 돼요. 홈 버킷이 0인 atol 키는 0부터 8까지 아홉 칸을 살펴보는데, 지나가는 여덟 칸 가운데 동의어는 둘뿐이에요.",
+    "해시 함수가 균등하다고 가정하면 키 하나를 찾을 때 살펴보는 버킷 수의 기대 값은 `(2 − α)/(2 − 2α)`예요. α = 11/26을 넣으면 41/30 ≈ 1.37이에요(강의자료에는 약 1.38로 적혀 있어요). 실제 값 3.73이 이보다 훨씬 큰 것은, 첫 글자만 보는 해시 함수가 식별자를 a, c, f 쪽 버킷에 몰아넣어 균등과 거리가 멀기 때문이에요."
+  ],
+  "viz": {
+    "title": "버킷 26개에 11개 넣고 찾기",
+    "unit": "버킷 1개 = 슬롯 1개 = 1칸",
+    "space": "O(b). 표 밖의 칸은 쓰지 않는다",
+    "frames": [
+      {
+        "say": "버킷 26개, 슬롯은 하나씩인 표예요. 두 줄로 나눠 그렸어요. 해시 함수는 첫 글자(a는 0, ..., z는 25)이고 식별자 11개를 차례로 넣어요.",
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "", "idx": "0" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "mem": { "struct": 26, "extra": 0, "note": "표 26칸. 표 밖의 칸은 쓰지 않는다" }
+      },
+      {
+        "say": "acos: 첫 글자 a, 홈 버킷 0. 비어 있어서 바로 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "acos", "w": 2, "sub": "f = 0" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "new", "order": 1 },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:0" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "atoi: 홈 버킷 0이 차 있어요. 바로 옆 칸 1에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "atoi", "w": 2, "sub": "f = 0" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "done", "order": 1 },
+              { "text": "atoi", "idx": "1", "mark": "new", "order": 2 },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:0" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "char: 첫 글자 c, 홈 버킷 2. 비어 있어서 바로 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "char", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "new", "order": 1 },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:2" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "define: 첫 글자 d, 홈 버킷 3. 비어 있어서 바로 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "define", "w": 2, "sub": "f = 3" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3", "mark": "new", "order": 1 },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:3" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "exp: 첫 글자 e, 홈 버킷 4. 비어 있어서 바로 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "exp", "w": 2, "sub": "f = 4" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4", "mark": "new", "order": 1 },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:4" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "ceil: 홈 버킷 2부터 4까지 3칸이 모두 차 있어요. 4번째로 본 칸 5에 넣어요. 칸 5는 f로 시작하는 키의 홈 버킷이에요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "ceil", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "ceil", "idx": "5", "mark": "new", "order": 4 },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:2" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "cos: 홈 버킷 2부터 5까지 4칸이 모두 차 있어요. 5번째로 본 칸 6에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "cos", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 4 },
+              { "text": "cos", "idx": "6", "mark": "new", "order": 5 },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:2" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "float: 홈 버킷 5부터 6까지 2칸이 모두 차 있어요. 3번째로 본 칸 7에 넣어요. 동의어가 하나도 없는데 밀려 온 키들 때문에 밀려났어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "float", "w": 2, "sub": "f = 5" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 1 },
+              { "text": "cos", "idx": "6", "mark": "done", "order": 2 },
+              { "text": "float", "idx": "7", "mark": "new", "order": 3 },
+              { "text": "", "idx": "8" },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:5" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "atol: 홈 버킷 0부터 7까지 8칸이 모두 차 있어요. 9번째로 본 칸 8에 넣어요. 지나간 8칸 가운데 동의어는 둘뿐이에요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "atol", "w": 2, "sub": "f = 0" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0", "mark": "done", "order": 1 },
+              { "text": "atoi", "idx": "1", "mark": "done", "order": 2 },
+              { "text": "char", "idx": "2", "mark": "done", "order": 3 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 4 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 5 },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 6 },
+              { "text": "cos", "idx": "6", "mark": "done", "order": 7 },
+              { "text": "float", "idx": "7", "mark": "done", "order": 8 },
+              { "text": "atol", "idx": "8", "mark": "new", "order": 9 },
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:0" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "floor: 홈 버킷 5부터 8까지 4칸이 모두 차 있어요. 5번째로 본 칸 9에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "floor", "w": 2, "sub": "f = 5" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 1 },
+              { "text": "cos", "idx": "6", "mark": "done", "order": 2 },
+              { "text": "float", "idx": "7", "mark": "done", "order": 3 },
+              { "text": "atol", "idx": "8", "mark": "done", "order": 4 },
+              { "text": "floor", "idx": "9", "mark": "new", "order": 5 },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:5" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "ctime: 홈 버킷 2부터 9까지 8칸이 모두 차 있어요. 9번째로 본 칸 10에 넣어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "ctime", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 4 },
+              { "text": "cos", "idx": "6", "mark": "done", "order": 5 },
+              { "text": "float", "idx": "7", "mark": "done", "order": 6 },
+              { "text": "atol", "idx": "8", "mark": "done", "order": 7 },
+              { "text": "floor", "idx": "9", "mark": "done", "order": 8 },
+              { "text": "ctime", "idx": "10", "mark": "new", "order": 9 },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "f(x)", "to": "h0:2" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "cos 찾기: 홈 버킷 2에서 시작해요. 칸이 차 있고 키가 다르면 옆으로 가요. 2, 3, 4, 5를 지나 5번째로 본 칸 6에서 찾았어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "cos", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 4 },
+              { "text": "cos", "idx": "6", "mark": "now", "order": 5 },
+              { "text": "float", "idx": "7" },
+              { "text": "atol", "idx": "8" },
+              { "text": "floor", "idx": "9" },
+              { "text": "ctime", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "h0:2" },
+          { "text": "j", "to": "h0:6" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "없는 키 clock 찾기: 홈 버킷 2부터 10까지 9칸이 모두 다른 키예요. 다음 칸 11이 비어 있으니 clock은 표에 없어요.",
+        "nodes": [
+          { "id": "key", "at": [0, 0], "text": "clock", "w": 2, "sub": "f = 2" }
+        ],
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2", "mark": "done", "order": 1 },
+              { "text": "define", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "exp", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "ceil", "idx": "5", "mark": "done", "order": 4 },
+              { "text": "cos", "idx": "6", "mark": "done", "order": 5 },
+              { "text": "float", "idx": "7", "mark": "done", "order": 6 },
+              { "text": "atol", "idx": "8", "mark": "done", "order": 7 },
+              { "text": "floor", "idx": "9", "mark": "done", "order": 8 },
+              { "text": "ctime", "idx": "10", "mark": "done", "order": 9 },
+              { "text": "", "idx": "11", "mark": "now", "order": 10 },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "h0:2" },
+          { "text": "j", "to": "h0:11" }
+        ],
+        "mem": { "struct": 26, "extra": 1, "note": "표 26칸. 추가 1칸은 지금 살펴보는 칸의 번호 j" }
+      },
+      {
+        "say": "11개를 한 번씩 찾을 때 살펴보는 칸 수를 키 아래에 적었어요. 모두 더하면 41, 평균은 41/11 ≈ 3.73칸이에요.",
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5" },
+              { "text": "cos", "idx": "6" },
+              { "text": "float", "idx": "7" },
+              { "text": "atol", "idx": "8", "mark": "now" },
+              { "text": "floor", "idx": "9" },
+              { "text": "ctime", "idx": "10", "mark": "now" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          },
+          {
+            "id": "cnt",
+            "at": [0, 3.5],
+            "label": "살펴본 칸 수",
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "1" },
+              { "text": "1" },
+              { "text": "1" },
+              { "text": "4" },
+              { "text": "5" },
+              { "text": "3" },
+              { "text": "9", "mark": "now" },
+              { "text": "5" },
+              { "text": "9", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 26, "extra": 0, "note": "표 26칸. 표 밖의 칸은 쓰지 않는다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "그림의 표에서 ceil을 찾을 때 살펴보는 칸을 차례로 누르세요.",
+      "answer": ["h0:2", "h0:3", "h0:4", "h0:5"],
+      "why": "ceil의 홈 버킷은 2예요. 2, 3, 4에는 다른 키가 있어서 옆으로 가고, 네 번째로 본 칸 5에서 찾아요.",
+      "show": {
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5" },
+              { "text": "cos", "idx": "6" },
+              { "text": "float", "idx": "7" },
+              { "text": "atol", "idx": "8" },
+              { "text": "floor", "idx": "9" },
+              { "text": "ctime", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 표에서 floor를 찾으려면 버킷을 몇 개 살펴보나요?",
+      "answer": 5,
+      "why": "floor의 홈 버킷은 5예요. 5, 6, 7, 8에는 다른 키가 있고 다섯 번째로 본 칸 9에 floor가 있어요.",
+      "show": {
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5" },
+              { "text": "cos", "idx": "6" },
+              { "text": "float", "idx": "7" },
+              { "text": "atol", "idx": "8" },
+              { "text": "floor", "idx": "9" },
+              { "text": "ctime", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "선형 탐사의 탐색에서 \"이 키는 표에 없다\"고 판단하는 때는?",
+      "choices": ["홈 버킷에 든 키가 찾는 키와 다를 때", "표의 마지막 버킷에 닿았을 때", "빈 버킷을 만났거나, 한 바퀴 돌아 홈 버킷으로 돌아왔을 때", "동의어가 아닌 키를 만났을 때"],
+      "answer": 2,
+      "why": "홈 버킷의 키가 달라도 찾는 키는 옆으로 밀려나 있을 수 있어요. 빈 버킷이 나오거나 표를 한 바퀴 다 돌아야 없다고 할 수 있어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 표에서 없는 키(atan)를 찾아요. 빈 버킷까지 포함해서 버킷을 몇 개 살펴본 뒤에 없다고 판단하나요?",
+      "answer": 12,
+      "why": "홈 버킷 0부터 10까지 열한 칸이 모두 다른 키로 차 있어요. 열두 번째로 본 칸 11이 비어 있어서 거기서 멈춰요.",
+      "show": {
+        "strips": [
+          {
+            "id": "h0",
+            "at": [0, 2],
+            "cells": [
+              { "text": "acos", "idx": "0" },
+              { "text": "atoi", "idx": "1" },
+              { "text": "char", "idx": "2" },
+              { "text": "define", "idx": "3" },
+              { "text": "exp", "idx": "4" },
+              { "text": "ceil", "idx": "5" },
+              { "text": "cos", "idx": "6" },
+              { "text": "float", "idx": "7" },
+              { "text": "atol", "idx": "8" },
+              { "text": "floor", "idx": "9" },
+              { "text": "ctime", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" }
+            ]
+          },
+          {
+            "id": "h1",
+            "at": [0, 5.5],
+            "cells": [
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" },
+              { "text": "", "idx": "17" },
+              { "text": "", "idx": "18" },
+              { "text": "", "idx": "19" },
+              { "text": "", "idx": "20" },
+              { "text": "", "idx": "21" },
+              { "text": "", "idx": "22" },
+              { "text": "", "idx": "23" },
+              { "text": "", "idx": "24" },
+              { "text": "", "idx": "25" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "표의 반도 차지 않았는데(α ≈ 0.42) 평균 3.73칸이나 살펴보는 까닭은?",
+      "choices": [
+        "표가 가득 차서 빈 버킷이 없다",
+        "찾을 때마다 표를 한 바퀴 다 돈다",
+        "해시 함수를 계산하는 데 비교가 든다",
+        "밀려난 키가 다른 키의 홈 버킷을 차지해서 동의어가 아닌 키와도 비교하게 된다"
+      ],
+      "answer": 3,
+      "why": "키가 옆 칸으로 밀리면서 한곳에 뭉쳐요. 뭉친 곳을 지나가는 키는 자기 동의어가 아닌 키들까지 하나씩 비교해야 해요."
+    }
+  ]
+}

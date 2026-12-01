@@ -1,0 +1,593 @@
+{
+  "id": "d12-06",
+  "title": "Bellman-Ford 알고리즘",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "Bellman-Ford 알고리즘은 정점을 하나씩 확정하지 않아요. 대신 **쓸 수 있는 간선의 수를 하나씩 늘려 가며** 모든 정점의 거리를 통째로 다시 계산해요. 확정이 없으니, 나중에 음수 간선 덕에 더 짧은 길이 나와도 고칠 수 있어요.",
+    "`d_k(v)`를 출발점에서 v까지, 간선을 **많아야 k개** 쓰는 경로 가운데 가장 짧은 것의 길이라고 해요. `d_1(v)`는 출발점에서 v로 바로 가는 간선의 비용이에요(없으면 ∞).",
+    "간선을 k개까지 쓰는 가장 짧은 길은 둘 중 하나예요. k − 1개까지만 써도 되는 길이거나, 어떤 정점 w까지 k − 1개 이하로 간 뒤 간선 <w,v> 하나를 더 지나는 길이에요. 그래서 `d_k(v) = min{ d_(k-1)(v), d_(k-1)(w) + length[w][v] }`예요. 뒤쪽 항은 v로 들어오는 간선 <w,v>마다 따져서 가장 작은 것을 써요. 값을 줄여 준 w를 v의 **선행 노드**(preceding node) `p_k(v)`로 적어 두면 경로를 거꾸로 따라갈 수 있어요.",
+    "k는 n − 1까지만 올리면 돼요. 음수 사이클이 없으면 최단 경로가 같은 정점을 두 번 지날 까닭이 없고, 그런 경로는 간선이 많아야 n − 1개이기 때문이에요.",
+    "강의의 프로그램은 표의 줄을 따로 두지 않고 dist 배열 하나에 덮어써요. 그러면 같은 회차 안에서 방금 줄어든 값을 바로 쓰게 되어 표보다 일찍 줄어드는 칸이 생길 수 있어요. 끝났을 때의 값은 같아요."
+  ],
+  "viz": {
+    "title": "d_k 표를 한 줄씩 채우기",
+    "unit": "length 행렬은 n × n칸, dist는 n칸. 여기서는 n = 6",
+    "space": "O(n²). 행렬 말고 더 쓰는 것은 dist n칸",
+    "frames": [
+      {
+        "say": "k = 1: 간선 하나로 가는 길이에요. 1에서 바로 나가는 간선은 둘뿐이에요. 1 → 2의 비용 3과 1 → 4의 비용 7이 적히고 나머지는 ∞예요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "3", "mark": "now" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "∞" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7", "mark": "now" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "∞" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "∞" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true, "mark": "now" },
+          { "from": "1", "to": "4", "text": "7", "arrow": true, "mark": "now" },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2", "mark": "new" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4", "mark": "new" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 6, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸. 표의 줄은 k마다의 값을 견주려고 늘어놓은 것이고, 프로그램은 dist 한 줄에 덮어쓴다" }
+      },
+      {
+        "say": "k = 2: 간선 둘까지 써요. 3은 2를 거쳐 3 + 4 = 7, 5는 4를 거쳐 7 + 9 = 16, 6은 4를 거쳐 7 + 1 = 8이에요. 2와 4는 줄일 길이 없어 그대로예요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "3" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "7", "mark": "now" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "16", "mark": "now" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true, "mark": "now" },
+          { "from": "4", "to": "6", "text": "1", "arrow": true, "mark": "now" },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7", "mark": "new" },
+              { "text": "7" },
+              { "text": "16", "mark": "new" },
+              { "text": "8", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 6, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸. 표의 줄은 k마다의 값을 견주려고 늘어놓은 것이고, 프로그램은 dist 한 줄에 덮어쓴다" }
+      },
+      {
+        "say": "k = 3: 2는 6에서 오는 길로 8 − 6 = 2가 돼요. 음수 간선을 쓰는 1 → 4 → 6 → 2가 간선 셋이라 이제야 나와요. 5는 3을 거쳐 7 + 3 = 10이에요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "2", "mark": "now" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "7" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "10", "mark": "now" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true, "mark": "now" }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "16" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d3",
+            "at": [8, 2],
+            "label": "k=3",
+            "cells": [
+              { "text": "0" },
+              { "text": "2", "mark": "new" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "10", "mark": "new" },
+              { "text": "8" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 6, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸. 표의 줄은 k마다의 값을 견주려고 늘어놓은 것이고, 프로그램은 dist 한 줄에 덮어쓴다" }
+      },
+      {
+        "say": "k = 4: 앞 줄에서 2가 줄었으니 2를 거치는 길도 줄어요. 3은 2 + 4 = 6이에요. 4는 2 + 5 = 7로 지금 값과 같아서 그대로예요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "6", "mark": "now" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "10" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "16" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d3",
+            "at": [8, 2],
+            "label": "k=3",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d4",
+            "at": [8, 3],
+            "label": "k=4",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6", "mark": "new" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 6, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸. 표의 줄은 k마다의 값을 견주려고 늘어놓은 것이고, 프로그램은 dist 한 줄에 덮어쓴다" }
+      },
+      {
+        "say": "k = 5 = n − 1: 앞 줄에서 3이 줄었으니 5는 6 + 3 = 9가 돼요. 여기서 끝이에요. 한 줄을 더 계산해도 바뀌는 칸이 없어요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "6" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "9", "mark": "now" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "16" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d3",
+            "at": [8, 2],
+            "label": "k=3",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d4",
+            "at": [8, 3],
+            "label": "k=4",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d5",
+            "at": [8, 4],
+            "label": "k=5",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6" },
+              { "text": "7" },
+              { "text": "9", "mark": "new" },
+              { "text": "8" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 6, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸. 표의 줄은 k마다의 값을 견주려고 늘어놓은 것이고, 프로그램은 dist 한 줄에 덮어쓴다" }
+      },
+      {
+        "say": "줄어들 때마다 어느 정점에서 왔는지(선행 노드 p)를 적어 두면 경로가 나와요. 5 ← 3 ← 2 ← 6 ← 4 ← 1, 곧 1 → 4 → 6 → 2 → 3 → 5예요. 길이는 9예요.",
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0", "mark": "done", "order": 1 },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "2", "mark": "done", "order": 4 },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "6", "mark": "done", "order": 5 },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7", "mark": "done", "order": 2 },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "9", "mark": "done", "order": 6 },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8", "mark": "done", "order": 3 }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true, "mark": "done" },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true, "mark": "done" },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true, "mark": "done" },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true, "mark": "done" }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "16" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d3",
+            "at": [8, 2],
+            "label": "k=3",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d4",
+            "at": [8, 3],
+            "label": "k=4",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d5",
+            "at": [8, 4],
+            "label": "k=5",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6" },
+              { "text": "7" },
+              { "text": "9" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "p",
+            "at": [8, 6],
+            "label": "p",
+            "cells": [
+              { "text": "-", "mark": "new" },
+              { "text": "6", "mark": "new" },
+              { "text": "2", "mark": "new" },
+              { "text": "1", "mark": "new" },
+              { "text": "3", "mark": "new" },
+              { "text": "4", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 36, "extra": 12, "note": "length 행렬 6 × 6 = 36칸. 추가는 dist 6칸 + 선행 노드 p 6칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "그림에서 출발점이 1일 때 d_2(5), 곧 간선을 둘까지만 써서 5로 가는 가장 짧은 길이는?",
+      "answer": 16,
+      "why": "간선 둘 이하로 5에 닿는 길은 1 → 4 → 5뿐이에요. 7 + 9 = 16. 더 짧은 1 → 2 → 3 → 5는 간선이 셋이라 아직 못 써요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1" },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "d_k(v)에서 k가 뜻하는 것은?",
+      "choices": ["중간에 거칠 수 있는 정점의 가장 큰 번호", "지금까지 확정한 정점의 수", "경로에 쓸 수 있는 간선의 최대 개수", "출발점의 번호"],
+      "answer": 2,
+      "why": "k가 1 오를 때마다 간선을 하나 더 쓰는 길까지 따져요. 확정하는 정점은 없어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "정점이 6개인 그래프에서 k는 얼마까지 올리면 되나요?",
+      "answer": 5,
+      "why": "n − 1 = 5예요. 음수 사이클이 없으면 최단 경로는 같은 정점을 두 번 지나지 않아서 간선이 많아야 5개예요."
+    },
+    {
+      "kind": "order",
+      "prompt": "1에서 5까지의 최단 경로가 지나는 정점을 출발점부터 차례로 누르세요.",
+      "answer": ["1", "4", "6", "2", "3", "5"],
+      "why": "선행 노드를 5부터 거꾸로 따라가면 3, 2, 6, 4, 1이에요. 길이는 7 + 1 − 6 + 4 + 3 = 9.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1" },
+          { "id": "2", "at": [2.5, 0], "text": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3" },
+          { "id": "4", "at": [2.5, 4], "text": "4" },
+          { "id": "5", "at": [6.5, 4], "text": "5" },
+          { "id": "6", "at": [4.5, 2], "text": "6" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림은 k = 4까지 채운 표예요. k = 5의 줄에서 값이 바뀌는 정점은?",
+      "choices": ["2와 3", "3과 5", "5뿐", "바뀌는 칸이 없다"],
+      "answer": 2,
+      "why": "k = 4에서 3이 6으로 줄었어요. 그 값을 받아 5가 6 + 3 = 9로 줄어요. 다른 정점은 더 줄일 길이 없어요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [0, 2], "text": "1", "sub": "0" },
+          { "id": "2", "at": [2.5, 0], "text": "2", "sub": "2" },
+          { "id": "3", "at": [6.5, 0], "text": "3", "sub": "6", "mark": "now" },
+          { "id": "4", "at": [2.5, 4], "text": "4", "sub": "7" },
+          { "id": "5", "at": [6.5, 4], "text": "5", "sub": "10" },
+          { "id": "6", "at": [4.5, 2], "text": "6", "sub": "8" }
+        ],
+        "edges": [
+          { "from": "1", "to": "2", "text": "3", "arrow": true },
+          { "from": "1", "to": "4", "text": "7", "arrow": true },
+          { "from": "2", "to": "4", "text": "5", "arrow": true },
+          { "from": "2", "to": "3", "text": "4", "arrow": true, "mark": "now" },
+          { "from": "3", "to": "5", "text": "3", "arrow": true },
+          { "from": "3", "to": "6", "text": "6", "arrow": true },
+          { "from": "4", "to": "5", "text": "9", "arrow": true },
+          { "from": "4", "to": "6", "text": "1", "arrow": true },
+          { "from": "6", "to": "2", "text": "-6", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "d1",
+            "at": [8, 0],
+            "label": "k=1",
+            "cells": [
+              { "text": "0", "idx": "1" },
+              { "text": "3", "idx": "2" },
+              { "text": "∞", "idx": "3" },
+              { "text": "7", "idx": "4" },
+              { "text": "∞", "idx": "5" },
+              { "text": "∞", "idx": "6" }
+            ]
+          },
+          {
+            "id": "d2",
+            "at": [8, 1],
+            "label": "k=2",
+            "cells": [
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "16" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d3",
+            "at": [8, 2],
+            "label": "k=3",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "7" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "d4",
+            "at": [8, 3],
+            "label": "k=4",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "6", "mark": "new" },
+              { "text": "7" },
+              { "text": "10" },
+              { "text": "8" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

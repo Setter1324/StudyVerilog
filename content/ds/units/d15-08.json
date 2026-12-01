@@ -1,0 +1,1591 @@
+{
+  "id": "d15-08",
+  "title": "체이닝: 버킷마다 연결 리스트",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "선형 탐사에서는 밀려난 키가 남의 홈 버킷에 들어가서, 키를 찾을 때 동의어가 아닌 키와도 비교해야 했어요. **체이닝**(chaining)은 이 쓸데없는 비교를 없애요. 버킷마다 그 버킷으로 해시된 동의어들을 **연결 리스트**(linked list) 하나로 엮어 둬요.",
+    "버킷 `ht[i]`에는 식별자가 아니라 리스트의 첫 노드를 가리키는 **링크** 한 칸이 들어 있어요. 리스트가 없으면 0이에요. 노드 하나는 식별자(ident)와 다음 노드를 가리키는 링크(link) 두 칸이고, 마지막 노드의 링크는 0이에요.",
+    "탐색은 `i = h(k)`를 구한 다음 `ht[i]`의 리스트만 앞에서부터 따라가며 비교해요. k를 만나면 찾은 것이고, 링크가 0이 되면 없는 거예요. 다른 버킷의 리스트는 보지 않으니 비교하는 상대는 언제나 k의 동의어뿐이에요.",
+    "동의어가 여럿 생겨도 그 버킷의 리스트가 길어질 뿐이에요. 아래 그림에서 버킷 0에는 노드가 다섯 개 달려 있어요. 버킷이 가득 차서 옆 버킷을 찾아 나서는 일이 없어요.",
+    "대신 메모리를 더 써요. 선형 탐사는 표의 칸만 쓰지만, 체이닝은 버킷마다 링크 한 칸을 두고, 노드마다 식별자 칸 말고도 링크 칸이 하나씩 더 들어요."
+  ],
+  "viz": {
+    "title": "버킷 26개, 버킷마다 링크 하나",
+    "unit": "버킷 1개 = 링크 1칸. 노드 1개 = 2칸(ident, link)",
+    "space": "O(b + n). 버킷 링크 b칸에 노드 n개 × 2칸",
+    "frames": [
+      {
+        "say": "버킷 26개. 버킷에는 식별자가 아니라 링크 한 칸이 있고, 리스트가 없으면 0이에요. 해시는 첫 글자예요. 식별자 12개를 넣어 볼게요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "0", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "0", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "0", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [],
+        "edges": [],
+        "mem": { "struct": 26, "extra": 0, "note": "버킷 링크 26칸 + 노드 0개 × 2칸" }
+      },
+      {
+        "say": "GA: f = 6. ht[6]이 0이라 리스트가 없어요. 노드를 만들어 ht[6]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "0", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "0", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "GA", "at": [2, 6], "text": "GA", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "htA:6", "to": "GA", "arrow": true }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "버킷 링크 26칸 + 노드 1개 × 2칸" }
+      },
+      {
+        "say": "D: f = 3. ht[3]이 0이라 리스트가 없어요. 노드를 만들어 ht[3]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "0", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "D", "at": [2, 3], "text": "D", "mark": "new" },
+          { "id": "GA", "at": [2, 6], "text": "GA" }
+        ],
+        "edges": [
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "GA", "arrow": true }
+        ],
+        "mem": { "struct": 30, "extra": 0, "note": "버킷 링크 26칸 + 노드 2개 × 2칸" }
+      },
+      {
+        "say": "A: f = 0. ht[0]이 0이라 리스트가 없어요. 노드를 만들어 ht[0]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "0", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A", "at": [2, 0], "text": "A", "mark": "new" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "GA", "at": [2, 6], "text": "GA" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "GA", "arrow": true }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "버킷 링크 26칸 + 노드 3개 × 2칸" }
+      },
+      {
+        "say": "G: f = 6. 버킷 6에는 이미 노드가 있어요. 옆 버킷으로 가지 않고 그 리스트의 맨 앞에 새 노드를 달아요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "0", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A", "at": [2, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G", "mark": "new" },
+          { "id": "GA", "at": [3, 6], "text": "GA" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true }
+        ],
+        "mem": { "struct": 34, "extra": 0, "note": "버킷 링크 26칸 + 노드 4개 × 2칸" }
+      },
+      {
+        "say": "L: f = 11. ht[11]이 0이라 리스트가 없어요. 노드를 만들어 ht[11]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A", "at": [2, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true }
+        ],
+        "mem": { "struct": 36, "extra": 0, "note": "버킷 링크 26칸 + 노드 5개 × 2칸" }
+      },
+      {
+        "say": "A2: f = 0. 버킷 0에는 이미 노드가 있어요. 옆 버킷으로 가지 않고 그 리스트의 맨 앞에 새 노드를 달아요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A2", "at": [2, 0], "text": "A2", "mark": "new" },
+          { "id": "A", "at": [3, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true }
+        ],
+        "mem": { "struct": 38, "extra": 0, "note": "버킷 링크 26칸 + 노드 6개 × 2칸" }
+      },
+      {
+        "say": "A1: 또 버킷 0이에요. 리스트 맨 앞에 달아요. 리스트가 노드 3개로 길어질 뿐 다른 버킷은 그대로예요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A1", "at": [2, 0], "text": "A1", "mark": "new" },
+          { "id": "A2", "at": [3, 0], "text": "A2" },
+          { "id": "A", "at": [4, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true }
+        ],
+        "mem": { "struct": 40, "extra": 0, "note": "버킷 링크 26칸 + 노드 7개 × 2칸" }
+      },
+      {
+        "say": "A3: 또 버킷 0이에요. 리스트 맨 앞에 달아요. 리스트가 노드 4개로 길어질 뿐 다른 버킷은 그대로예요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A3", "at": [2, 0], "text": "A3", "mark": "new" },
+          { "id": "A1", "at": [3, 0], "text": "A1" },
+          { "id": "A2", "at": [4, 0], "text": "A2" },
+          { "id": "A", "at": [5, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true }
+        ],
+        "mem": { "struct": 42, "extra": 0, "note": "버킷 링크 26칸 + 노드 8개 × 2칸" }
+      },
+      {
+        "say": "A4: 또 버킷 0이에요. 리스트 맨 앞에 달아요. 리스트가 노드 5개로 길어질 뿐 다른 버킷은 그대로예요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "0", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4", "mark": "new" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true }
+        ],
+        "mem": { "struct": 44, "extra": 0, "note": "버킷 링크 26칸 + 노드 9개 × 2칸" }
+      },
+      {
+        "say": "Z: f = 25. ht[25]가 0이라 리스트가 없어요. 노드를 만들어 ht[25]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "Z", "at": [12, 7], "text": "Z", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 46, "extra": 0, "note": "버킷 링크 26칸 + 노드 10개 × 2칸" }
+      },
+      {
+        "say": "ZA: f = 25. 버킷 25에는 이미 노드가 있어요. 옆 버킷으로 가지 않고 그 리스트의 맨 앞에 새 노드를 달아요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "0", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA", "mark": "new" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 48, "extra": 0, "note": "버킷 링크 26칸 + 노드 11개 × 2칸" }
+      },
+      {
+        "say": "E: f = 4. ht[4]가 0이라 리스트가 없어요. 노드를 만들어 ht[4]에 이어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E", "mark": "new" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 50, "extra": 0, "note": "버킷 링크 26칸 + 노드 12개 × 2칸" }
+      },
+      {
+        "say": "A1 찾기: f = 0이니 ht[0]의 리스트만 따라가요. A4, A3 노드를 지나 3번째 비교에서 찾았어요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4", "mark": "done", "order": 1 },
+          { "id": "A3", "at": [3, 0], "text": "A3", "mark": "done", "order": 2 },
+          { "id": "A1", "at": [4, 0], "text": "A1", "mark": "now", "order": 3 },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true, "mark": "done" },
+          { "from": "A4", "to": "A3", "arrow": true, "mark": "done" },
+          { "from": "A3", "to": "A1", "arrow": true, "mark": "done" },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "tags": [
+          { "text": "current", "to": "A1" }
+        ],
+        "mem": { "struct": 50, "extra": 1, "note": "버킷 링크 26칸 + 노드 12개 × 2칸. 추가 1칸은 리스트를 따라가는 포인터 current" }
+      },
+      {
+        "say": "없는 키 B 찾기: f = 1인데 ht[1]이 0이에요. 리스트가 없으니 한 번도 비교하지 않고 없다는 것을 알아요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1", "mark": "now" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 50, "extra": 1, "note": "버킷 링크 26칸 + 노드 12개 × 2칸. 추가 1칸은 리스트를 따라가는 포인터 current" }
+      },
+      {
+        "say": "없는 키 GB 찾기: f = 6. G, GA 노드와 비교하고 나면 링크가 0이에요. 리스트 끝까지 갔으니 없는 키예요. 비교한 상대는 동의어뿐이에요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G", "mark": "done", "order": 1 },
+          { "id": "GA", "at": [3, 6], "text": "GA", "mark": "done", "order": 2 },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true, "mark": "done" },
+          { "from": "G", "to": "GA", "arrow": true, "mark": "done" },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 50, "extra": 1, "note": "버킷 링크 26칸 + 노드 12개 × 2칸. 추가 1칸은 리스트를 따라가는 포인터 current" }
+      },
+      {
+        "say": "노드 12개 × 2칸에 버킷 링크 26칸을 더해 50칸이에요. 같은 12개를 선형 탐사의 표 26칸에 넣을 때보다 24칸을 더 써요.",
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ],
+        "mem": { "struct": 50, "extra": 0, "note": "버킷 링크 26칸 + 노드 12개 × 2칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "그림에서 A2를 찾을 때 비교하는 노드를 차례로 누르세요.",
+      "answer": ["A4", "A3", "A1", "A2"],
+      "why": "f(A2) = 0이라 ht[0]의 리스트를 앞에서부터 따라가요. A4, A3, A1을 지나 네 번째 노드에서 찾아요.",
+      "show": {
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 GA를 찾을 때 키를 몇 번 비교하나요?",
+      "answer": 2,
+      "why": "f(GA) = 6이에요. ht[6]의 리스트는 G, GA 순서라서 두 번째 비교에서 찾아요.",
+      "show": {
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "체이닝에서 버킷 ht[i]에 들어 있는 것은?",
+      "choices": ["식별자 하나", "그 버킷으로 해시된 동의어들의 리스트에서 첫 노드를 가리키는 링크", "슬롯 두 개에 든 식별자 두 개", "다음에 살펴볼 버킷의 번호"],
+      "answer": 1,
+      "why": "버킷은 링크 한 칸이에요. 동의어들은 그 링크에서 시작하는 연결 리스트의 노드에 들어 있고, 리스트가 없으면 링크는 0이에요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림처럼 버킷 26개에 노드 12개가 달려 있어요. 버킷은 링크 1칸, 노드는 ident와 link 2칸이라면 모두 몇 칸을 쓰나요?",
+      "answer": 50,
+      "why": "버킷 링크 26칸에 노드 12개 × 2칸 = 24칸을 더해 50칸이에요.",
+      "show": {
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림의 표에 첫 글자가 A인 새 식별자를 넣으면 어떻게 되나요?",
+      "choices": ["버킷 0의 리스트에 노드가 하나 더 달린다", "버킷 0이 가득 차서 오버플로가 일어난다", "비어 있는 옆 버킷 1에 들어간다", "가장 짧은 리스트에 달린다"],
+      "answer": 0,
+      "why": "체이닝에서는 f 값이 0인 식별자를 모두 버킷 0의 리스트에 엮어요. 리스트는 얼마든지 길어질 수 있어서 옆 버킷으로 넘어가지 않아요.",
+      "show": {
+        "strips": [
+          {
+            "id": "htA",
+            "at": [1, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "•", "idx": "0" },
+              { "text": "0", "idx": "1" },
+              { "text": "0", "idx": "2" },
+              { "text": "•", "idx": "3" },
+              { "text": "•", "idx": "4" },
+              { "text": "0", "idx": "5" },
+              { "text": "•", "idx": "6" },
+              { "text": "0", "idx": "7" },
+              { "text": "0", "idx": "8" }
+            ]
+          },
+          {
+            "id": "htB",
+            "at": [8, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "9" },
+              { "text": "0", "idx": "10" },
+              { "text": "•", "idx": "11" },
+              { "text": "0", "idx": "12" },
+              { "text": "0", "idx": "13" },
+              { "text": "0", "idx": "14" },
+              { "text": "0", "idx": "15" },
+              { "text": "0", "idx": "16" },
+              { "text": "0", "idx": "17" }
+            ]
+          },
+          {
+            "id": "htC",
+            "at": [11, 0],
+            "vertical": true,
+            "cells": [
+              { "text": "0", "idx": "18" },
+              { "text": "0", "idx": "19" },
+              { "text": "0", "idx": "20" },
+              { "text": "0", "idx": "21" },
+              { "text": "0", "idx": "22" },
+              { "text": "0", "idx": "23" },
+              { "text": "0", "idx": "24" },
+              { "text": "•", "idx": "25" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "A4", "at": [2, 0], "text": "A4" },
+          { "id": "A3", "at": [3, 0], "text": "A3" },
+          { "id": "A1", "at": [4, 0], "text": "A1" },
+          { "id": "A2", "at": [5, 0], "text": "A2" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "D", "at": [2, 3], "text": "D" },
+          { "id": "E", "at": [2, 4], "text": "E" },
+          { "id": "G", "at": [2, 6], "text": "G" },
+          { "id": "GA", "at": [3, 6], "text": "GA" },
+          { "id": "L", "at": [9, 2], "text": "L" },
+          { "id": "ZA", "at": [12, 7], "text": "ZA" },
+          { "id": "Z", "at": [13, 7], "text": "Z" }
+        ],
+        "edges": [
+          { "from": "htA:0", "to": "A4", "arrow": true },
+          { "from": "A4", "to": "A3", "arrow": true },
+          { "from": "A3", "to": "A1", "arrow": true },
+          { "from": "A1", "to": "A2", "arrow": true },
+          { "from": "A2", "to": "A", "arrow": true },
+          { "from": "htA:3", "to": "D", "arrow": true },
+          { "from": "htA:4", "to": "E", "arrow": true },
+          { "from": "htA:6", "to": "G", "arrow": true },
+          { "from": "G", "to": "GA", "arrow": true },
+          { "from": "htB:2", "to": "L", "arrow": true },
+          { "from": "htC:7", "to": "ZA", "arrow": true },
+          { "from": "ZA", "to": "Z", "arrow": true }
+        ]
+      }
+    }
+  ]
+}

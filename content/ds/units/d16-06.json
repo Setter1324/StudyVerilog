@@ -1,0 +1,673 @@
+{
+  "id": "d16-06",
+  "title": "α-β 알고리즘: α와 β",
+  "draft": "강의자료(Lecture 16)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "알고리즘은 값 두 개를 들고 다녀요. **α**는 루트에서 지금 노드까지 오는 길에서 MAX가 확보한 가장 좋은 점수예요. **β**는 그 길에서 MIN이 확보한 가장 좋은 점수, 곧 가장 작은 점수예요. 아무것도 확보하지 못한 처음에는 α가 -∞, β가 ∞예요.",
+    "MAX 노드의 계산(MAX-VALUE)은 이래요. 탐색을 멈출 노드면 평가 값을 돌려줘요. 아니면 자식을 차례로 계산하면서, 받은 값이 α보다 크면 α를 그 값으로 올려요. 그러다 `α ≥ β`가 되면 남은 자식을 버리고 β를 돌려줘요. 끝까지 봤으면 α를 돌려줘요.",
+    "MIN 노드의 계산(MIN-VALUE)은 그 대칭이에요. 받은 값이 β보다 작으면 β를 그 값으로 내려요. `β ≤ α`가 되면 남은 자식을 버리고 α를 돌려줘요. 끝까지 봤으면 β를 돌려줘요. 어느 쪽이든 자식을 계산할 때는 그때의 α와 β를 넘겨줘요.",
+    "왜 멈춰도 될까요? MIN 노드에서 β ≤ α라는 것은 이 노드의 값이 MAX가 다른 길에서 이미 확보한 α보다 클 수 없다는 뜻이에요. MAX는 이 노드로 오지 않을 테니 남은 자식의 값은 결과에 영향을 주지 못해요. MAX 노드에서 α ≥ β일 때는 같은 이유로 MIN이 그 노드로 오지 않아요.",
+    "잘린 노드가 돌려주는 값은 그 노드의 정확한 값이 아니라 α나 β예요. 부모의 α나 β를 바꾸지 못하는 값이라 루트의 답은 minimax와 같아요. 두 계산이 서로를 부르며 내려가므로, 추가로 쓰는 메모리는 루트에서 지금 노드까지 쌓인 호출만큼이에요."
+  ],
+  "viz": {
+    "title": "α와 β로 2-ply 트리 탐색하기",
+    "unit": "노드 1개 = 1칸(판 하나와 그 값), 재귀 호출 1번 = 1칸(그 호출의 α와 β)",
+    "space": "추가 공간은 재귀 깊이만큼(이 트리에서는 가장 깊을 때 3칸)",
+    "frames": [
+      {
+        "say": "루트에서 MAX-VALUE를 시작해요. 아직 확보한 점수가 없으니 α = -∞, β = ∞예요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX α=-∞ β=∞", "mark": "now" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "?", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "?", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "?", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 1, "extra": 1, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "첫 자식 A1 노드에서 MIN-VALUE를 불러요. 지금의 α = -∞, β = ∞를 그대로 넘겨받아요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX α=-∞ β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN α=-∞ β=∞", "mark": "now" },
+          { "id": "A11", "at": [0, 4], "text": "?", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "?", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "?", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 2, "extra": 2, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A11을 평가하니 3이에요. MIN 노드는 β를 줄여요. β = min(∞, 3) = 3. β ≤ α가 아니니(3 > -∞) 다음 잎을 봐요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX α=-∞ β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "≤3", "sub": "MIN α=-∞ β=3", "mark": "now" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "now", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "?", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "?", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 3, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A12는 12예요. β = min(3, 12) = 3으로 그대로예요. 계속 봐요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX α=-∞ β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "≤3", "sub": "MIN α=-∞ β=3", "mark": "now" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "now", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "?", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 4, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A13은 8이에요. β = min(3, 8) = 3. 자식을 다 봤으니 β인 3을 돌려줘요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX α=-∞ β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN α=-∞ β=3", "mark": "now" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "now", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 5, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "루트가 3을 받아 α = max(-∞, 3) = 3으로 올려요. MAX가 3을 확보했다는 뜻이에요. α ≥ β가 아니니(3 < ∞) 다음 자식으로 가요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞", "mark": "now" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "A2 노드를 불러요. α = 3, β = ∞를 넘겨받아요. 여기서 α = 3은 MAX가 다른 길에서 이미 3을 얻을 수 있다는 뜻이에요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN α=3 β=∞", "mark": "now" },
+          { "id": "A21", "at": [4.5, 4], "text": "?", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 6, "extra": 2, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A21을 평가하니 2예요. β = min(∞, 2) = 2. 이번에는 β(2) ≤ α(3)이 됐어요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN α=3 β=2", "mark": "now" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "now", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 7, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "A2 노드의 값은 2 이하인데 MAX는 이미 3을 가졌어요. 남은 잎 A22, A23은 평가하지 않고 α인 3을 돌려줘요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN α=3 β=2", "mark": "now" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 7, "extra": 2, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "루트가 받은 값은 3이에요. α = max(3, 3) = 3으로 바뀌지 않아요. 잘린 가지는 루트의 값에 영향을 주지 못해요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞", "mark": "now" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 7, "extra": 1, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "A3 노드를 불러요. 여기서도 α = 3, β = ∞로 시작해요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN α=3 β=∞", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 8, "extra": 2, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A31은 14예요. β = min(∞, 14) = 14. β ≤ α가 아니에요(14 > 3). A3 노드가 3보다 나을 수도 있으니 계속 봐요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "≤14", "sub": "MIN α=3 β=14", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "now", "order": 5 },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A32는 5예요. β = min(14, 5) = 5. 아직 5 > 3이라 자를 수 없어요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "≤5", "sub": "MIN α=3 β=5", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "done", "order": 5 },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32", "mark": "now", "order": 6 },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 10, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "잎 A33은 2예요. β = 2가 되어 β(2) ≤ α(3)이에요. 남은 잎이 없어 잘릴 것은 없고, α인 3을 돌려줘요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN α=3 β=2", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "done", "order": 5 },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32", "mark": "done", "order": 6 },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "now", "order": 7 }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 11, "extra": 3, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      },
+      {
+        "say": "루트의 α는 그대로 3이에요. 자식을 다 봤으니 α인 3을 돌려줘요. 잎 9개 가운데 7개만 평가했고 답은 minimax와 같아요.",
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "3", "sub": "MAX α=3 β=∞", "mark": "done" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "2", "sub": "MIN", "mark": "done" },
+          { "id": "A31", "at": [9, 4], "text": "14", "sub": "A31", "mark": "done", "order": 5 },
+          { "id": "A32", "at": [10.5, 4], "text": "5", "sub": "A32", "mark": "done", "order": 6 },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33", "mark": "done", "order": 7 }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1", "mark": "done" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ],
+        "mem": { "struct": 11, "extra": 1, "note": "구조는 지금까지 본 노드 수, 추가는 재귀 깊이(루트에서 지금 보는 노드까지 쌓인 호출 수)" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "이 트리를 α-β 가지치기로 왼쪽부터 탐색할 때 평가하는 잎을 순서대로 누르세요. 평가하지 않는 잎은 누르지 않아요.",
+      "answer": ["A11", "A12", "A13", "A21", "A22", "A23", "A31"],
+      "why": "A1 노드에서 1, A2 노드에서 4를 받아 루트의 α가 4가 돼요. A3 노드의 첫 잎 3을 보면 β(3) ≤ α(4)라서 A32, A33은 평가하지 않아요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "5", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "1", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "7", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "6", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "4", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "9", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "3", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "8", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "2", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "루트의 α가 3인 상태에서 A3 노드를 불렀어요. 첫 잎을 평가하니 14였어요. 다음에 일어나는 일은?",
+      "choices": ["α가 14로 올라간다", "β가 14가 되고, 남은 잎을 자른다", "β가 14가 되고, 14 > 3이라 다음 잎을 본다", "A3 노드의 값이 14로 정해져 루트로 돌아간다"],
+      "answer": 2,
+      "why": "MIN 노드는 β를 고쳐요. β = min(∞, 14) = 14이고 β ≤ α가 아니니 자를 수 없어요. A3 노드가 3보다 나을 가능성이 남아 있어요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN", "mark": "done" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN α=3 β=∞", "mark": "now" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림의 탐색에서 가지가 잘린 A2 노드가 루트에 돌려주는 값은?",
+      "choices": ["β의 처음 값 ∞", "방금 본 잎의 값 2", "α의 값 3", "남은 잎까지 본 최솟값"],
+      "answer": 2,
+      "why": "MIN 노드는 β ≤ α가 되면 α를 돌려줘요. 루트는 max(3, 3) = 3으로 α를 그대로 두니, 정확한 값(2 이하)을 몰라도 결과가 같아요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "≥3", "sub": "MAX α=3 β=∞" },
+          { "id": "A1", "at": [1.5, 2], "text": "3", "sub": "MIN", "mark": "done" },
+          { "id": "A11", "at": [0, 4], "text": "3", "sub": "A11", "mark": "done", "order": 1 },
+          { "id": "A12", "at": [1.5, 4], "text": "12", "sub": "A12", "mark": "done", "order": 2 },
+          { "id": "A13", "at": [3, 4], "text": "8", "sub": "A13", "mark": "done", "order": 3 },
+          { "id": "A2", "at": [6, 2], "text": "≤2", "sub": "MIN α=3 β=2", "mark": "now" },
+          { "id": "A21", "at": [4.5, 4], "text": "2", "sub": "A21", "mark": "done", "order": 4 },
+          { "id": "A22", "at": [6, 4], "text": "?", "sub": "A22", "mark": "gone" },
+          { "id": "A23", "at": [7.5, 4], "text": "?", "sub": "A23", "mark": "gone" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "?", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "?", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "?", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22", "mark": "gone" },
+          { "from": "A2", "to": "A23", "mark": "gone" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "prompt": "MIN 노드가 자식 하나를 계산한 뒤 하는 일을 순서대로 누르세요.",
+      "items": ["β ≤ α인지 본다", "자식이 돌려준 값을 받는다", "그렇다면 남은 자식을 버리고 α를 돌려준다", "β를 그 값과 견주어 더 작은 쪽으로 고친다"],
+      "answer": ["자식이 돌려준 값을 받는다", "β를 그 값과 견주어 더 작은 쪽으로 고친다", "β ≤ α인지 본다", "그렇다면 남은 자식을 버리고 α를 돌려준다"],
+      "why": "받은 값으로 β를 먼저 고친 다음에 α와 견줘요. β ≤ α가 되면 이 노드는 MAX에게 선택되지 않으니 남은 자식을 버려요."
+    },
+    {
+      "kind": "number",
+      "prompt": "이 트리의 루트 값을 α-β 가지치기로 구하면 얼마인가요?",
+      "answer": 7,
+      "why": "A1 노드에서 7을 얻어요. A2 노드는 8, 15 다음의 1에서 β(1) ≤ α(7)이 되고, A3 노드는 첫 잎 6에서 잘려요. 루트의 값은 7로 minimax와 같아요.",
+      "show": {
+        "nodes": [
+          { "id": "root", "at": [6, 0], "text": "?", "sub": "MAX" },
+          { "id": "A1", "at": [1.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A11", "at": [0, 4], "text": "9", "sub": "A11" },
+          { "id": "A12", "at": [1.5, 4], "text": "7", "sub": "A12" },
+          { "id": "A13", "at": [3, 4], "text": "10", "sub": "A13" },
+          { "id": "A2", "at": [6, 2], "text": "?", "sub": "MIN" },
+          { "id": "A21", "at": [4.5, 4], "text": "8", "sub": "A21" },
+          { "id": "A22", "at": [6, 4], "text": "15", "sub": "A22" },
+          { "id": "A23", "at": [7.5, 4], "text": "1", "sub": "A23" },
+          { "id": "A3", "at": [10.5, 2], "text": "?", "sub": "MIN" },
+          { "id": "A31", "at": [9, 4], "text": "6", "sub": "A31" },
+          { "id": "A32", "at": [10.5, 4], "text": "11", "sub": "A32" },
+          { "id": "A33", "at": [12, 4], "text": "12", "sub": "A33" }
+        ],
+        "edges": [
+          { "from": "root", "to": "A1", "text": "A1" },
+          { "from": "A1", "to": "A11" },
+          { "from": "A1", "to": "A12" },
+          { "from": "A1", "to": "A13" },
+          { "from": "root", "to": "A2", "text": "A2" },
+          { "from": "A2", "to": "A21" },
+          { "from": "A2", "to": "A22" },
+          { "from": "A2", "to": "A23" },
+          { "from": "root", "to": "A3", "text": "A3" },
+          { "from": "A3", "to": "A31" },
+          { "from": "A3", "to": "A32" },
+          { "from": "A3", "to": "A33" }
+        ]
+      }
+    }
+  ]
+}
