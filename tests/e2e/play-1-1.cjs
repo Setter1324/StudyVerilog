@@ -198,6 +198,172 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
       const kept = await page.getByLabel('testbench.sv').inputValue();
       if (!kept.includes('t_mine')) throw new Error('새로고침하니 쓰던 코드가 없다');
     });
+    await step('subjects (과목 고르기: 카드 둘, 과목별 메뉴)', async () => {
+      await page.goto(base + '#/');
+      await page.getByRole('heading', { name: 'Verilog', exact: true }).waitFor({ timeout: 5000 });
+      await page.getByRole('heading', { name: '데이터 구조', exact: true }).waitFor({ timeout: 5000 });
+      // 과목 고르기에는 과목 메뉴가 없다
+      if ((await page.getByRole('link', { name: '자유 Verilog' }).count()) !== 0) throw new Error('과목 고르기에 자유 Verilog 메뉴가 보인다');
+      await page.screenshot({ path: 'shots/subjects.png' });
+      // Verilog 첫 화면은 #/verilog로 옮겼다. 메뉴는 그대로다
+      await page.getByRole('button', { name: 'Verilog 홈' }).click();
+      await page.getByRole('heading', { name: '값 읽는 법' }).waitFor({ timeout: 5000 });
+      if (!page.url().endsWith('#/verilog')) throw new Error(`Verilog 홈의 주소가 ${page.url()}`);
+      for (const name of ['홈', '스테이지', '자유 Verilog', '도감']) await page.getByRole('link', { name, exact: true }).waitFor({ timeout: 5000 });
+      // 상단 바의 과목 표시를 누르면 과목 고르기로 돌아간다
+      await page.getByRole('link', { name: /과목 고르기 \(지금 과목: Verilog\)/ }).click();
+      await page.getByRole('heading', { name: '데이터 구조', exact: true }).waitFor({ timeout: 5000 });
+      // 데이터 구조 과목에는 Verilog 전용 메뉴가 없다
+      await page.getByRole('button', { name: '강의 목록' }).click();
+      await page.getByRole('heading', { name: '기말 범위' }).waitFor({ timeout: 5000 });
+      if (!page.url().endsWith('#/ds')) throw new Error(`강의 목록의 주소가 ${page.url()}`);
+      for (const name of ['자유 Verilog', '도감', '스테이지']) {
+        if ((await page.getByRole('link', { name, exact: true }).count()) !== 0) throw new Error(`데이터 구조 과목에 ${name} 메뉴가 보인다`);
+      }
+      const rows = await page.getByRole('listitem').filter({ hasText: '준비 중' }).count();
+      console.log('lectures not ready:', rows);
+      await page.screenshot({ path: 'shots/ds-lectures.png' });
+    });
+    await step('ds player (재생 바: 다음 단계, 재생, ?step=)', async () => {
+      await page.goto(base + '#/ds/d09-04');
+      const label = (n) => page.locator(`[data-step="${n}"]`);
+      await label(1).waitFor({ timeout: 5000 });
+      const say1 = await page.locator('[data-caption]').innerText();
+      // 키보드로 다음 단계: 그림이 옮겨 가고 자막과 메모리 칸이 따라간다
+      await page.getByRole('button', { name: '다음 단계' }).focus();
+      await page.keyboard.press('Enter');
+      await label(2).waitFor({ timeout: 5000 });
+      const say2 = await page.locator('[data-caption]').innerText();
+      if (say1 === say2) throw new Error('다음 단계에서 자막이 바뀌지 않았다');
+      const mem = (await page.getByRole('complementary', { name: '메모리' }).innerText()).replace(/\n+/g, ' | ');
+      console.log('step 2:', say2, '|', mem);
+      if (!mem.includes('+4')) throw new Error('메모리 칸에 달라진 만큼(+4)이 없다');
+      // 슬라이더는 방향키로 옮긴다
+      await page.getByRole('slider', { name: '단계' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await label(3).waitFor({ timeout: 5000 });
+      await page.keyboard.press('Home');
+      await label(1).waitFor({ timeout: 5000 });
+      // 재생하면 단계가 넘어가고, 정지하면 멈춘다
+      await page.getByRole('button', { name: '재생' }).click();
+      await label(2).waitFor({ timeout: 15000 });
+      await page.getByRole('button', { name: '정지' }).click();
+      await page.getByRole('button', { name: '재생' }).waitFor({ timeout: 5000 });
+      // 개발용 주소: 그 단계를 그리고 멈춘다
+      await page.goto(base + '#/ds/d09-06?step=12');
+      await label(12).waitFor({ timeout: 5000 });
+      const fig = page.getByRole('img', { name: /^12 \/ 18 단계\./ });
+      console.log('figure at step 12:', (await fig.getAttribute('aria-label')).slice(0, 160));
+      await page.screenshot({ path: 'shots/ds-unit-step12.png', fullPage: true });
+    });
+    // 단원의 퀴즈를 키보드만으로 푼다. 답은 콘텐츠 JSON에서 읽어서 콘텐츠가 바뀌어도 그대로 돈다
+    const solveUnit = async (unitId, { wrongFirst = false } = {}) => {
+      const fs = require('fs');
+      const path = require('path');
+      const unit = JSON.parse(fs.readFileSync(path.join(__dirname, '../../content/ds/units', `${unitId}.json`), 'utf8'));
+      await page.goto(base + '#/ds/' + unitId);
+      await page.getByRole('heading', { name: unit.title, level: 1 }).waitFor({ timeout: 5000 });
+      const focus = () =>
+        page.evaluate(() => {
+          const el = document.activeElement;
+          const quiz = el?.closest('[data-quiz]');
+          return {
+            quiz: quiz ? Number(quiz.getAttribute('data-quiz')) : null,
+            tag: el?.tagName ?? '',
+            key: el?.getAttribute('data-key') ?? null,
+            text: (el?.textContent ?? '').trim(),
+          };
+        });
+      /** Tab으로 조건에 맞는 곳까지 간다 */
+      const tabTo = async (what, ok, max = 80) => {
+        for (let i = 0; i < max; i++) {
+          const f = await focus();
+          if (ok(f)) return f;
+          await page.keyboard.press('Tab');
+        }
+        throw new Error(`${unitId}: Tab으로 ${what}에 닿지 못했다`);
+      };
+      let tabs = 0;
+      for (let k = 0; k < unit.quiz.length; k++) {
+        const q = unit.quiz[k];
+        const no = k + 1;
+        const card = page.locator(`[data-quiz="${no}"]`);
+        const verdict = (v) => card.locator(`[data-verdict="${v}"]`);
+        await tabTo(`문제 ${no}`, (f) => f.quiz === no && (f.tag === 'INPUT' || f.tag === 'BUTTON'));
+        tabs++;
+        if (q.kind === 'choice') {
+          if (wrongFirst && k === 0) {
+            // 틀린 보기를 먼저 낸다: 벌점 없이 답을 바꿔 다시 낸다
+            const wrong = q.answer === 0 ? 1 : 0;
+            if (wrong === 0) await page.keyboard.press('Space');
+            else await page.keyboard.press('ArrowDown');
+            await page.keyboard.press('Enter');
+            await verdict('no').waitFor({ timeout: 5000 });
+            for (let i = wrong; i < q.answer; i++) await page.keyboard.press('ArrowDown');
+            for (let i = wrong; i > q.answer; i--) await page.keyboard.press('ArrowUp');
+          } else if (q.answer === 0) {
+            await page.keyboard.press('Space');
+          } else {
+            for (let i = 0; i < q.answer; i++) await page.keyboard.press('ArrowDown');
+          }
+          await page.keyboard.press('Enter');
+        } else if (q.kind === 'number') {
+          if (wrongFirst && k === 0) {
+            await page.keyboard.type(String(q.answer + 1));
+            await page.keyboard.press('Enter');
+            await verdict('no').waitFor({ timeout: 5000 });
+            console.log(`${unitId} q${no} wrong:`, (await verdict('no').innerText()).replace(/\n+/g, ' | ').slice(0, 120));
+            await page.keyboard.press('Control+A');
+          }
+          await page.keyboard.type(String(q.answer));
+          await page.keyboard.press('Enter');
+        } else {
+          // 순서: 글 조각이나 그림의 노드를 Tab으로 옮겨 가며 Enter로 누른다
+          const keys = await card.locator('button[data-key]').evaluateAll((list) => list.map((b) => b.getAttribute('data-key')));
+          for (const id of q.answer) {
+            const at = keys.indexOf((await focus()).key);
+            const to = keys.indexOf(id);
+            if (at < 0 || to < 0) throw new Error(`${unitId} 문제 ${no}: ${id}를 누를 수 없다`);
+            for (let i = at; i < to; i++) await page.keyboard.press('Tab');
+            for (let i = at; i > to; i--) await page.keyboard.press('Shift+Tab');
+            await page.keyboard.press('Enter');
+          }
+          await tabTo(`문제 ${no}의 확인`, (f) => f.quiz === no && f.tag === 'BUTTON' && f.text === '확인', 40);
+          await page.keyboard.press('Enter');
+        }
+        await verdict('ok').waitFor({ timeout: 5000 });
+        // 맞히면 초점이 결과로 옮겨 간다(다음 Tab이 다음 문제로 간다)
+        const after = await focus();
+        if (after.quiz !== no || after.tag !== 'DIV') throw new Error(`${unitId} 문제 ${no}: 맞힌 뒤 초점이 결과에 없다(${after.tag})`);
+      }
+      console.log(`${unitId}: quizzes solved by keyboard:`, tabs, unit.quiz.map((q) => q.kind).join(','));
+      await page.getByRole('heading', { name: '단원을 끝냈어요' }).waitFor({ timeout: 5000 });
+      return { unit, tabTo };
+    };
+    await step('ds unit d09-06 (키보드로 퀴즈를 모두 풀어 완료 표시가 남는다)', async () => {
+      const { tabTo } = await solveUnit('d09-06', { wrongFirst: true });
+      await page.screenshot({ path: 'shots/ds-unit-done.png', fullPage: true });
+      // 끝나면 다음 단원으로 가는 단추가 주 행동이다
+      await tabTo('다음 단원 단추', (f) => f.tag === 'BUTTON' && f.text.startsWith('다음 단원'), 10);
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => window.location.hash === '#/ds/d09-07', null, { timeout: 5000 });
+      // 완료 표시는 강의 목록에 남고 새로고침해도 남는다
+      await page.goto(base + '#/ds');
+      const row = page.locator('a[href="#/ds/d09-06"]');
+      await row.getByText('✓ 완료').waitFor({ timeout: 5000 });
+      await page.reload();
+      await row.getByText('✓ 완료').waitFor({ timeout: 5000 });
+      console.log('lecture row:', (await row.innerText()).replace(/\n+/g, ' | '));
+      await page.screenshot({ path: 'shots/ds-lectures-done.png' });
+      // 과목 고르기의 데이터 구조 카드가 이어서 할 곳을 보여 준다
+      await page.goto(base + '#/');
+      await page.getByRole('button', { name: '데이터 구조 이어서 하기' }).waitFor({ timeout: 5000 });
+      await page.screenshot({ path: 'shots/subjects-resume.png' });
+    });
+    await step('ds unit d09-07 (글 조각을 순서대로 누르는 퀴즈)', async () => {
+      await solveUnit('d09-07');
+      await page.screenshot({ path: 'shots/ds-unit-order.png', fullPage: true });
+    });
     await step('mobile 1-1 (390px, touch)', async () => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const m = await ctx.newPage();
@@ -225,6 +391,20 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
       console.log('mobile free overflow:', freeWide);
       if (freeWide > 0) throw new Error(`자유 Verilog가 폭 390px에서 가로 스크롤이 ${freeWide}px 생긴다`);
       await m.screenshot({ path: 'shots/mobile-free.png' });
+      // 과목 고르기, 강의 목록, 단원 화면도 폭 390px에서 가로 스크롤이 없다(그림은 폭에 맞춰 줄인다)
+      for (const [name, hash] of [
+        ['subjects', '#/'],
+        ['ds', '#/ds'],
+        ['ds-unit', '#/ds/d09-06?step=12'],
+        ['ds-unit-01', '#/ds/d09-01?step=4'],
+      ]) {
+        await m.goto(base + hash);
+        await m.waitForTimeout(400);
+        const over = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        console.log(`mobile ${name} overflow:`, over);
+        if (over > 0) throw new Error(`${hash}가 폭 390px에서 가로 스크롤이 ${over}px 생긴다`);
+        await m.screenshot({ path: `shots/mobile-${name}.png`, fullPage: name !== 'ds' });
+      }
       await ctx.close();
     });
     console.log('E2E PASS');
