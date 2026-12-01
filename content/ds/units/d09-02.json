@@ -1,0 +1,246 @@
+{
+  "id": "d09-02",
+  "title": "높이 균형과 균형 인수(BF)",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이진 트리가 **높이 균형**(height balanced)이라는 말은 이렇게 정해요. 빈 트리는 높이 균형이에요. 비어 있지 않은 트리는 왼쪽 부분 트리와 오른쪽 부분 트리가 둘 다 높이 균형이고, 두 높이의 차이가 1 이하일 때 높이 균형이에요.",
+    "이 정의는 부분 트리에도 똑같이 적용돼요. 그래서 루트만이 아니라 **모든 노드**에서 양쪽 높이의 차이가 1 이하여야 해요.",
+    "노드의 **균형 인수**(balance factor, BF)는 `왼쪽 부분 트리의 높이 − 오른쪽 부분 트리의 높이`예요. 왼쪽이 높으면 +, 오른쪽이 높으면 −예요. AVL 트리는 모든 노드의 BF가 -1, 0, +1 가운데 하나인 이진 탐색 트리예요.",
+    "높이는 빈 트리가 0, 노드 하나짜리가 1이에요. AVL 노드는 BF를 칸 하나에 적어 둬요. 그래서 삽입할 때 높이를 처음부터 다시 세지 않고, 지나온 길의 BF만 고쳐요."
+  ],
+  "viz": {
+    "title": "BF를 아래에서부터 구하기",
+    "unit": "AVL 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, bf)",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "이 트리의 BF를 아래에서부터 구해 볼게요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "잎 APR, DEC, JULY, NOV는 양쪽이 모두 비었어요. BF = 0 − 0 = 0.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0", "mark": "now" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "now" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "now" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "JAN: 왼쪽(DEC)과 오른쪽(JULY)의 높이가 둘 다 1. BF = 1 − 1 = 0.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0", "mark": "done" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "done" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "done" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "AUG: 왼쪽(APR)의 높이 1, 오른쪽(JAN)의 높이 2. BF = 1 − 2 = -1.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0", "mark": "done" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "now" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "done" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "done" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "done" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "MAY: 왼쪽은 비어서 0, 오른쪽(NOV)의 높이 1. BF = 0 − 1 = -1.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0", "mark": "done" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "done" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "done" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "done" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "done" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1", "mark": "now" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "MAR: 왼쪽(AUG)의 높이 3, 오른쪽(MAY)의 높이 2. BF = +1. 모든 노드가 -1, 0, +1 안에 있으니 AVL 트리예요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0", "mark": "done" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -1", "mark": "done" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF 0", "mark": "done" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "done" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "done" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "now" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1", "mark": "done" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 32, "extra": 0, "note": "bf를 노드에 적어 두므로 높이를 다시 세지 않는다" }
+      },
+      {
+        "say": "DEC의 오른쪽에 FEB 하나를 붙이면 그 위의 DEC, JAN 쪽이 한 층 높아져요. AUG는 1 − 3 = -2, MAR는 4 − 2 = +2가 돼서 AVL 조건이 깨져요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF -2", "mark": "warn" },
+          { "id": "DEC", "at": [2, 3], "text": "DEC", "sub": "BF -1" },
+          { "id": "FEB", "at": [3, 4], "text": "FEB", "sub": "BF 0", "mark": "new" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF +1" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2", "mark": "warn" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "AUG", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 36, "extra": 0 }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "노드의 균형 인수(BF)는 어떻게 구하나요?",
+      "choices": ["왼쪽 부분 트리의 높이 − 오른쪽 부분 트리의 높이", "오른쪽 부분 트리의 높이 − 왼쪽 부분 트리의 높이", "왼쪽 노드 수 − 오른쪽 노드 수", "노드의 깊이 − 트리의 높이"],
+      "answer": 0,
+      "why": "BF는 노드 수가 아니라 높이의 차이고, 왼쪽에서 오른쪽을 빼요. 왼쪽이 높으면 +예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "루트의 BF가 0이면 그 트리는 AVL 트리다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "모든 노드의 BF가 -1, 0, +1이어야 해요. 그림의 트리는 루트 50의 BF가 0이지만 30은 +2, 70은 -2예요.",
+      "show": {
+        "nodes": [
+          { "id": "10", "at": [0, 3], "text": "10" },
+          { "id": "20", "at": [1, 2], "text": "20" },
+          { "id": "30", "at": [2, 1], "text": "30" },
+          { "id": "50", "at": [3, 0], "text": "50" },
+          { "id": "70", "at": [4, 1], "text": "70" },
+          { "id": "80", "at": [5, 2], "text": "80" },
+          { "id": "90", "at": [6, 3], "text": "90" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "30", "to": "20" },
+          { "from": "50", "to": "30" },
+          { "from": "50", "to": "70" },
+          { "from": "70", "to": "80" },
+          { "from": "80", "to": "90" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 노드 20의 BF는?",
+      "answer": -1,
+      "why": "20의 왼쪽(10)은 높이 1, 오른쪽(30 아래에 25)은 높이 2예요. 1 − 2 = -1.",
+      "show": {
+        "nodes": [
+          { "id": "10", "at": [0, 2], "text": "10" },
+          { "id": "20", "at": [1, 1], "text": "20" },
+          { "id": "25", "at": [2, 3], "text": "25" },
+          { "id": "30", "at": [3, 2], "text": "30" },
+          { "id": "40", "at": [4, 0], "text": "40" },
+          { "id": "60", "at": [5, 1], "text": "60" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "40", "to": "20" },
+          { "from": "30", "to": "25" },
+          { "from": "20", "to": "30" },
+          { "from": "40", "to": "60" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "AVL 트리에서 노드가 가질 수 있는 BF는?",
+      "choices": ["-1, 0, +1", "0뿐", "-2부터 +2까지", "0 이상의 모든 정수"],
+      "answer": 0,
+      "why": "양쪽 높이의 차이가 1 이하여야 하니 BF는 -1, 0, +1뿐이에요. ±2가 되면 회전으로 고쳐요."
+    }
+  ]
+}

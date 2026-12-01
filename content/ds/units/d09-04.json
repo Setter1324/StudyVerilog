@@ -1,0 +1,230 @@
+{
+  "id": "d09-04",
+  "title": "단일 회전: LL과 RR",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "LL은 A의 왼쪽 자식 B 쪽이 너무 높아진 경우예요. **B를 위로 올리고 A를 B의 오른쪽 자식으로 내려요.** B가 원래 가지고 있던 오른쪽 부분 트리는 자리를 잃으니 A의 왼쪽에 붙여요. 그 부분 트리의 키는 B보다 크고 A보다 작아서 그 자리가 딱 맞아요.",
+    "RR은 좌우를 바꾼 것이에요. A의 오른쪽 자식 B가 올라가고, A는 B의 왼쪽 자식이 되고, B의 왼쪽 부분 트리가 A의 오른쪽으로 가요.",
+    "회전이 끝나면 A와 B의 BF는 둘 다 0이에요. 그리고 이 부분 트리의 높이는 **삽입하기 전과 같아져요.** 그래서 A보다 위에 있는 조상들은 고칠 것이 없어요.",
+    "회전은 노드를 새로 만들지도, 값을 옮겨 적지도 않아요. 자식을 가리키는 포인터 몇 개만 바꿔요."
+  ],
+  "viz": {
+    "title": "RR 한 번, LL 두 번",
+    "unit": "AVL 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, bf)",
+    "space": "O(n). 회전에 드는 추가 공간은 O(1)",
+    "frames": [
+      {
+        "say": "MAR, MAY가 든 AVL 트리예요.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF -1" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "MAY" }
+        ],
+        "mem": { "struct": 8, "extra": 0 }
+      },
+      {
+        "say": "NOV를 넣으면 MAR의 BF가 -2예요. MAR에서 오른쪽, 오른쪽이니 RR.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF -2", "mark": "warn" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAR" },
+          { "text": "B", "to": "MAY" }
+        ],
+        "mem": { "struct": 12, "extra": 0 }
+      },
+      {
+        "say": "B(MAY)가 올라가고 A(MAR)는 B의 왼쪽 자식이 돼요. BF는 모두 0.",
+        "nodes": [
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF 0", "mark": "now" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAR" },
+          { "text": "B", "to": "MAY" }
+        ],
+        "mem": { "struct": 12, "extra": 2, "note": "추가 2칸은 임시 포인터 a, b. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "AUG는 MAR의 왼쪽에 들어가요. +1이 된 노드는 있어도 ±2는 없으니 회전하지 않아요.",
+        "nodes": [
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF +1" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "MAR", "to": "AUG" },
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "mem": { "struct": 16, "extra": 0 }
+      },
+      {
+        "say": "APR을 넣으면 MAR와 MAY가 +2예요. APR에 가까운 MAR가 A이고, 왼쪽, 왼쪽이니 LL.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0", "mark": "new" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF +2", "mark": "warn" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +2" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAR", "to": "AUG" },
+          { "from": "MAY", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAR" },
+          { "text": "B", "to": "AUG" }
+        ],
+        "mem": { "struct": 20, "extra": 0 }
+      },
+      {
+        "say": "B(AUG)가 올라가고 A(MAR)는 B의 오른쪽 자식이 돼요. 부분 트리의 높이가 삽입 전과 같아져서 MAY의 BF도 원래의 +1로 돌아와요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 2], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 1], "text": "AUG", "sub": "BF 0", "mark": "now" },
+          { "id": "MAR", "at": [7, 2], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 0], "text": "MAY", "sub": "BF +1" },
+          { "id": "NOV", "at": [9, 1], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "MAY", "to": "AUG" },
+          { "from": "AUG", "to": "MAR" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "A", "to": "MAR" },
+          { "text": "B", "to": "AUG" }
+        ],
+        "mem": { "struct": 20, "extra": 2, "note": "추가 2칸은 임시 포인터 a, b. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "B에게 오른쪽 부분 트리가 있는 경우를 볼게요. 50의 왼쪽 자식이 30, 30의 오른쪽이 40이에요.",
+        "nodes": [
+          { "id": "20", "at": [1, 2], "text": "20", "sub": "BF 0" },
+          { "id": "30", "at": [2, 1], "text": "30", "sub": "BF 0" },
+          { "id": "40", "at": [3, 2], "text": "40", "sub": "BF 0" },
+          { "id": "50", "at": [4, 0], "text": "50", "sub": "BF +1" },
+          { "id": "60", "at": [5, 1], "text": "60", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "30", "to": "20" },
+          { "from": "50", "to": "30" },
+          { "from": "30", "to": "40" },
+          { "from": "50", "to": "60" }
+        ],
+        "mem": { "struct": 20, "extra": 0 }
+      },
+      {
+        "say": "10을 넣으면 50의 BF가 +2. 왼쪽(30), 왼쪽(20)이니 LL이에요.",
+        "nodes": [
+          { "id": "10", "at": [0, 3], "text": "10", "sub": "BF 0", "mark": "new" },
+          { "id": "20", "at": [1, 2], "text": "20", "sub": "BF +1" },
+          { "id": "30", "at": [2, 1], "text": "30", "sub": "BF +1" },
+          { "id": "40", "at": [3, 2], "text": "40", "sub": "BF 0" },
+          { "id": "50", "at": [4, 0], "text": "50", "sub": "BF +2", "mark": "warn" },
+          { "id": "60", "at": [5, 1], "text": "60", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "30", "to": "20" },
+          { "from": "50", "to": "30" },
+          { "from": "30", "to": "40" },
+          { "from": "50", "to": "60" }
+        ],
+        "tags": [
+          { "text": "A", "to": "50" },
+          { "text": "B", "to": "30" }
+        ],
+        "mem": { "struct": 24, "extra": 0 }
+      },
+      {
+        "say": "30이 올라가고 50이 30의 오른쪽으로 내려가요. 40은 50의 왼쪽으로 옮겨 붙어요. 30 < 40 < 50이라 탐색 트리의 순서가 그대로예요.",
+        "nodes": [
+          { "id": "10", "at": [0, 2], "text": "10", "sub": "BF 0" },
+          { "id": "20", "at": [1, 1], "text": "20", "sub": "BF +1" },
+          { "id": "30", "at": [2, 0], "text": "30", "sub": "BF 0" },
+          { "id": "40", "at": [3, 2], "text": "40", "sub": "BF 0", "mark": "now" },
+          { "id": "50", "at": [4, 1], "text": "50", "sub": "BF 0" },
+          { "id": "60", "at": [5, 2], "text": "60", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "30", "to": "20" },
+          { "from": "50", "to": "40" },
+          { "from": "30", "to": "50" },
+          { "from": "50", "to": "60" }
+        ],
+        "tags": [
+          { "text": "A", "to": "50" },
+          { "text": "B", "to": "30" }
+        ],
+        "mem": { "struct": 24, "extra": 2, "note": "추가 2칸은 임시 포인터 a, b. 새 노드는 만들지 않는다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "빈 AVL 트리에 MAR, MAY, NOV를 차례로 넣은 뒤의 루트는?",
+      "choices": ["MAR", "MAY", "NOV"],
+      "answer": 1,
+      "why": "NOV를 넣으면 MAR의 BF가 -2가 되고 RR 회전으로 가운데 키 MAY가 올라가요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림에서 LL 회전을 하면 40(B의 오른쪽 부분 트리)은 어디로 가나요?",
+      "choices": ["A(50)의 왼쪽", "A(50)의 오른쪽", "B(30)의 왼쪽", "그대로 B(30)의 오른쪽"],
+      "answer": 0,
+      "why": "B의 오른쪽 자리는 A가 차지해요. 40은 30보다 크고 50보다 작으니 A의 왼쪽에 붙어요.",
+      "show": {
+        "nodes": [
+          { "id": "10", "at": [0, 3], "text": "10", "sub": "BF 0", "mark": "new" },
+          { "id": "20", "at": [1, 2], "text": "20", "sub": "BF +1" },
+          { "id": "30", "at": [2, 1], "text": "30", "sub": "BF +1" },
+          { "id": "40", "at": [3, 2], "text": "40", "sub": "BF 0" },
+          { "id": "50", "at": [4, 0], "text": "50", "sub": "BF +2", "mark": "warn" },
+          { "id": "60", "at": [5, 1], "text": "60", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "20", "to": "10" },
+          { "from": "30", "to": "20" },
+          { "from": "50", "to": "30" },
+          { "from": "30", "to": "40" },
+          { "from": "50", "to": "60" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "LL 회전을 하고 나면 그 부분 트리의 높이는 삽입하기 전보다 1 크다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "회전 뒤의 높이는 삽입 전과 같아요. 그래서 A 위쪽 조상들의 BF는 바뀌지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "LL이나 RR 회전이 끝난 뒤 A와 B의 BF는?",
+      "choices": ["둘 다 0", "A는 +1, B는 0", "A는 0, B는 -1", "둘 다 +1"],
+      "answer": 0,
+      "why": "단일 회전 뒤에는 A와 B의 양쪽 높이가 같아져 둘 다 0이에요."
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "id": "d09-07",
+  "title": "삽입 알고리즘의 흐름",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "AVL 삽입은 재귀 없이 루트에서 한 번 내려가면서 끝나요. 내려가는 동안 두 가지를 기억해요. **a**는 지나온 노드 가운데 BF가 0이 아닌 가장 마지막 노드이고(그런 노드가 없으면 루트), **f**는 a의 부모예요. BF가 0인 노드를 지날 때는 a를 옮기지 않아요.",
+    "왜 a일까요? a 아래로 지나온 노드는 모두 BF가 0이었어요. BF가 0인 노드는 한쪽이 한 층 높아져도 ±1이 될 뿐이라 균형이 깨지지 않아요. 깨질 수 있는 곳 가운데 새 노드에 가장 가까운 곳이 a예요.",
+    "새 노드 y를 붙인 뒤에는 a 아래의 길을 다시 따라가며 BF를 고쳐요. 왼쪽으로 내려간 노드는 0에서 +1로, 오른쪽으로 내려간 노드는 0에서 -1로 바뀌어요.",
+    "마지막으로 a를 봐요. a의 BF가 0이었으면 ±1이 되고 끝나요. 새 노드가 a의 낮은 쪽에 들어갔으면 0이 되고 끝나요. 높은 쪽에 들어갔으면 ±2가 되어 회전해요. 회전한 부분 트리의 새 루트를 f의 자식 자리에 이어 주면 끝이에요. f가 없으면 그 노드가 트리 전체의 루트예요.",
+    "쓰는 것은 포인터 변수 몇 개뿐이라 추가 메모리는 트리 크기와 상관없이 일정해요."
+  ],
+  "viz": {
+    "title": "JUNE을 넣는 한 번의 삽입",
+    "unit": "AVL 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, bf)",
+    "space": "O(n). 삽입에 드는 추가 공간은 O(1)",
+    "frames": [
+      {
+        "say": "FEB까지 넣은 트리에 JUNE을 넣어 볼게요. 내려가는 포인터 p와 a가 루트에서 출발해요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "now" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "p", "to": "MAR" },
+          { "text": "a", "to": "MAR" }
+        ],
+        "mem": { "struct": 36, "extra": 4, "note": "추가 4칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "MAR의 BF는 +1, 0이 아니에요. a = MAR, f는 없음. JUNE이 MAR보다 앞이라 왼쪽으로 내려가요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "now" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "done", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "p", "to": "DEC" }
+        ],
+        "mem": { "struct": 36, "extra": 4, "note": "추가 4칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "DEC의 BF는 0이라 a는 그대로 둬요. JUNE이 DEC보다 뒤라 오른쪽으로.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "done", "order": 2 },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "done", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "p", "to": "JAN" }
+        ],
+        "mem": { "struct": 36, "extra": 4, "note": "추가 4칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "JAN도 BF가 0. JUNE이 JAN보다 뒤라 오른쪽으로.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "done", "order": 2 },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "done", "order": 3 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "now" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "done", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "p", "to": "JULY" }
+        ],
+        "mem": { "struct": 36, "extra": 4, "note": "추가 4칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "JULY도 BF가 0. JUNE이 JULY보다 뒤인데 오른쪽이 비었어요. 여기에 새 노드 y를 붙여요. BF는 아직 고치기 전이에요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF 0", "mark": "done", "order": 2 },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF 0", "mark": "done", "order": 3 },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF 0", "mark": "done", "order": 4 },
+          { "id": "JUNE", "at": [6, 4], "text": "JUNE", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1", "mark": "done", "order": 1 },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "y", "to": "JUNE" }
+        ],
+        "mem": { "struct": 40, "extra": 5, "note": "추가 5칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "a 아래의 길 DEC → JAN → JULY의 BF를 고쳐요. 셋 다 오른쪽으로 내려갔으니 0에서 -1이 돼요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF -1", "mark": "now" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF -1", "mark": "now" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF -1", "mark": "now" },
+          { "id": "JUNE", "at": [6, 4], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +1" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "y", "to": "JUNE" }
+        ],
+        "mem": { "struct": 40, "extra": 5, "note": "추가 5칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "a(MAR)는 BF가 +1이었는데 새 노드가 또 왼쪽에 들어갔어요. +2라서 회전해요. 왼쪽 자식 b(DEC)의 BF가 -1이니 LR. c = JAN.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF -1" },
+          { "id": "FEB", "at": [3, 3], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 2], "text": "JAN", "sub": "BF -1" },
+          { "id": "JULY", "at": [5, 3], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 4], "text": "JUNE", "sub": "BF 0", "mark": "new" },
+          { "id": "MAR", "at": [7, 0], "text": "MAR", "sub": "BF +2", "mark": "warn" },
+          { "id": "MAY", "at": [8, 1], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 2], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "MAR", "to": "DEC" },
+          { "from": "JAN", "to": "FEB" },
+          { "from": "DEC", "to": "JAN" },
+          { "from": "JAN", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "b", "to": "DEC" },
+          { "text": "c", "to": "JAN" }
+        ],
+        "mem": { "struct": 40, "extra": 7, "note": "추가 7칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      },
+      {
+        "say": "c(JAN)가 올라가요. f가 없으니 c가 트리의 새 루트예요. 회전은 이 한 번으로 끝나요.",
+        "nodes": [
+          { "id": "APR", "at": [0, 3], "text": "APR", "sub": "BF 0" },
+          { "id": "AUG", "at": [1, 2], "text": "AUG", "sub": "BF +1" },
+          { "id": "DEC", "at": [2, 1], "text": "DEC", "sub": "BF +1", "mark": "now" },
+          { "id": "FEB", "at": [3, 2], "text": "FEB", "sub": "BF 0" },
+          { "id": "JAN", "at": [4, 0], "text": "JAN", "sub": "BF 0", "mark": "now" },
+          { "id": "JULY", "at": [5, 2], "text": "JULY", "sub": "BF -1" },
+          { "id": "JUNE", "at": [6, 3], "text": "JUNE", "sub": "BF 0" },
+          { "id": "MAR", "at": [7, 1], "text": "MAR", "sub": "BF 0", "mark": "now" },
+          { "id": "MAY", "at": [8, 2], "text": "MAY", "sub": "BF -1" },
+          { "id": "NOV", "at": [9, 3], "text": "NOV", "sub": "BF 0" }
+        ],
+        "edges": [
+          { "from": "AUG", "to": "APR" },
+          { "from": "DEC", "to": "AUG" },
+          { "from": "JAN", "to": "DEC" },
+          { "from": "DEC", "to": "FEB" },
+          { "from": "MAR", "to": "JULY" },
+          { "from": "JULY", "to": "JUNE" },
+          { "from": "JAN", "to": "MAR" },
+          { "from": "MAR", "to": "MAY" },
+          { "from": "MAY", "to": "NOV" }
+        ],
+        "tags": [
+          { "text": "a", "to": "MAR" },
+          { "text": "b", "to": "DEC" },
+          { "text": "c", "to": "JAN" }
+        ],
+        "mem": { "struct": 40, "extra": 7, "note": "추가 7칸은 포인터 변수. 트리가 커져도 늘지 않는다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "AVL 삽입이 하는 일을 순서대로 누르세요.",
+      "items": ["a 아래 길의 BF 고치기", "자리를 찾으며 a와 f 기억하기", "±2가 됐으면 a에서 회전하기", "새 노드 붙이기", "회전한 부분 트리를 f에 잇기"],
+      "answer": ["자리를 찾으며 a와 f 기억하기", "새 노드 붙이기", "a 아래 길의 BF 고치기", "±2가 됐으면 a에서 회전하기", "회전한 부분 트리를 f에 잇기"],
+      "why": "한 번 내려가며 자리를 찾고, 붙이고, 지나온 길의 BF를 고친 다음에야 a가 ±2인지 알 수 있어요. 회전했으면 마지막에 부모 f와 이어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "내려가는 동안 a가 기억하는 노드는?",
+      "choices": ["지나온 노드 가운데 BF가 0이 아닌 가장 마지막 노드", "지나온 노드 가운데 BF가 0인 가장 마지막 노드", "새 노드의 부모", "항상 루트"],
+      "answer": 0,
+      "why": "BF가 0인 노드는 ±1이 될 뿐 깨지지 않아요. 깨질 수 있는 가장 가까운 곳인, BF가 0이 아닌 마지막 노드를 기억해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "a와 새 노드 사이에 있는 노드들의 삽입 전 BF는?",
+      "choices": ["모두 0", "모두 +1", "모두 -1", "정해져 있지 않다"],
+      "answer": 0,
+      "why": "a는 BF가 0이 아닌 마지막 노드예요. 그 아래로 지나온 노드는 모두 0이었고, 삽입 뒤 +1이나 -1이 돼요."
+    },
+    {
+      "kind": "number",
+      "prompt": "삽입 한 번에 회전(LL, LR, RL, RR 가운데 하나)은 많아야 몇 번 하나요?",
+      "answer": 1,
+      "why": "회전하면 그 부분 트리의 높이가 삽입 전과 같아져요. 위쪽 조상은 영향을 받지 않으니 한 번이면 끝나요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "a의 BF가 -1인데 새 노드가 a의 왼쪽 부분 트리에 들어갔어요. 어떻게 되나요?",
+      "choices": ["a의 BF가 0이 되고 회전하지 않는다", "a의 BF가 -2가 되어 회전한다", "a의 BF가 +1이 되고 회전하지 않는다", "a의 부모에서 회전한다"],
+      "answer": 0,
+      "why": "BF -1은 오른쪽이 높다는 뜻이에요. 낮은 쪽인 왼쪽이 한 층 높아지면 양쪽이 같아져 0이 돼요."
+    }
+  ]
+}
