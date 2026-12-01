@@ -1,9 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { Lectures } from './ds/Lectures';
+import { Unit } from './ds/Unit';
 import { Free } from './free/Free';
 import { Home } from './Home';
 import { Play } from './play/Play';
 import { parseHash } from './route';
 import { Stages } from './Stages';
+import { Subjects } from './Subjects';
 import { TopBar } from './TopBar';
 import { UiGallery } from './UiGallery';
 
@@ -16,13 +19,21 @@ const getHash = () => window.location.hash;
 export function App() {
   const route = parseHash(useSyncExternalStore(subscribe, getHash));
 
+  // 단원에서 다음 단원으로 갈 때도 맨 위에서 시작한다
+  const page = route.name === 'dsUnit' ? `dsUnit/${route.id}` : route.name;
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [route.name]);
+  }, [page]);
 
   switch (route.name) {
-    case 'home':
+    case 'subjects':
+      return <Subjects />;
+    case 'verilog':
       return <Home />;
+    case 'ds':
+      return <Lectures />;
+    case 'dsUnit':
+      return <Unit key={route.id} id={route.id} devStep={route.step} />;
     case 'stages':
       return <Stages />;
     case 'play':

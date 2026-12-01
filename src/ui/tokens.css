@@ -86,6 +86,20 @@
   --world-shade-left: 16%;
   --world-shade-right: 30%;
 
+  /* 데이터 구조 그림 (17.2). 표시 여섯 가지는 색, 테두리 모양, 딱지를 함께 써서 구분한다.
+     흰 글자를 올려도 대비가 4.5:1 이상인 값이다 */
+  --ds-stroke: #86868b; /* 표시가 없는 상자의 테두리와 간선 */
+  --ds-now: #0071e3; /* 지금 보는 것 */
+  --ds-done: #248a3d; /* 끝난 것 */
+  --ds-new: #b25c00; /* 방금 생긴 것 */
+  --ds-gone: #6e6e73; /* 없어진 것 */
+  --ds-warn: #d70015; /* 규칙이 깨진 곳 */
+  --ds-on-mark: #ffffff; /* 딱지 안의 글자 */
+  --ds-mark-soft: 14%; /* 표시한 상자의 바탕에 섞는 색의 양 */
+  --ds-tag: #1d1d1f; /* 이름표(변수가 가리키는 곳) */
+  --ds-on-tag: #ffffff;
+  --ds-mem-extra: #ffb21f; /* 메모리 막대에서 연산 중에 더 쓰는 칸 */
+
   /* 주 버튼 글자. 다크에서는 대비 때문에 어두운 글자 (7.1) */
   --on-accent: #ffffff;
   --on-zone: #ffffff;
@@ -105,6 +119,8 @@
   --control-h: 48px;
   --icon-button: 44px;
   --radius-chip: 8px;
+  /* 카드 안에 든 칸(보기, 결과, 그림 자리)의 반지름 */
+  --radius-inner: 12px;
 
   /* 움직임 (7.8) */
   --dur-ui: 180ms;
@@ -131,6 +147,16 @@
   --success: #30d158;
   --code-bg: #0b0c10;
   --on-accent: #0b1220;
+  --ds-stroke: #8e8e93;
+  --ds-now: #2997ff;
+  --ds-done: #30d158;
+  --ds-new: #ffb21f;
+  --ds-gone: #98989d;
+  --ds-warn: #ff453a;
+  --ds-on-mark: #0b1220;
+  --ds-mark-soft: 22%;
+  --ds-tag: #f5f5f7;
+  --ds-on-tag: #1d1d1f;
   --locked-bg: rgba(255, 255, 255, 0.06);
   --scrim: rgba(0, 0, 0, 0.56);
 }

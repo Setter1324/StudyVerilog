@@ -1,0 +1,189 @@
+.page {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--sky-top) 0, var(--bg) 480px);
+}
+
+.main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px clamp(20px, 4vw, 56px) var(--space-section);
+}
+
+/* 제목과 이어서 하기 카드. 좁으면 미디어 쿼리 없이 위아래로 접힌다 */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 40px;
+}
+
+.titleBlock {
+  flex: 1 1 320px;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: clamp(32px, 3.4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+}
+
+.continue {
+  flex: 1 1 320px;
+  max-width: 460px;
+  display: grid;
+  gap: 10px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.continueTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 36px;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-gap);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.range {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lectures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lecture {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  /* 단원이 있는 강의는 한 줄을 다 쓴다 */
+  grid-column: 1 / -1;
+}
+
+/* 준비 중인 강의는 작게, 넓은 화면에서는 두 열로 놓는다 */
+.off {
+  grid-column: auto;
+  padding-block: 14px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.off .name,
+.off .no {
+  color: var(--muted);
+}
+
+.lectureHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.no {
+  min-width: 2.6em;
+  color: var(--accent-text);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  margin: 0 auto 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.topics {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.units {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--radius-inner);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-ui) var(--ease-ui);
+}
+
+.unit:hover {
+  background: var(--surface-soft);
+}
+
+.unit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.unitNo {
+  min-width: 3.2em;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.unitTitle {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+.state {
+  min-width: 4.5em;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}

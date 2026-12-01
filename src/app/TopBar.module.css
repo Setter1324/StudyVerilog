@@ -30,6 +30,39 @@
   margin-right: auto;
 }
 
+/* 지금 과목. 누르면 과목 고르기로 돌아간다 (최종계획서 17.2) */
+.subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--icon-button);
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-ui) var(--ease-ui);
+}
+
+.subject svg {
+  width: 18px;
+  height: 18px;
+}
+
+.subject:hover {
+  background: var(--surface-soft);
+}
+
+.subject:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
 .link {
   display: inline-flex;
   align-items: center;

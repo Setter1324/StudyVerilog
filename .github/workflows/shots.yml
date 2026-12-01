@@ -29,13 +29,19 @@ jobs:
             google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
               --window-size="$2" --virtual-time-budget=6000 --screenshot="shots/$1.png" "http://localhost:4173/StudyVerilog/$3"
           }
-          shot home-1366 1366,1500 ''
-          shot home-390 390,2400 ''
-          shot ui-1366 1366,3200 '#/ui'
+          shot subjects-1366 1366,1000 ''
+          shot subjects-390 390,1700 ''
+          shot verilog-1366 1366,1500 '#/verilog'
+          shot verilog-390 390,2400 '#/verilog'
+          shot ds-1366 1366,1950 '#/ds'
+          shot ds-unit-04-1366 1366,2700 '#/ds/d09-04?step=2'
+          shot ds-unit-06-1366 1366,2900 '#/ds/d09-06?step=12'
+          shot ds-unit-390 390,3500 '#/ds/d09-06?step=12'
+          shot ui-1366 1366,3900 '#/ui'
           shot play-1366 1366,1000 '#/play/v1-01'
           shot play-390 390,1800 '#/play/v1-01'
           shot free-1366 1366,1000 '#/free'
-      - name: 1-1 풀어 보기 (Playwright, 임시)
+      - name: 풀어 보기 (Playwright, 임시. Verilog 스테이지와 데이터 구조 단원)
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i --silent playwright@1 && npx playwright install --with-deps chromium > /dev/null
           cd "$GITHUB_WORKSPACE" && PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/play-1-1.cjs

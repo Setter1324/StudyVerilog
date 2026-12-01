@@ -1,0 +1,350 @@
+.quiz {
+  display: grid;
+  gap: 12px;
+  padding: var(--space-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.solved {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--hairline));
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.no {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.check {
+  margin-left: auto;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 문제와 함께 보여 주는 멈춘 그림 */
+.show {
+  padding: 12px clamp(4px, 2vw, 16px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+}
+
+/* 보기: 짧은 보기는 옆으로 나란히, 긴 보기는 한 줄씩 */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 72px;
+  min-height: var(--icon-button);
+  padding: 8px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
+}
+
+.choice:hover {
+  background: var(--surface-soft);
+}
+
+.choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choice:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.on:hover {
+  background: var(--accent-soft);
+}
+
+/* 틀린 보기: 빨간 테두리와 가로줄. 색만으로 말하지 않는다 */
+.wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+.wrong span {
+  text-decoration: line-through;
+}
+
+.solved .choice {
+  cursor: default;
+}
+
+.solved .choice:not(.on) {
+  opacity: 0.55;
+}
+
+.solved .on {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+}
+
+/* O/X: 큰 단추 둘 */
+.ox .choice {
+  flex: 1 1 96px;
+  max-width: 160px;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.number input {
+  width: 9ch;
+  min-height: var(--control-h);
+  padding: 0 12px;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.number input:focus-visible {
+  outline: none;
+  border-style: solid;
+  box-shadow: var(--focus-ring);
+}
+
+.number input[aria-invalid='true'] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+.number input:disabled {
+  border-style: solid;
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  opacity: 1;
+}
+
+.sign {
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sign:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.sign:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.sign:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 순서: 글 조각 */
+.items {
+  display: grid;
+  gap: 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--icon-button);
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
+}
+
+.item:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.item:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.item:disabled {
+  cursor: default;
+}
+
+.itemNo {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px dashed var(--ds-stroke);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemOn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.itemOn:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.itemOn .itemNo {
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sequence {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+}
+
+.actions > :first-child {
+  min-width: 120px;
+}
+
+/* 결과가 아직 없을 때는 자리(와 그 위의 간격)를 차지하지 않는다. 알림 영역은 그대로 둔다 */
+.status:empty {
+  margin-top: calc(-1 * var(--space-gap));
+}
+
+/* 결과: 맞음과 틀림, 이유 */
+.feedback {
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--hairline);
+}
+
+.feedback:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ok {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--hairline));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+
+.bad {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--hairline));
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+
+.verdict {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  color: var(--ds-on-mark);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ok .mark {
+  background: var(--success);
+}
+
+.bad .mark {
+  background: var(--ds-warn);
+}
+
+.why {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}

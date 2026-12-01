@@ -1,0 +1,145 @@
+import type { ReactNode } from 'react';
+import { placeScene, viewBoxOf } from '../ds/layout';
+import { pickResume, subjectCount } from '../ds/progress';
+import { CARD_SCENE } from '../ds/sample';
+import { describeScene } from '../ds/text';
+import { pickNext, STAGES, SUBJECT, zoneById } from '../state/content';
+import { lectureOf, LECTURES, unitById } from '../state/dsContent';
+import { useProgress } from '../state/progress';
+import { Button, Card, Chip, ProgressBar } from '../ui';
+import { buildValueSprite } from '../world/island';
+import { IsoSvg } from '../world/IsoSvg';
+import { Figure } from './ds/Figure';
+import { Footer } from './Footer';
+import s from './Subjects.module.css';
+import { TopBar } from './TopBar';
+
+// 카드의 그림은 한 번만 계산한다
+const ALPACA = buildValueSprite('1');
+const TREE = placeScene(CARD_SCENE);
+const TREE_VIEW = viewBoxOf([TREE]);
+
+function go(hash: string) {
+  window.location.hash = hash;
+}
+
+interface SubjectCardProps {
+  id: string;
+  chip: string;
+  title: string;
+  /** 과목 첫 화면의 주소 */
+  home: string;
+  homeLabel: string;
+  text: string;
+  /** 이어서 할 곳을 한 줄로 */
+  next: string;
+  /** 이어서 할 곳의 주소. 없으면 과목 첫 화면으로 간다 */
+  nextHref: string;
+  action: string;
+  progress: { value: number; max: number };
+  /** 마지막으로 공부한 과목이면 강조하고 주 단추를 준다. 처음 온 사람에게는 두 카드 모두 주 단추다 */
+  emphasis: 'main' | 'other' | 'first';
+  art: ReactNode;
+}
+
+function SubjectCard({ id, chip, title, home, homeLabel, text, next, nextHref, action, progress, emphasis, art }: SubjectCardProps) {
+  return (
+    <Card as="li" variant={emphasis === 'main' ? 'highlight' : 'default'} className={s.card}>
+      <section className={s.cardBody} aria-labelledby={`subject-${id}`}>
+        <div className={s.art} aria-hidden="true">
+          {art}
+        </div>
+        <Chip variant="subject">{chip}</Chip>
+        <h2 id={`subject-${id}`} className={s.cardTitle}>
+          {title}
+        </h2>
+        <p className={s.cardText}>{text}</p>
+        <p className={s.next}>{next}</p>
+        <div className={s.bar}>
+          <ProgressBar value={progress.value} max={progress.max} label={`${title} 진행`} />
+        </div>
+        <div className={s.actions}>
+          <Button variant={emphasis === 'other' ? 'secondary' : 'primary'} onClick={() => go(nextHref)} aria-label={`${title} ${action}`}>
+            {action}
+          </Button>
+          <Button variant="secondary" onClick={() => go(home)}>
+            {homeLabel}
+          </Button>
+        </div>
+      </section>
+    </Card>
+  );
+}
+
+/** 과목 고르기(#/): 과목 카드 둘. 카드마다 진행도와 "이어서 하기". (최종계획서 17.2) */
+export function Subjects() {
+  const last = useProgress((p) => p.last);
+  const done = useProgress((p) => p.done);
+  const peeked = useProgress((p) => p.peeked);
+  const dsLast = useProgress((p) => p.dsLast);
+  const dsDone = useProgress((p) => p.dsDone);
+  const saved = useProgress((p) => p.subject);
+  // v1.5까지의 저장에는 과목이 없다. 스테이지를 연 적이 있으면 Verilog다
+  const recent = saved ?? (last ? 'verilog' : dsLast ? 'ds' : null);
+  const emphasis = (subject: 'verilog' | 'ds') => (recent === null ? 'first' : recent === subject ? 'main' : 'other');
+
+  const v = pickNext(last, done, peeked);
+  const vZone = zoneById(v.stage.zone);
+  const vDone = STAGES.filter((st) => done[st.id]).length;
+
+  const d = pickResume(LECTURES, dsLast, dsDone);
+  const unit = d.unit ? unitById(d.unit) : undefined;
+  const lecture = unit ? lectureOf(unit.id) : undefined;
+  const dCount = subjectCount(LECTURES, dsDone);
+  const readyLectures = LECTURES.filter((l) => l.units.length > 0).length;
+
+  return (
+    <div className={s.page}>
+      <TopBar current="subjects" />
+      <main className={s.main}>
+        <div className={s.titleBlock}>
+          <h1 className={s.title}>
+            <span className={s.kw}>KW</span> STUDY SITE
+          </h1>
+          <p className={s.tagline}>수업에서 배운 것을 눈으로 보며 다시 풀어요.</p>
+          <p className={s.lede}>과목을 골라요. 설치도 로그인도 필요 없어요.</p>
+        </div>
+        <ul className={s.cards}>
+          <SubjectCard
+            id="verilog"
+            chip={`${SUBJECT.name} · ${SUBJECT.weeks}`}
+            title="Verilog"
+            home="#/verilog"
+            homeLabel="Verilog 홈"
+            text="코드를 채우면, 회로가 걷기 시작해요. 블록 마을에서 신호가 걷는 것을 보며 풀어요."
+            next={`${v.firstVisit ? '처음' : v.allDone ? '다시 풀기' : '이어서'}: ${v.stage.no} ${v.stage.title}${vZone ? ` · ${vZone.name}` : ''}`}
+            nextHref={`#/play/${v.stage.id}`}
+            action={v.firstVisit ? '시작하기' : '이어서 하기'}
+            progress={{ value: vDone, max: STAGES.length }}
+            emphasis={emphasis('verilog')}
+            art={<IsoSvg scene={ALPACA} className={s.alpaca} />}
+          />
+          <SubjectCard
+            id="ds"
+            chip={`DATA STRUCTURE · 1~${LECTURES.length}강`}
+            title="데이터 구조"
+            home="#/ds"
+            homeLabel="강의 목록"
+            text={`그림을 한 단계씩 넘기며 개념을 보고, 퀴즈로 확인해요. 지금은 ${LECTURES.length}강 가운데 ${readyLectures}강이 준비됐어요.`}
+            next={
+              unit && lecture
+                ? `${d.firstVisit ? '처음' : d.allDone ? '다시 보기' : '이어서'}: ${lecture.no}강 ${lecture.title} · ${unit.title}`
+                : '단원을 준비하고 있어요.'
+            }
+            nextHref={unit ? `#/ds/${unit.id}` : '#/ds'}
+            action={d.firstVisit ? '시작하기' : d.allDone ? '다시 보기' : '이어서 하기'}
+            progress={{ value: dCount.done, max: dCount.total }}
+            emphasis={emphasis('ds')}
+            art={<Figure placed={TREE} view={TREE_VIEW} still title={describeScene(CARD_SCENE)} className={s.tree} />}
+          />
+        </ul>
+      </main>
+      <Footer />
+    </div>
+  );
+}
