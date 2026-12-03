@@ -9,7 +9,7 @@ import { buildScript } from '../../sim/script';
 import { buildTimeline, valueAt } from '../../sim/vcd';
 import { STAGES, stageById, stageData, stagesOf, TYPE_NAMES, zoneById, type StageData } from '../../state/content';
 import { useProgress } from '../../state/progress';
-import { Button, Chip, CodeBlank, IconButton, LockedLine, Sheet, StageStones, SunTrack, Tabs, ZonePin } from '../../ui';
+import { Button, Chip, CodeBlank, IconButton, LockedLine, Sheet, StageStones, SunTrack, Tabs, TransportIcon, ZonePin } from '../../ui';
 import { sfx } from '../../audio/sfx';
 import {
   changedSoFar,
@@ -585,10 +585,10 @@ export function Play({ id, devMs }: { id: string; devMs?: number }) {
           <div className={s.transport}>
             <div className={s.tbtns}>
               <button type="button" className={s.tbtn} onClick={() => seekMs(0)} disabled={!timeline} aria-label="처음으로" title="처음으로">
-                ⏮
+                <TransportIcon name="first" />
               </button>
               <button type="button" className={s.tbtn} onClick={prevStep} disabled={!timeline} aria-label="이전 구간" title="이전 구간">
-                ◀
+                <TransportIcon name="prev" />
               </button>
               <button
                 type="button"
@@ -604,13 +604,13 @@ export function Play({ id, devMs }: { id: string; devMs?: number }) {
                 disabled={!timeline}
                 aria-label={isPlaying ? '정지' : '재생'}
               >
-                {isPlaying ? '❚❚' : '▶'}
+                <TransportIcon name={isPlaying ? 'pause' : 'play'} />
               </button>
               <button type="button" className={s.tbtn} onClick={nextStep} disabled={!timeline} aria-label="다음 구간" title="다음 구간">
-                ▶|
+                <TransportIcon name="next" />
               </button>
               <button type="button" className={s.tbtn} onClick={() => seekMs(Infinity)} disabled={!timeline} aria-label="끝으로" title="끝으로(결과 보기)">
-                ⏭
+                <TransportIcon name="last" />
               </button>
             </div>
             {/* 슬라이더는 시간 그대로다. 구간 경계에 눈금을 단다 */}

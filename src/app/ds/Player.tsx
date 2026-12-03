@@ -4,6 +4,7 @@ import { placeScene, tween, viewBoxOf } from '../../ds/layout';
 import { deltaText, memAt, memRows, type MemView } from '../../ds/mem';
 import { describeScene, marksUsed } from '../../ds/text';
 import type { DsViz } from '../../ds/types';
+import { TransportIcon } from '../../ui';
 import { posAt, type PlayBase } from '../../world/beat';
 // 재생 바는 플레이 화면의 것과 같은 모양을 쓴다 (최종계획서 17.2)
 import pt from '../play/Play.module.css';
@@ -229,7 +230,7 @@ export function Player({ viz, devStep }: { viz: DsViz; devStep?: number }) {
         <div className={`${pt.transport} ${s.transport}`}>
           <div className={pt.tbtns}>
             <button type="button" className={pt.tbtn} onClick={() => seek(0)} disabled={v.step === 0 && !playing} aria-label="처음으로" title="처음으로">
-              ⏮
+              <TransportIcon name="first" />
             </button>
             <button
               type="button"
@@ -239,13 +240,13 @@ export function Player({ viz, devStep }: { viz: DsViz; devStep?: number }) {
               aria-label="이전 단계"
               title="이전 단계"
             >
-              ◀
+              <TransportIcon name="prev" />
             </button>
             <button type="button" className={`${pt.tbtn} ${pt.tplay}`} onClick={toggle} aria-label={playing ? '정지' : '재생'}>
-              {playing ? '❚❚' : '▶'}
+              <TransportIcon name={playing ? 'pause' : 'play'} />
             </button>
             <button type="button" className={pt.tbtn} onClick={next} disabled={v.step + 1 >= n} aria-label="다음 단계" title="다음 단계">
-              ▶|
+              <TransportIcon name="next" />
             </button>
             <button
               type="button"
@@ -255,7 +256,7 @@ export function Player({ viz, devStep }: { viz: DsViz; devStep?: number }) {
               aria-label="끝으로"
               title="끝으로"
             >
-              ⏭
+              <TransportIcon name="last" />
             </button>
           </div>
           <div className={pt.sliderBox}>
