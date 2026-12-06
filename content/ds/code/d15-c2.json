@@ -1,0 +1,25 @@
+{
+  "id": "d15-c2",
+  "title": "선형 탐사 삽입: 빈 버킷까지 옆으로 가기",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "선형 탐사는 홈 버킷 h(k)에서 시작해 빈 버킷을 만날 때까지 한 칸씩 옆으로 가요. 코드로는 \"지금 칸이 차 있는 동안 j를 다음 칸으로 옮긴다\"는 while 문 하나예요.",
+    "다음 칸은 `j + 1`이 아니라 `(j + 1) % B`예요. 마지막 칸 12의 다음이 0이 되어야 표를 원형으로 쓸 수 있어요. 옆으로 가다가 j가 홈 버킷 i로 돌아오면 모든 버킷을 다 본 것이니 표가 가득 찬 거예요.",
+    "강의자료에는 탐색(Get) 코드만 있어요. 여기서는 같은 생각으로 삽입을 썼고, 빈 버킷은 빈 문자열로 나타냈어요."
+  ],
+  "see": ["d15-06"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nconst int B = 13;  // 버킷 13개, 버킷마다 슬롯 1개\nstring ht[B];      // 빈 문자열이면 빈 버킷\n\n// 글자 값의 합 % 13\nint h(const string& k) {\n  int s = 0;\n  for (char c : k) s += c;\n  return s % B;\n}\n\n// k를 넣은 칸의 번호를 돌려준다. 빈 버킷이 없으면 -1\nint insert(const string& k) {\n  int i = h(k);  // 홈 버킷\n  int j = i;\n  while ({{b1}}) {\n    j = {{b2}};\n    if ({{b3}}) return -1;\n  }\n  ht[j] = k;\n  return j;\n}\n\nvoid show() {\n  cout << \"ht:\";\n  for (int j = 0; j < B; j++) cout << ' ' << (ht[j] == \"\" ? \"-\" : ht[j]);\n  cout << '\\n';\n}\n\nint main() {\n  // 1부 \"선형 탐사: 옆 칸으로 가며 넣기\"와 같은 순서\n  string keys[] = {\"for\", \"do\", \"while\", \"if\", \"else\", \"function\"};\n  for (const string& k : keys) cout << k << \" h=\" << h(k) << \" -> \" << insert(k) << '\\n';\n  show();\n  // 남은 빈 버킷 7개를 채운다\n  string more[] = {\"int\", \"char\", \"case\", \"break\", \"return\", \"void\", \"goto\"};\n  for (const string& k : more) cout << k << \" h=\" << h(k) << \" -> \" << insert(k) << '\\n';\n  show();\n  cout << \"switch h=\" << h(\"switch\") << \" -> \" << insert(\"switch\") << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 옆 칸으로 계속 갈 조건", "chars": 13 },
+    "b2": { "label": "빈칸 2: 다음에 살펴볼 칸", "chars": 14 },
+    "b3": { "label": "빈칸 3: 한 바퀴를 다 돌았는가", "chars": 8 }
+  },
+  "solution": { "b1": "ht[j] != \"\"", "b2": "(j + 1) % B", "b3": "j == i" },
+  "hints": [
+    "선형 탐사는 홈 버킷부터 가장 가까운 빈 버킷을 찾아요. 표의 마지막 칸 다음은 맨 앞 칸이에요.",
+    "빈칸 1은 지금 칸 ht[j]가 어떤 상태일 때 옆으로 가는지, 빈칸 2는 j 다음 칸의 번호, 빈칸 3은 출발한 칸 i와 j의 관계예요.",
+    "빈칸 1은 ht[j]를 빈 문자열과 견줘요. 빈칸 2는 나머지 연산자로 B를 넘지 않게 해요. 빈칸 3은 등호 비교 하나예요."
+  ],
+  "explain": "빈칸은 차례로 `ht[j] != \"\"`, `(j + 1) % B`, `j == i`예요. function은 홈 12에 if가 있어 (12 + 1) % 13 = 0에 들어가고, break는 10, 11, 12, 0을 지나 1에 들어가요. `% B`를 빼면 j가 13이 되어 배열 밖을 건드리고, `j == i` 검사가 없으면 가득 찬 표에 switch를 넣을 때 끝없이 돌아요.",
+  "expect": "for h=2 -> 2\ndo h=3 -> 3\nwhile h=4 -> 4\nif h=12 -> 12\nelse h=9 -> 9\nfunction h=12 -> 0\nht: function - for do while - - - - else - - if\nint h=6 -> 6\nchar h=11 -> 11\ncase h=9 -> 10\nbreak h=10 -> 1\nreturn h=9 -> 5\nvoid h=5 -> 7\ngoto h=12 -> 8\nht: function break for do while return int void goto else case char if\nswitch h=8 -> -1\n"
+}

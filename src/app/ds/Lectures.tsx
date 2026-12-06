@@ -1,6 +1,6 @@
-import { lectureCount, pickResume, subjectCount, unitNo } from '../../ds/progress';
+import { codeCount, codeNo, lectureCount, pickResume, subjectCount, unitNo } from '../../ds/progress';
 import type { DsLecture } from '../../ds/types';
-import { lectureOf, LECTURES, unitTitle } from '../../state/dsContent';
+import { codeTitle, lectureOf, LECTURES, unitTitle } from '../../state/dsContent';
 import { useProgress } from '../../state/progress';
 import { Button, Card, Chip, ProgressBar } from '../../ui';
 import { Footer } from '../Footer';
@@ -34,6 +34,27 @@ function LectureRow({ lecture, done, current }: { lecture: DsLecture; done: Reco
                 <a className={s.unit} href={`#/ds/${id}`}>
                   <span className={s.unitNo}>{unitNo(id)}</span>
                   <span className={s.unitTitle}>{unitTitle(id)}</span>
+                  <span className={s.state}>{done[id] ? '✓ 완료' : ''}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      {(lecture.code?.length ?? 0) > 0 && (
+        <>
+          <h4 className={s.partTitle}>
+            2부 · 코드{' '}
+            <span className={s.partCount}>
+              {codeCount(lecture, done).done} / {lecture.code!.length}
+            </span>
+          </h4>
+          <ol className={s.units}>
+            {lecture.code!.map((id) => (
+              <li key={id}>
+                <a className={s.unit} href={`#/ds/${id}`}>
+                  <span className={s.unitNo}>{codeNo(id)}</span>
+                  <span className={s.unitTitle}>{codeTitle(id)}</span>
                   <span className={s.state}>{done[id] ? '✓ 완료' : ''}</span>
                 </a>
               </li>

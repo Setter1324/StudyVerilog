@@ -1,0 +1,203 @@
+{
+  "id": "d07-02",
+  "title": "노드 구조: child 하나와 형제 link",
+  "draft": "강의자료(Lecture 7)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "B-힙의 노드에는 칸이 4개 있어요. **data**(원소), **degree**(차수, 곧 자식 수), **child**(자식 하나를 가리키는 포인터), **link**(형제를 잇는 포인터)예요.",
+    "노드마다 자식 수가 다르고, 트리를 합치면 자식이 늘기도 해요. 자식 수만큼 포인터 칸을 둘 수 없으니 **child는 자식 가운데 아무 하나만** 가리켜요. 나머지 자식은 link를 따라가며 찾아요. 한 노드의 자식들은 link로 **단일 연결 원형 리스트**(singly linked circular list)를 이뤄요. 자식이 하나뿐이면 그 자식의 link는 자기 자신을 가리켜요.",
+    "루트들도 똑같이 link로 원형 리스트를 이뤄요. 자식 리스트와 루트 리스트가 같은 모양이라, 루트를 떼어 내면 그 자식 리스트를 루트 리스트처럼 바로 쓸 수 있어요. 최솟값 삭제가 이 점을 써요.",
+    "degree 칸이 있어서 자식 수를 리스트를 돌며 세지 않고 바로 읽어요. 최솟값 삭제는 차수를 보고 트리를 합치기 때문에 이 칸이 필요해요.",
+    "노드 하나가 4칸이니 원소가 n개면 4n칸이고, 힙은 여기에 min 포인터 1칸만 더 가져요. 공간은 O(n)이에요."
+  ],
+  "viz": {
+    "title": "child와 link로 그린 B-힙",
+    "unit": "노드 1개 = 4칸(data, degree, child, link). 힙 전체는 노드 칸에 min 포인터 1칸을 더한다",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "루트가 3인 트리를 노드 구조로 바꿔 볼게요. 3의 자식은 5와 4, 5의 자식은 6이에요.",
+        "nodes": [
+          { "id": "3", "at": [5, 0], "text": "3", "sub": "차수 2" },
+          { "id": "5", "at": [4.25, 1.5], "text": "5", "sub": "차수 1" },
+          { "id": "6", "at": [4.25, 3], "text": "6", "sub": "차수 0" },
+          { "id": "4", "at": [5.75, 1.5], "text": "4", "sub": "차수 0" }
+        ],
+        "edges": [
+          { "from": "3", "to": "5" },
+          { "from": "3", "to": "4" },
+          { "from": "5", "to": "6" }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "노드 4개 × 4칸" }
+      },
+      {
+        "say": "3의 child는 5 하나만 가리켜요. 4는 5의 link를 따라가 찾아요. 6처럼 혼자인 자식은 link가 자기 자신을 가리켜요.",
+        "nodes": [
+          { "id": "3", "at": [5, 0], "text": "3", "sub": "차수 2" },
+          { "id": "5", "at": [4.25, 1.5], "text": "5", "sub": "차수 1" },
+          { "id": "6", "at": [4.25, 3], "text": "6", "sub": "차수 0" },
+          { "id": "4", "at": [5.75, 1.5], "text": "4", "sub": "차수 0" }
+        ],
+        "edges": [
+          { "from": "3", "to": "5", "arrow": true, "mark": "new" },
+          { "from": "5", "to": "4", "arrow": true },
+          { "from": "4", "to": "5", "arrow": true },
+          { "from": "5", "to": "6", "arrow": true, "mark": "new" },
+          { "from": "6", "to": "6", "arrow": true }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "노드 4개 × 4칸" }
+      },
+      {
+        "say": "힙 전체를 포인터로 그리면 이래요. 루트 8, 3, 1도 link로 원형 리스트를 이뤄요. 잎은 자식이 없어 child가 0이에요.",
+        "nodes": [
+          { "id": "8", "at": [0, 0], "text": "8" },
+          { "id": "10", "at": [0, 1], "text": "10" },
+          { "id": "3", "at": [2.75, 1], "text": "3" },
+          { "id": "5", "at": [2, 2], "text": "5" },
+          { "id": "6", "at": [2, 3], "text": "6" },
+          { "id": "4", "at": [3.5, 2], "text": "4" },
+          { "id": "1", "at": [8.125, 0], "text": "1" },
+          { "id": "12", "at": [6.25, 1], "text": "12" },
+          { "id": "15", "at": [5.5, 2], "text": "15" },
+          { "id": "20", "at": [5.5, 3], "text": "20" },
+          { "id": "30", "at": [7, 2], "text": "30" },
+          { "id": "7", "at": [8.5, 2], "text": "7" },
+          { "id": "9", "at": [8.5, 3], "text": "9" },
+          { "id": "16", "at": [10, 1], "text": "16" }
+        ],
+        "edges": [
+          { "from": "8", "to": "10", "arrow": true },
+          { "from": "10", "to": "10", "arrow": true },
+          { "from": "3", "to": "5", "arrow": true },
+          { "from": "5", "to": "4", "arrow": true },
+          { "from": "4", "to": "5", "arrow": true },
+          { "from": "5", "to": "6", "arrow": true },
+          { "from": "6", "to": "6", "arrow": true },
+          { "from": "1", "to": "16", "arrow": true },
+          { "from": "16", "to": "7", "arrow": true },
+          { "from": "7", "to": "12", "arrow": true },
+          { "from": "12", "to": "16", "arrow": true },
+          { "from": "12", "to": "15", "arrow": true },
+          { "from": "15", "to": "30", "arrow": true },
+          { "from": "30", "to": "15", "arrow": true },
+          { "from": "15", "to": "20", "arrow": true },
+          { "from": "20", "to": "20", "arrow": true },
+          { "from": "7", "to": "9", "arrow": true },
+          { "from": "9", "to": "9", "arrow": true },
+          { "from": "8", "to": "3", "arrow": true },
+          { "from": "3", "to": "1", "arrow": true },
+          { "from": "1", "to": "8", "arrow": true }
+        ],
+        "tags": [
+          { "text": "min", "to": "1" }
+        ],
+        "mem": { "struct": 57, "extra": 0, "note": "노드 14개 × 4칸 + min 1칸" }
+      },
+      {
+        "say": "1의 자식을 모두 보려면 child로 16에 간 뒤 link를 따라 7, 12를 지나요. 다시 16이 나오면 한 바퀴예요.",
+        "nodes": [
+          { "id": "8", "at": [0, 0], "text": "8" },
+          { "id": "10", "at": [0, 1], "text": "10" },
+          { "id": "3", "at": [2.75, 1], "text": "3" },
+          { "id": "5", "at": [2, 2], "text": "5" },
+          { "id": "6", "at": [2, 3], "text": "6" },
+          { "id": "4", "at": [3.5, 2], "text": "4" },
+          { "id": "1", "at": [8.125, 0], "text": "1", "mark": "now" },
+          { "id": "12", "at": [6.25, 1], "text": "12", "mark": "done", "order": 3 },
+          { "id": "15", "at": [5.5, 2], "text": "15" },
+          { "id": "20", "at": [5.5, 3], "text": "20" },
+          { "id": "30", "at": [7, 2], "text": "30" },
+          { "id": "7", "at": [8.5, 2], "text": "7", "mark": "done", "order": 2 },
+          { "id": "9", "at": [8.5, 3], "text": "9" },
+          { "id": "16", "at": [10, 1], "text": "16", "mark": "done", "order": 1 }
+        ],
+        "edges": [
+          { "from": "8", "to": "10", "arrow": true },
+          { "from": "10", "to": "10", "arrow": true },
+          { "from": "3", "to": "5", "arrow": true },
+          { "from": "5", "to": "4", "arrow": true },
+          { "from": "4", "to": "5", "arrow": true },
+          { "from": "5", "to": "6", "arrow": true },
+          { "from": "6", "to": "6", "arrow": true },
+          { "from": "1", "to": "16", "arrow": true },
+          { "from": "16", "to": "7", "arrow": true },
+          { "from": "7", "to": "12", "arrow": true },
+          { "from": "12", "to": "16", "arrow": true },
+          { "from": "12", "to": "15", "arrow": true },
+          { "from": "15", "to": "30", "arrow": true },
+          { "from": "30", "to": "15", "arrow": true },
+          { "from": "15", "to": "20", "arrow": true },
+          { "from": "20", "to": "20", "arrow": true },
+          { "from": "7", "to": "9", "arrow": true },
+          { "from": "9", "to": "9", "arrow": true },
+          { "from": "8", "to": "3", "arrow": true },
+          { "from": "3", "to": "1", "arrow": true },
+          { "from": "1", "to": "8", "arrow": true }
+        ],
+        "tags": [
+          { "text": "min", "to": "1" }
+        ],
+        "mem": { "struct": 57, "extra": 1, "note": "노드 14개 × 4칸 + min 1칸. 추가 1칸은 따라가는 포인터" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "B-힙 노드의 child 포인터가 가리키는 것은?",
+      "choices": ["모든 자식", "자식 가운데 아무 하나", "가장 왼쪽 손자", "바로 옆 형제"],
+      "answer": 1,
+      "why": "자식 수는 노드마다 달라서 child는 하나만 가리켜요. 나머지 자식은 그 자식의 link를 따라가며 만나요."
+    },
+    {
+      "kind": "order",
+      "prompt": "1의 child에서 시작해 link를 따라가며 만나는 자식을 차례로 누르세요.",
+      "answer": ["16", "7", "12"],
+      "why": "child는 16을 가리켜요. 16의 link는 7, 7의 link는 12이고, 12의 link는 다시 16이라 여기서 한 바퀴가 끝나요.",
+      "show": {
+        "nodes": [
+          { "id": "1", "at": [2.625, 0], "text": "1" },
+          { "id": "12", "at": [0.75, 1], "text": "12" },
+          { "id": "15", "at": [0, 2], "text": "15" },
+          { "id": "20", "at": [0, 3], "text": "20" },
+          { "id": "30", "at": [1.5, 2], "text": "30" },
+          { "id": "7", "at": [3, 2], "text": "7" },
+          { "id": "9", "at": [3, 3], "text": "9" },
+          { "id": "16", "at": [4.5, 1], "text": "16" }
+        ],
+        "edges": [
+          { "from": "1", "to": "16", "arrow": true },
+          { "from": "16", "to": "7", "arrow": true },
+          { "from": "7", "to": "12", "arrow": true },
+          { "from": "12", "to": "16", "arrow": true },
+          { "from": "12", "to": "15", "arrow": true },
+          { "from": "15", "to": "30", "arrow": true },
+          { "from": "30", "to": "15", "arrow": true },
+          { "from": "15", "to": "20", "arrow": true },
+          { "from": "20", "to": "20", "arrow": true },
+          { "from": "7", "to": "9", "arrow": true },
+          { "from": "9", "to": "9", "arrow": true }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "노드가 14개인 Figure 9.6의 B-힙이 쓰는 칸은 min 포인터까지 모두 몇 칸인가요?",
+      "answer": 57,
+      "why": "노드 하나가 4칸(data, degree, child, link)이라 14 × 4 = 56칸이고, 여기에 min 1칸을 더해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "자식이 3개인 노드에는 child 포인터 칸이 3개 있다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "노드는 자식 수와 상관없이 4칸이에요. child는 하나만 두고 나머지 자식은 link로 이어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "어떤 노드의 자식 수를 알고 싶을 때 하는 일은?",
+      "choices": ["child에서 시작해 link를 따라 한 바퀴 돌며 센다", "degree 칸을 읽는다", "부모의 link를 따라간다", "루트 리스트의 길이를 센다"],
+      "answer": 1,
+      "why": "degree에 자식 수가 적혀 있어 바로 읽어요. 한 바퀴 돌며 세도 답은 같지만 자식 수만큼 시간이 들어요."
+    }
+  ]
+}

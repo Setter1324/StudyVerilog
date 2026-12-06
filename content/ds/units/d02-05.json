@@ -1,0 +1,192 @@
+{
+  "id": "d02-05",
+  "title": "노드 만들기와 포인터 대입",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "표에서는 빈칸을 직접 골랐지만, 프로그램에서는 노드가 필요할 때 새로 받아 오고(강의의 `new`) 다 쓰면 돌려줘요(`delete`). 받아 온 노드의 주소는 포인터 변수에 담아 둬요.",
+    "노드 둘짜리 리스트 (10, 20)은 **뒤 노드부터** 만들어요. 20이 든 노드를 link 0으로 만들어 주소를 `second`에 담고, 그다음 10이 든 노드를 만들면서 link에 second를 넣고 first가 이 노드를 가리키게 해요. 앞 노드의 link에 넣을 주소가 먼저 있어야 하기 때문이에요.",
+    "포인터를 다룰 때는 두 가지 대입을 구분해야 해요. `x = y`는 **포인터를 대입**해요. x가 y와 같은 노드를 가리키게 되고, x가 원래 가리키던 노드는 아무도 가리키지 않게 돼요. 그 노드는 다시 찾을 길이 없어요.",
+    "`*x = *y`는 **가리키는 노드의 내용을 대입**해요. x가 가리키는 노드의 data와 link가 y가 가리키는 노드의 것으로 덮여요. 노드는 여전히 둘이고, 두 노드가 같은 data를 담고 같은 다음 노드를 가리켜요. x 노드 뒤에 있던 노드로 가는 길은 사라져요."
+  ],
+  "viz": {
+    "title": "노드 둘 만들기와 두 가지 대입",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "20이 든 노드를 먼저 만들어요. 뒤에 올 노드가 없으니 link는 0이에요. 주소는 second에 담아 둬요.",
+        "nodes": [
+          { "id": "n20", "at": [4, 1], "text": "20", "mark": "new" }
+        ],
+        "tags": [
+          { "text": "second", "to": "n20" }
+        ],
+        "mem": { "struct": 3, "extra": 1, "note": "노드 1개 × 2칸 + first(아직 0). 추가 1칸은 second" }
+      },
+      {
+        "say": "10이 든 노드를 만들면서 link에 second를 넣어요. 그리고 first가 이 노드를 가리키게 해요.",
+        "nodes": [
+          { "id": "n10", "at": [2, 1], "text": "10", "mark": "new" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "second", "to": "n20" }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "노드 2개 × 2칸 + first. 추가 1칸은 second" }
+      },
+      {
+        "say": "리스트 10 → 20이 완성됐어요. second는 주소를 잠깐 담아 둔 변수라 이제 쓰지 않아요.",
+        "nodes": [
+          { "id": "n10", "at": [2, 1], "text": "10" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "노드 2개 × 2칸 + first" }
+      },
+      {
+        "say": "그림 (a): x는 노드 a를, y는 노드 b를 가리켜요. 두 노드 뒤에는 각각 다른 노드가 이어져 있어요.",
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "a" },
+          { "id": "na", "at": [4, 1], "text": "…" },
+          { "id": "b", "at": [2, 3], "text": "b" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "na", "arrow": true },
+          { "from": "b", "to": "nb", "arrow": true }
+        ],
+        "tags": [
+          { "text": "x", "to": "a" },
+          { "text": "y", "to": "b" }
+        ],
+        "mem": { "struct": 8, "extra": 2, "note": "노드 4개 × 2칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "(b) `x = y`: 포인터를 대입하면 x도 노드 b를 가리켜요. 노드 a는 아무도 가리키지 않아 다시 찾을 수 없어요.",
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "a", "mark": "warn" },
+          { "id": "na", "at": [4, 1], "text": "…" },
+          { "id": "b", "at": [2, 3], "text": "b", "mark": "now" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "na", "arrow": true },
+          { "from": "b", "to": "nb", "arrow": true }
+        ],
+        "tags": [
+          { "text": "x", "to": "b" },
+          { "text": "y", "to": "b" }
+        ],
+        "mem": { "struct": 8, "extra": 2, "note": "노드 4개 × 2칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "다시 (a)에서 시작해 이번에는 `*x = *y`, 곧 노드의 내용을 대입해 볼게요.",
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "a" },
+          { "id": "na", "at": [4, 1], "text": "…" },
+          { "id": "b", "at": [2, 3], "text": "b" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "na", "arrow": true },
+          { "from": "b", "to": "nb", "arrow": true }
+        ],
+        "tags": [
+          { "text": "x", "to": "a" },
+          { "text": "y", "to": "b" }
+        ],
+        "mem": { "struct": 8, "extra": 2, "note": "노드 4개 × 2칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "(c) x 노드의 data와 link가 y 노드의 것으로 덮여요. 두 노드 모두 b이고 같은 다음 노드를 가리켜요. x 노드 뒤에 있던 노드는 길을 잃어요.",
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "b", "mark": "now" },
+          { "id": "na", "at": [4, 1], "text": "…", "mark": "warn" },
+          { "id": "b", "at": [2, 3], "text": "b" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "nb", "arrow": true, "mark": "new" },
+          { "from": "b", "to": "nb", "arrow": true },
+          { "from": "a", "to": "na", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "x", "to": "a" },
+          { "text": "y", "to": "b" }
+        ],
+        "mem": { "struct": 8, "extra": 2, "note": "노드 4개 × 2칸. 추가 2칸은 포인터 x, y" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "그림에서 `x = y`를 하고 나면 노드 a는 어떻게 되나요?",
+      "choices": ["y가 노드 a를 가리키게 된다", "b의 내용으로 덮인다", "아무 포인터도 가리키지 않아 다시 찾을 수 없다", "저절로 리스트에서 빠져 돌려진다"],
+      "answer": 2,
+      "why": "`x = y`는 포인터만 옮겨요. x와 y 모두 노드 b를 가리키고, 노드 a로 가는 길은 없어져요.",
+      "show": {
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "a" },
+          { "id": "na", "at": [4, 1], "text": "…" },
+          { "id": "b", "at": [2, 3], "text": "b" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "na", "arrow": true },
+          { "from": "b", "to": "nb", "arrow": true }
+        ],
+        "tags": [
+          { "text": "x", "to": "a" },
+          { "text": "y", "to": "b" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "그림에서 `*x = *y`를 하고 나면 어떻게 되나요?",
+      "choices": ["노드 a가 없어진다", "x와 y가 노드 b 하나를 함께 가리킨다", "노드 b의 내용이 a로 바뀐다", "노드는 둘 그대로이고 두 노드의 내용이 같아진다"],
+      "answer": 3,
+      "why": "`*x = *y`는 x가 가리키는 노드 안에 y 노드의 data와 link를 복사해요. 포인터 x는 여전히 노드 a를 가리켜요.",
+      "show": {
+        "nodes": [
+          { "id": "a", "at": [2, 1], "text": "a" },
+          { "id": "na", "at": [4, 1], "text": "…" },
+          { "id": "b", "at": [2, 3], "text": "b" },
+          { "id": "nb", "at": [4, 3], "text": "…" }
+        ],
+        "edges": [
+          { "from": "a", "to": "na", "arrow": true },
+          { "from": "b", "to": "nb", "arrow": true }
+        ],
+        "tags": [
+          { "text": "x", "to": "a" },
+          { "text": "y", "to": "b" }
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "prompt": "노드 둘짜리 리스트 (10, 20)을 만드는 단계를 순서대로 누르세요.",
+      "items": ["first가 10 노드를 가리키게 한다", "20이 든 노드를 link 0으로 만든다", "10이 든 노드를 만들며 link에 second를 넣는다", "second가 20 노드를 가리키게 한다"],
+      "answer": ["20이 든 노드를 link 0으로 만든다", "second가 20 노드를 가리키게 한다", "10이 든 노드를 만들며 link에 second를 넣는다", "first가 10 노드를 가리키게 한다"],
+      "why": "10 노드의 link에 20 노드의 주소를 넣어야 하니 20 노드를 먼저 만들어 second에 담아 둬요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "(10, 20)을 만들 때 20 노드를 먼저 만드는 까닭은?",
+      "choices": ["값이 작은 노드는 나중에 만들어야 해서", "10 노드의 link에 넣을 20 노드의 주소가 먼저 있어야 해서", "first가 마지막 노드를 가리켜야 해서", "노드는 뒤에서부터만 만들 수 있어서"],
+      "answer": 1,
+      "why": "노드를 만들 때 link에 다음 노드의 주소를 넣어요. 그 주소는 다음 노드를 만든 뒤에야 생겨요."
+    }
+  ]
+}

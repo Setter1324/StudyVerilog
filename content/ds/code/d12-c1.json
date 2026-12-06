@@ -1,0 +1,26 @@
+{
+  "id": "d12-c1",
+  "title": "Dijkstra 알고리즘: 고르고 넣고 고치기",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "S는 bool 배열 `s`로 들고 다녀요. `s[i]`가 true면 i는 S에 들어 있어요. 고르기(`choose`)는 dist를 처음부터 끝까지 훑으며 **S 밖의 칸만** 보고, 그 가운데 dist가 가장 작은 정점을 돌려줘요. 고른 정점은 바로 S에 넣어야 다음 고르기에서 다시 뽑히지 않아요.",
+    "고치기는 S 밖의 w마다 \"u까지의 거리 + 간선 <u,w>\"를 지금의 dist[w]와 견줘 더 작으면 바꿔요. 간선이 없는 칸은 `INF`(10억)로 채워 둬서 이 비교에서 저절로 져요. 10억끼리 더해도 int가 담는 약 21억보다 작아서 넘치지 않아요.",
+    "반복은 n − 2번이에요. 출발점은 처음부터 S에 있고, 마지막에 남는 정점(여기서는 LA)은 고르지 않아도 거리가 정해져요. 출력의 `pick` 줄을 1부 실행 표의 \"선택된 정점\" 열과 견줘 보세요."
+  ],
+  "see": ["d12-02", "d12-03", "d12-04"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nconst int INF = 1000000000;  // 없는 간선. INF + INF도 int(약 21억) 안이다\nconst int n = 8;\nconst string city[n] = {\"LA\", \"SF\", \"DEN\", \"CHI\", \"BOST\", \"NY\", \"MIA\", \"NO\"};\nint length[n][n];\nint dist[n];\nbool s[n];  // s[i]가 true면 i는 S에 있다\n\n// S 밖에서 dist가 가장 작은 정점을 돌려준다\nint choose() {\n  int u = -1;  // 아직 못 찾았다\n  for (int w = 0; w < n; w++)\n    if ({{b1}} && (u == -1 || {{b2}})) u = w;\n  return u;\n}\n\nvoid shortestPath(int v) {\n  for (int i = 0; i < n; i++) { s[i] = false; dist[i] = length[v][i]; }\n  s[v] = true;\n  dist[v] = 0;\n  for (int i = 0; i < n - 2; i++) {  // 출발점과 마지막 하나는 고르지 않는다\n    int u = choose();\n    {{b3}};\n    cout << \"pick \" << city[u] << ' ' << dist[u] << '\\n';\n    for (int w = 0; w < n; w++)  // u가 S에 들어와 새로 생긴 길로 고친다\n      if ({{b4}}) dist[w] = dist[u] + length[u][w];\n  }\n}\n\nint main() {\n  for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++) length[i][j] = (i == j) ? 0 : INF;\n  length[4][3] = 1500; length[4][5] = 250; length[5][3] = 1000; length[3][2] = 1200;\n  length[2][1] = 800; length[2][0] = 1000; length[1][0] = 300; length[5][7] = 1400;\n  length[5][6] = 900; length[6][7] = 1000; length[7][0] = 1700;\n  shortestPath(4);  // Boston에서 출발\n  for (int j = 0; j < n; j++) cout << city[j] << ' ' << dist[j] << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 고를 수 있는 정점의 조건", "chars": 6 },
+    "b2": { "label": "빈칸 2: w가 지금까지 찾은 u보다 나은 경우", "chars": 20 },
+    "b3": { "label": "빈칸 3: 고른 정점을 S에 넣기", "chars": 14 },
+    "b4": { "label": "빈칸 4: u를 거쳐 w로 가는 길이 더 짧은가", "chars": 44 }
+  },
+  "solution": { "b1": "!s[w]", "b2": "dist[w] < dist[u]", "b3": "s[u] = true", "b4": "!s[w] && dist[u] + length[u][w] < dist[w]" },
+  "hints": [
+    "한 반복은 세 걸음이에요. S 밖에서 dist가 가장 작은 정점 u를 고르고, u를 S에 넣고, u를 거쳐 가는 길로 S 밖의 dist를 고쳐요.",
+    "빈칸 1과 2는 고르기의 두 조건(S 밖인가, 더 가까운가)이고, 빈칸 3은 s 배열 한 칸을 바꾸는 문장이에요. 빈칸 4는 S 밖의 w에 대해 새 길과 지금 값을 견줘요.",
+    "빈칸 2는 dist 두 칸의 비교예요. 빈칸 4의 새 길은 dist[u]에 length 행렬의 u행 한 칸을 더한 값이에요."
+  ],
+  "explain": "빈칸 1은 `!s[w]`, 2는 `dist[w] < dist[u]`, 3은 `s[u] = true`, 4는 `!s[w] && dist[u] + length[u][w] < dist[w]`예요. 3을 빠뜨리면 u가 S 밖에 남아 NY만 계속 고르고, 4에서 dist[u]를 빼고 간선만 견주면 MIA를 넣을 때 NO가 1650에서 2150으로 잘못 바뀌어요. 가중치가 양수라 S에 든 w는 4의 비교에서 늘 지므로 `!s[w]`는 빼도 결과가 같아요.",
+  "expect": "pick NY 250\npick MIA 1150\npick CHI 1250\npick NO 1650\npick DEN 2450\npick SF 3250\nLA 3350\nSF 3250\nDEN 2450\nCHI 1250\nBOST 0\nNY 250\nMIA 1150\nNO 1650\n"
+}

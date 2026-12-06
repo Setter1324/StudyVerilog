@@ -1,0 +1,26 @@
+{
+  "id": "d15-c4",
+  "title": "체이닝: 리스트 맨 앞에 달고 따라가며 찾기",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "체이닝에서 ht[i]는 버킷 i의 리스트 맨 앞 노드를 가리키는 포인터예요. 처음에는 모두 비어 있어요(nullptr). 새 노드는 리스트 맨 앞에 달아요. 그러면 리스트 끝까지 가지 않아도 돼요.",
+    "맨 앞에 달 때는 순서가 중요해요. 새 노드의 link가 지금의 맨 앞 노드를 먼저 가리키게 하고, 그다음 ht[i]가 새 노드를 가리키게 해요. 순서를 바꾸면 원래 리스트를 잃어버려요.",
+    "탐색은 ht[h(k)]에서 시작해 link를 따라가며 비교해요. 다른 버킷의 키와는 비교하지 않아요. 강의의 Get과 같은 반복문이고, 여기서는 비교한 노드 수를 함께 세요."
+  ],
+  "see": ["d15-08", "d15-09"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct ChainNode {\n  string ident;\n  ChainNode* link;\n};\n\nconst int B = 26;\nChainNode* ht[B];  // ht[i]는 버킷 i의 리스트 맨 앞. 처음에는 모두 nullptr\n\nint h(const string& k) { return k[0] - 'a'; }  // 첫 글자 해시\n\n// 버킷 h(k)의 리스트 맨 앞에 단다\nvoid insert(const string& k) {\n  int i = h(k);\n  ChainNode* n = new ChainNode{k, nullptr};\n  n->link = {{b1}};\n  {{b2}} = n;\n}\n\n// k가 든 노드, 없으면 nullptr. cmp에 비교한 노드 수를 센다\nChainNode* get(const string& k, int& cmp) {\n  cmp = 0;\n  for (ChainNode* cur = ht[h(k)]; {{b3}}; cur = {{b4}}) {\n    cmp++;\n    if (cur->ident == k) return cur;\n  }\n  return nullptr;\n}\n\nint main() {\n  // 1부 \"선형 탐사와 체이닝 견주기\"와 같은 순서로 넣는다\n  string ids[] = {\"acos\", \"atoi\", \"char\", \"define\", \"exp\", \"ceil\", \"cos\", \"float\", \"atol\", \"floor\", \"ctime\"};\n  for (const string& k : ids) insert(k);\n  for (int i = 0; i < B; i++) {\n    if (ht[i] == nullptr) continue;\n    cout << i << ':';\n    for (ChainNode* p = ht[i]; p != nullptr; p = p->link) cout << ' ' << p->ident;\n    cout << '\\n';\n  }\n  int total = 0, cmp;\n  for (const string& k : ids) {\n    get(k, cmp);\n    cout << k << \" cmp \" << cmp << '\\n';\n    total += cmp;\n  }\n  cout << \"total \" << total << '\\n';\n  bool found = get(\"clock\", cmp) != nullptr;\n  cout << \"clock \" << (found ? \"found\" : \"not found\") << \", cmp \" << cmp << '\\n';\n  for (ChainNode*& p : ht)\n    while (p) { ChainNode* d = p; p = p->link; delete d; }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 새 노드 다음에 올 노드", "chars": 7 },
+    "b2": { "label": "빈칸 2: 새 노드를 가리킬 포인터", "chars": 7 },
+    "b3": { "label": "빈칸 3: 계속 따라갈 조건", "chars": 16 },
+    "b4": { "label": "빈칸 4: 다음 노드", "chars": 11 }
+  },
+  "solution": { "b1": "ht[i]", "b2": "ht[i]", "b3": "cur != nullptr", "b4": "cur->link" },
+  "hints": [
+    "맨 앞에 달기는 포인터 두 개를 바꿔요. 새 노드가 옛 맨 앞 노드를 잇고, 버킷이 새 노드를 가리켜요. 탐색은 리스트 끝(nullptr)까지 link를 따라가요.",
+    "빈칸 1과 2는 버킷 i의 리스트 맨 앞을 가리키는 포인터와 관련 있어요. 빈칸 3은 cur가 아직 노드를 가리키는지, 빈칸 4는 cur 다음 노드예요.",
+    "빈칸 1과 2에는 같은 것이 들어가요. 빈칸 3은 cur를 널 포인터와 견주고, 빈칸 4는 cur의 멤버 하나예요."
+  ],
+  "explain": "빈칸 1과 2는 모두 `ht[i]`예요. `n->link = ht[i]`로 옛 리스트를 먼저 이어 두어야 `ht[i] = n`을 해도 노드를 잃지 않아요. 탐색은 `cur != nullptr`인 동안 `cur = cur->link`로 가요. 조건을 `cur->link != nullptr`로 쓰면 리스트의 마지막 노드와 비교하지 못해 char, define 같은 키를 못 찾아요. 비교 횟수 합은 21번으로 선형 탐사의 41칸보다 훨씬 작아요.",
+  "expect": "0: atol atoi acos\n2: ctime cos ceil char\n3: define\n4: exp\n5: floor float\nacos cmp 3\natoi cmp 2\nchar cmp 4\ndefine cmp 1\nexp cmp 1\nceil cmp 3\ncos cmp 2\nfloat cmp 2\natol cmp 1\nfloor cmp 1\nctime cmp 1\ntotal 21\nclock not found, cmp 4\n"
+}

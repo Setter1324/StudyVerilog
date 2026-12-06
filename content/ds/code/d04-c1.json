@@ -1,0 +1,26 @@
+{
+  "id": "d04-c1",
+  "title": "탐색: 재귀와 반복",
+  "draft": "강의자료(Lecture 4)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "탐색은 루트에서 시작해 k와 노드의 키를 비교해요. 작으면 왼쪽, 크면 오른쪽 부분 트리로 가고, 같으면 그 노드를 돌려줘요. 코드로 옮길 때 먼저 정할 것은 **끝 조건**이에요. 내려갈 자리가 비어 있으면(nullptr) k가 트리에 없다는 뜻이라 거기서 멈추고 nullptr을 돌려줘요.",
+    "재귀 버전은 자식에 대해 자기를 다시 부르고 그 결과를 그대로 돌려줘요. 반복 버전은 그 호출 대신 포인터 `currentNode`를 자식으로 옮겨요. 두 버전은 같은 노드를 같은 순서로 비교해서, 비교한 키를 적으면 두 줄이 똑같이 나와요.",
+    "강의의 재귀 버전은 드라이버 Get(k)와 일꾼 Get(p, k)로 나뉘는데, 여기서는 main이 일꾼에 해당하는 get(root, k)를 바로 불러요. 노드에는 원소 없이 키만 담았어요."
+  ],
+  "see": ["d04-02", "d04-03"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 재귀: 비교한 키를 적으며 내려간다. 없으면 nullptr을 돌려준다\nNode* get(Node* p, int k) {\n  if ({{b1}}) return nullptr;\n  cout << ' ' << p->key;\n  if (k < p->key) return {{b2}};\n  if (k > p->key) return get(p->right, k);\n  return p;\n}\n\n// 반복: 포인터 currentNode 하나를 옮긴다\nNode* getIter(Node* root, int k) {\n  Node* currentNode = root;\n  while ({{b3}}) {\n    cout << ' ' << currentNode->key;\n    if (k < currentNode->key) {{b4}};\n    else if (k > currentNode->key) currentNode = currentNode->right;\n    else return currentNode;\n  }\n  return nullptr;\n}\n\nint main() {\n  // 1부 탐색 예시의 트리: 50(30(20(15,25),40(-,45)),70(60,80(-,85)))\n  Node* root = make(50, make(30, make(20, make(15), make(25)), make(40, nullptr, make(45))),\n                    make(70, make(60), make(80, nullptr, make(85))));\n  int keys[] = {45, 55};\n  for (int k : keys) {\n    cout << \"get \" << k << \":\";\n    Node* a = get(root, k);\n    cout << (a ? \" found\" : \" not found\") << '\\n';\n    cout << \"iter \" << k << \":\";\n    Node* b = getIter(root, k);\n    cout << (b ? \" found\" : \" not found\") << '\\n';\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 재귀가 실패로 끝나는 조건", "chars": 14 },
+    "b2": { "label": "빈칸 2: 왼쪽 부분 트리에서 찾은 결과", "chars": 18 },
+    "b3": { "label": "빈칸 3: 반복을 이어 가는 조건", "chars": 24 },
+    "b4": { "label": "빈칸 4: k가 작을 때 포인터를 옮기는 문장", "chars": 36 }
+  },
+  "solution": { "b1": "p == nullptr", "b2": "get(p->left, k)", "b3": "currentNode != nullptr", "b4": "currentNode = currentNode->left" },
+  "hints": [
+    "탐색은 비어 있는 자리에 닿으면 실패로 끝나요. k가 지금 키보다 작으면 왼쪽 부분 트리만 보면 돼요.",
+    "빈칸 1은 p가 가리키는 노드가 없는 경우예요. 빈칸 2는 바로 아래 줄의 오른쪽 호출과 방향만 달라요. 빈칸 3, 4는 재귀 버전의 끝 조건과 왼쪽 호출을 반복문으로 옮긴 자리예요.",
+    "빈칸 1과 3은 포인터를 nullptr과 견주는 식인데, 3은 반복을 \"이어 가는\" 조건이라 방향이 반대예요. 빈칸 4는 currentNode에 대입하는 문장이고, 바로 아래 줄과 모양이 같아요."
+  ],
+  "explain": "빈칸 1은 p == nullptr(!p도 돼요), 빈칸 2는 get(p->left, k), 빈칸 3은 currentNode != nullptr, 빈칸 4는 currentNode = currentNode->left예요. 45는 50, 30, 40, 45와 비교해 찾고, 55는 50, 70, 60을 지나 60의 왼쪽이 비어 있어서 실패해요. 빈칸 3에 \"왼쪽 자식이 있는 동안\"처럼 자식을 보는 조건을 쓰면, 왼쪽 자식이 없는 40에 오자마자 반복이 끝나서 45에 닿지 못해요.",
+  "expect": "get 45: 50 30 40 45 found\niter 45: 50 30 40 45 found\nget 55: 50 70 60 not found\niter 55: 50 70 60 not found\n"
+}

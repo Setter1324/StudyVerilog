@@ -1,0 +1,26 @@
+{
+  "id": "d07-c3",
+  "title": "최솟값 삭제: 차수별 표 tree로 합치기",
+  "draft": "강의자료(Lecture 7)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "Step 2는 min 노드를 old로, 그 자식 리스트를 y로 잡아요. 강의는 old를 루트 리스트에서 떼어 내지만, 이 코드는 Step 3이 볼 트리를 모을 때 old만 건너뛰어요. 어차피 Step 4가 루트 리스트를 새로 이어요. 합치는 동안 link가 바뀌니 리스트를 따라가며 바로 합치지 않고 vector `s`에 먼저 모아 둬요.",
+    "모으는 순서는 min 리스트(old를 뺀 루트들) 다음 y 리스트예요. y 리스트는 child 다음, 곧 차수가 가장 작은 자식부터 돌아서 1부와 같은 8, 3, 16, 7, 12 순서가 돼요. 트리 p마다 차수 d 칸을 봐요. `tree[d]`에 트리가 있는 동안 둘을 잇고, 그 칸을 비우고, 차수가 1 늘었으니 d도 1 올려요. 빈 칸을 만나면 거기에 p를 적어요. 강의의 Program 9.6(for 문)과 같은 일을 while 문으로 풀어 썼어요.",
+    "Step 4는 표에 남은 루트를 앞 단원의 `AddRoot`로 하나씩 다시 끼워요. 끼우면서 min도 다시 정해져요. 마지막 order 줄은 남은 키를 모두 지운 순서라, 맞게 짜면 작은 키부터 나와요."
+  ],
+  "see": ["d07-06", "d07-05"],
+  "code": "#include <iostream>\n#include <utility>\n#include <vector>\nusing namespace std;\n\n// child는 가장 나중에 붙은(차수가 가장 큰) 자식, link는 형제끼리(루트끼리) 잇는 원형 리스트\nstruct Node { int data, degree; Node *child, *link; };\nNode* make(int x) { Node* n = new Node{x, 0, nullptr, nullptr}; n->link = n; return n; }\nvoid show(Node* t);  // 트리를 한 줄로: 키(자식들). 자식은 차수가 큰 것부터(1부 그림의 왼쪽부터) 적는다\nvoid kids(Node* c, Node* last) {  // 자식 리스트의 c부터 last까지를 거꾸로 적는다\n  if (c != last) { kids(c->link, last); cout << ' '; }\n  show(c);\n}\nvoid show(Node* t) { cout << t->data; if (t->child) { cout << '('; kids(t->child->link, t->child); cout << ')'; } }\n\n// 앞 단원의 잇기: 루트가 큰 쪽을 작은 쪽의 자식 리스트 끝에 붙인다. 합친 트리의 루트는 a에 남는다\nvoid JoinMinTrees(Node*& a, Node* b) {\n  if (a->data > b->data) swap(a, b);\n  if (a->child == nullptr) b->link = b;\n  else { b->link = a->child->link; a->child->link = b; }\n  a->child = b; a->degree++;\n}\nNode* J(Node* a, Node* b) { JoinMinTrees(a, b); return a; }  // 이은 트리의 루트\nstruct BinomialHeap {\n  Node* min = nullptr; bool trace = true;  // trace면 Step 3에서 하는 일을 적는다\n  void AddRoot(Node* p) {  // 앞 단원: 루트 p를 min 다음에 끼우고 min을 다시 정한다\n    if (min == nullptr) { p->link = p; min = p; return; }\n    p->link = min->link; min->link = p;\n    if (p->data < min->data) min = p;\n  }\n  int DeleteMin() {  // 꺼낸 최솟값을 돌려준다. 빈 힙이 아닐 때만 부른다(Step 1)\n    Node *old = min, *y = old->child;  // Step 2\n    vector<Node*> s;  // Step 3이 볼 트리: min 리스트(old를 뺀 루트들), 그다음 y 리스트\n    for (Node* p = old->link; p != old; p = p->link) s.push_back(p);\n    if (y) { Node* p = y; do { p = p->link; s.push_back(p); } while (p != y); }\n    Node* tree[8] = {};  // 차수별 표: tree[d]는 차수가 d인 트리의 루트\n    for (Node* p : s) {  // Step 3\n      int d = p->degree;\n      while ({{b1}}) {\n        if (trace) cout << \"join \" << p->data << ' ' << tree[d]->data << '\\n';\n        JoinMinTrees(p, tree[d]);  // 합친 트리의 루트가 p에 남는다\n        {{b2}};\n        {{b3}};\n      }\n      {{b4}};\n      if (trace) cout << \"tree[\" << d << \"] = \" << p->data << '\\n';\n    }\n    min = nullptr;  // Step 4: 표에 남은 루트를 다시 잇는다\n    for (Node* t : tree) if (t) AddRoot(t);\n    int x = old->data; delete old; return x;\n  }\n};\nvoid roots(const char* what, BinomialHeap& h) {  // 루트 리스트를 min부터 link를 따라 한 바퀴 적는다\n  Node* p = h.min; cout << what << ':';\n  do { cout << ' '; show(p); p = p->link; } while (p != h.min);\n  cout << \" | min \" << h.min->data << '\\n';\n}\nint main() {\n  BinomialHeap h;  // 1부 Figure 9.6: 루트 8, 3, 1\n  h.AddRoot(J(make(8), make(10)));\n  h.AddRoot(J(J(make(3), make(4)), J(make(5), make(6))));\n  h.AddRoot(J(J(J(make(1), make(16)), J(make(7), make(9))), J(J(make(12), make(30)), J(make(15), make(20)))));\n  roots(\"before\", h);\n  int x = h.DeleteMin(); cout << \"delete \" << x << '\\n';  // Figure 9.8 → 9.10\n  roots(\"after\", h);\n  h.trace = false;\n  cout << \"order\";  // 남은 키를 모두 지우면 작은 키부터 나온다\n  while (h.min) cout << ' ' << h.DeleteMin();\n  cout << '\\n';\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 합쳐야 하는 동안", "chars": 20 },
+    "b2": { "label": "빈칸 2: 합친 뒤 표에서 할 일", "chars": 20 },
+    "b3": { "label": "빈칸 3: 다음에 볼 칸", "chars": 8 },
+    "b4": { "label": "빈칸 4: 빈 칸을 만났을 때 할 일", "chars": 14 }
+  },
+  "solution": { "b1": "tree[d] != nullptr", "b2": "tree[d] = nullptr", "b3": "d++", "b4": "tree[d] = p" },
+  "hints": [
+    "표의 칸마다 트리는 많아야 하나예요. p와 차수가 같은 트리가 이미 있으면 둘을 이어야 하고, 이으면 차수가 1 늘어요.",
+    "빈칸 1은 while 문의 조건, 빈칸 2와 3은 잇고 난 뒤의 두 문장, 빈칸 4는 while 문을 빠져나온 뒤예요. 모두 tree[d]나 d를 다뤄요.",
+    "빈칸 1은 tree[d]를 nullptr와 견줘요. 빈칸 2는 tree[d]에 nullptr를, 빈칸 4는 tree[d]에 p를 넣는 대입이에요. 빈칸 3은 d를 하나 올려요."
+  ],
+  "explain": "빈칸 1은 `tree[d] != nullptr`, 빈칸 2는 `tree[d] = nullptr`, 빈칸 3은 `d++`, 빈칸 4는 `tree[d] = p`예요. 칸을 비우지 않으면 이미 합쳐진 3이 tree[2]에 남아, 12가 3과 합쳐지고 3이 자기 자신과도 합쳐져요. d를 올리지 않으면 차수 2가 된 7이 tree[1]에 들어가서 tree[2]의 3과 합쳐지지 않아요. 1부처럼 7과 8, 그다음 7과 3이 합쳐지고 루트는 3, 16, 12, min은 3이에요.",
+  "expect": "before: 1(12(15(20) 30) 7(9) 16) 8(10) 3(5(6) 4) | min 1\ntree[1] = 8\ntree[2] = 3\ntree[0] = 16\njoin 7 8\njoin 7 3\ntree[3] = 3\ntree[2] = 12\ndelete 1\nafter: 3(7(8(10) 9) 5(6) 4) 16 12(15(20) 30) | min 3\norder 3 4 5 6 7 8 9 10 12 15 16 20 30\n"
+}

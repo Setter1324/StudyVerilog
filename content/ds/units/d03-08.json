@@ -1,0 +1,705 @@
+{
+  "id": "d03-08",
+  "title": "후위 순회",
+  "draft": "강의자료(Lecture 3)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**후위 순회**(postorder)는 왼쪽 서브트리(L)와 오른쪽 서브트리(R)를 모두 돈 뒤에 노드를 방문해요(V).",
+    "따라가 보면 왼쪽으로 더 갈 수 없을 때까지 내려가고, 그다음 오른쪽으로 한 노드 내려가 계속해요. 더 갈 곳이 없으면 한 노드 되돌아가면서 그 노드를 방문해요.",
+    "그래서 루트는 **맨 마지막**에 나오고, 어느 노드든 자기 자손을 모두 방문한 뒤에 나와요. 산술식 트리에서는 연산자가 두 피연산자 뒤에 오는 **후위 표기식**(postfix) A B / C * D * E +가 돼요. 두 피연산자를 다 구한 뒤에 연산자를 적용하는 차례와 같아요.",
+    "세 순회는 루트의 자리가 달라요. 전위는 처음, 중위는 왼쪽 서브트리와 오른쪽 서브트리 사이, 후위는 마지막이에요. 왼쪽을 늘 오른쪽보다 먼저 돌기 때문에 잎끼리의 순서(A, B, C, D, E)는 셋 다 같아요."
+  ],
+  "viz": {
+    "title": "Figure 5.16 산술식 트리의 후위 순회",
+    "unit": "노드 1개 = 3칸(data, leftChild, rightChild), root 포인터 1칸. 스택은 호출 1개를 1칸으로 센다",
+    "space": "O(n). 순회에 더 드는 공간은 O(높이)(재귀 스택)",
+    "frames": [
+      {
+        "say": "Driver가 루트(+ 노드)를 불러요. 후위 순회는 두 서브트리를 다 돈 뒤에 방문하므로 루트는 맨 마지막이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A" },
+          { "id": "d", "at": [1, 3], "text": "/" },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+", "mark": "now" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 1, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "왼쪽으로 *, *, /, A까지 내려가요. A의 두 자식은 0이라 두 호출이 바로 돌아오고, 그다음 A를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "now", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/" },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "/" },
+              { "text": "A", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 5, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "A가 끝나 빠지고 / 노드의 오른쪽 자식 B를 불러요. B도 두 자식이 0이라 바로 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/" },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "now", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "/" },
+              { "text": "B", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 5, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "B가 끝나 / 노드로 돌아왔어요. 왼쪽(A)과 오른쪽(B)을 다 돌았으니 이제 / 노드를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "now", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "/", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 4, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "/ 노드가 끝나 빠지고, 아래쪽 * 노드의 오른쪽 자식 C를 불러 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "now", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "C", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 4, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "C가 끝나 아래쪽 * 노드로 돌아왔어요. 두 서브트리가 끝났으니 아래쪽 * 노드를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "now", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 3, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "아래쪽 * 노드가 빠지고, 위쪽 * 노드의 오른쪽 자식 D를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "done", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D", "mark": "now", "order": 6 },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*" },
+              { "text": "D", "mark": "new" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "D", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 3, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "D가 끝나 위쪽 * 노드로 돌아왔어요. 두 서브트리가 끝났으니 위쪽 * 노드를 방문해요. 이것으로 + 노드의 왼쪽 서브트리가 모두 끝났어요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "done", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*", "mark": "now", "order": 7 },
+          { "id": "D", "at": [6, 2], "text": "D", "mark": "done", "order": 6 },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*" },
+              { "text": "D" },
+              { "text": "*", "mark": "new" },
+              { "text": "" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "*", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 2, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "위쪽 * 노드가 빠지고, + 노드의 오른쪽 자식 E를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "done", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*", "mark": "done", "order": 7 },
+          { "id": "D", "at": [6, 2], "text": "D", "mark": "done", "order": 6 },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E", "mark": "now", "order": 8 }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*" },
+              { "text": "D" },
+              { "text": "*" },
+              { "text": "E", "mark": "new" },
+              { "text": "" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+" },
+              { "text": "E", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 2, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "E가 끝나 + 노드로 돌아왔어요. 두 서브트리를 다 돌았으니 마지막으로 루트를 방문해요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "done", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*", "mark": "done", "order": 7 },
+          { "id": "D", "at": [6, 2], "text": "D", "mark": "done", "order": 6 },
+          { "id": "p", "at": [7, 0], "text": "+", "mark": "now", "order": 9 },
+          { "id": "E", "at": [8, 1], "text": "E", "mark": "done", "order": 8 }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*" },
+              { "text": "D" },
+              { "text": "*" },
+              { "text": "E" },
+              { "text": "+", "mark": "new" }
+            ]
+          },
+          {
+            "id": "stack",
+            "at": [10, 1],
+            "label": "재귀 스택",
+            "vertical": true,
+            "cells": [
+              { "text": "+", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 1, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      },
+      {
+        "say": "스택이 비었어요. 출력 A B / C * D * E +는 연산자가 두 피연산자 뒤에 오는 후위 표기식이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*", "mark": "done", "order": 5 },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*", "mark": "done", "order": 7 },
+          { "id": "D", "at": [6, 2], "text": "D", "mark": "done", "order": 6 },
+          { "id": "p", "at": [7, 0], "text": "+", "mark": "done", "order": 9 },
+          { "id": "E", "at": [8, 1], "text": "E", "mark": "done", "order": 8 }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "out",
+            "at": [1, 7],
+            "label": "출력",
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "/" },
+              { "text": "C" },
+              { "text": "*" },
+              { "text": "D" },
+              { "text": "*" },
+              { "text": "E" },
+              { "text": "+" }
+            ]
+          }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "추가 칸은 스택에 쌓인 호출 수(0으로 부른 호출은 바로 돌아가서 뺐다)" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "식 A * (B + C) - D / E를 나타낸 트리예요. 후위 순회할 때 방문하는 순서대로 노드를 누르세요.",
+      "answer": ["A", "B", "C", "add", "mul", "D", "E", "div", "sub"],
+      "why": "왼쪽 서브트리(A, B, C, +, *), 오른쪽 서브트리(D, E, /)를 다 돈 뒤 루트 -가 마지막이에요. 출력 A B C + * D E / -는 이 식의 후위 표기식이에요.",
+      "show": {
+        "nodes": [
+          { "id": "A", "at": [0, 2], "text": "A" },
+          { "id": "mul", "at": [1, 1], "text": "*" },
+          { "id": "B", "at": [2, 3], "text": "B" },
+          { "id": "add", "at": [3, 2], "text": "+" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "sub", "at": [5, 0], "text": "-" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "div", "at": [7, 1], "text": "/" },
+          { "id": "E", "at": [8, 2], "text": "E" }
+        ],
+        "edges": [
+          { "from": "mul", "to": "A" },
+          { "from": "sub", "to": "mul" },
+          { "from": "add", "to": "B" },
+          { "from": "mul", "to": "add" },
+          { "from": "add", "to": "C" },
+          { "from": "div", "to": "D" },
+          { "from": "sub", "to": "div" },
+          { "from": "div", "to": "E" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "Figure 5.16 산술식 트리를 후위 순회한 출력은?",
+      "choices": ["+ * * / A B C D E", "A / B * C * D + E", "A B / C * D * E +", "+ * E * D / C A B"],
+      "answer": 2,
+      "why": "루트 +가 맨 마지막이고, 각 연산자가 자기 두 피연산자 뒤에 나와요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "후위 순회가 A, B, / 노드, C까지 방문했어요. 다음에 방문하는 노드는?",
+      "choices": ["D", "아래쪽 * 노드", "위쪽 * 노드", "+ 노드"],
+      "answer": 1,
+      "why": "C가 끝나면 아래쪽 * 노드로 돌아와요. 왼쪽(/ 노드)과 오른쪽(C)이 모두 끝났으니 아래쪽 * 노드를 방문해요.",
+      "show": {
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "mark": "done", "order": 1 },
+          { "id": "d", "at": [1, 3], "text": "/", "mark": "done", "order": 3 },
+          { "id": "B", "at": [2, 4], "text": "B", "mark": "done", "order": 2 },
+          { "id": "m2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C", "mark": "done", "order": 4 },
+          { "id": "m1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "p", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "d", "to": "A" },
+          { "from": "m2", "to": "d" },
+          { "from": "d", "to": "B" },
+          { "from": "m1", "to": "m2" },
+          { "from": "m2", "to": "C" },
+          { "from": "p", "to": "m1" },
+          { "from": "m1", "to": "D" },
+          { "from": "p", "to": "E" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 완전 이진 트리 (b)를 후위 순회할 때 B는 몇 번째로 방문되나요?",
+      "answer": 5,
+      "why": "후위 순서는 H, I, D, E, B, F, G, C, A예요. B는 자기 자손 H, I, D, E를 모두 방문한 뒤 5번째로 나와요.",
+      "show": {
+        "nodes": [
+          { "id": "H", "at": [1, 3], "text": "H" },
+          { "id": "D", "at": [2, 2], "text": "D" },
+          { "id": "I", "at": [3, 3], "text": "I" },
+          { "id": "B", "at": [4, 1], "text": "B" },
+          { "id": "E", "at": [5, 2], "text": "E" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "F", "at": [7, 2], "text": "F" },
+          { "id": "C", "at": [8, 1], "text": "C" },
+          { "id": "G", "at": [9, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "어느 이진 트리에서나 루트를 맨 마지막에 방문하는 순회는?",
+      "choices": ["전위 순회", "후위 순회", "중위 순회"],
+      "answer": 1,
+      "why": "후위는 L R V라서 두 서브트리를 다 돈 뒤에야 루트를 방문해요. 전위는 맨 처음, 중위는 두 서브트리 사이예요."
+    }
+  ]
+}

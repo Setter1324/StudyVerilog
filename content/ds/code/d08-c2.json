@@ -1,0 +1,26 @@
+{
+  "id": "d08-c2",
+  "title": "합치기 MinUnion: 오른쪽 경로를 따라 재귀로",
+  "draft": "강의자료(Lecture 8)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "`MinUnion(a, b)`는 내려가는 길과 올라오는 길로 나뉘어요. 내려갈 때는 루트 키가 작은 쪽을 a로 하고, a의 **오른쪽 부분 트리**와 b를 합쳐 a의 새 오른쪽 자식으로 삼아요. a의 오른쪽이 비었으면 b를 그대로 붙이고 더 내려가지 않아요. 이것이 재귀의 끝이에요.",
+    "재귀 호출이 돌아온 다음 줄부터가 올라오는 길이에요. 오른쪽 자식이 바뀌었으니 좌향 조건을 다시 보고, 왼쪽 shortest가 더 작으면 두 자식을 맞바꿔요. 그다음에 shortest를 고쳐요. 맞바꾼 뒤에는 오른쪽이 작은 쪽이라 `오른쪽 shortest + 1`이면 돼요.",
+    "강의 코드는 왼쪽 자식이 없는 경우를 따로 써요. 여기서는 외부 노드(nullptr)에 0을 돌려주는 `s(x)`를 써서 같은 비교 한 줄로 처리해요. 왼쪽이 비었으면 0 < 오른쪽이라 맞바꾸고, 그러면 오른쪽 부분 트리가 왼쪽으로 가요."
+  ],
+  "see": ["d08-04", "d08-03"],
+  "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n  int shortest;\n};\n\n// 노드에 적어 둔 shortest. 외부 노드(nullptr)는 0\nint s(Node* x) { return x ? x->shortest : 0; }\n// 두 부분 트리 위에 노드를 만들고 shortest를 적는다\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r, 1 + min(s(l), s(r))}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (t->left || t->right) { cout << '('; shape(t->left); cout << ','; shape(t->right); cout << ')'; }\n}\n\n// a, b: 비어 있지 않은 두 최소 좌향 트리의 루트. 합친 트리의 루트를 돌려준다\nNode* MinUnion(Node* a, Node* b) {\n  if ({{b1}}) swap(a, b);  // 루트가 작은 쪽이 a\n  cout << \"MinUnion a=\" << a->key << \" b=\" << b->key << '\\n';  // 맞바꾼 뒤의 a, b\n  if (a->right == nullptr) a->right = b;  // 오른쪽이 비면 b를 그대로 붙인다\n  else a->right = MinUnion({{b2}});\n  // 돌아오는 길: 좌향 조건을 맞추고 shortest를 고친다\n  if ({{b3}}) swap(a->left, a->right);\n  a->shortest = {{b4}};\n  return a;\n}\n\n// 모양을 적고, 다음 줄에 전위 순서로 키=shortest를 적는다\nvoid pre(Node* t) { if (t) { cout << ' ' << t->key << '=' << t->shortest; pre(t->left); pre(t->right); } }\nvoid show(Node* t) { shape(t); cout << \"\\nshortest\"; pre(t); cout << '\\n'; }\n\nint main() {\n  // 1부 Figure 9.13 (a)와 (b)를 합친다 → Figure 9.14 (d)\n  Node* a = make(2, make(7, make(11, make(13))), make(50, make(80)));\n  Node* b = make(5, make(9, make(12, make(20), make(18))), make(8, make(10, make(15))));\n  show(MinUnion(a, b));\n  // 1부 퀴즈: Figure 9.13 (a)에 6 하나짜리 트리를 합친다\n  Node* c = make(2, make(7, make(11, make(13))), make(50, make(80)));\n  show(MinUnion(c, make(6)));\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: a와 b를 맞바꿔야 하는 때", "chars": 18 },
+    "b2": { "label": "빈칸 2: 재귀 호출로 합칠 두 트리", "chars": 14 },
+    "b3": { "label": "빈칸 3: 두 자식을 맞바꿔야 하는 때", "chars": 28 },
+    "b4": { "label": "빈칸 4: a의 새 shortest", "chars": 18 }
+  },
+  "solution": { "b1": "a->key > b->key", "b2": "a->right, b", "b3": "s(a->left) < s(a->right)", "b4": "s(a->right) + 1" },
+  "hints": [
+    "합친 트리의 루트는 두 루트 가운데 키가 작은 쪽이에요. 재귀는 a의 오른쪽 부분 트리로만 내려가요.",
+    "빈칸 1과 2는 내려가는 길, 빈칸 3과 4는 돌아오는 길이에요. 빈칸 3은 좌향 조건이 깨진 경우이고, 빈칸 4는 맞바꾼 뒤에 구해요.",
+    "빈칸 1과 3은 비교 하나예요. 빈칸 3에서 같은 값은 그대로 둬요. 빈칸 4는 s()를 한 번 불러 1을 더해요."
+  ],
+  "explain": "빈칸 1은 `a->key > b->key`, 빈칸 2는 `a->right, b`, 빈칸 3은 `s(a->left) < s(a->right)`, 빈칸 4는 `s(a->right) + 1`이에요. 8에서는 왼쪽 10과 오른쪽 50이 둘 다 1이라 `<=`를 쓰면 괜히 맞바꿔 모양이 달라지고, 맞바꾼 뒤에는 오른쪽이 작은 쪽이라 shortest는 오른쪽에 1을 더해요(왼쪽에 더하면 5가 3이 돼요). 결과는 1부 Figure 9.14 (d)와 같아요.",
+  "expect": "MinUnion a=2 b=5\nMinUnion a=5 b=50\nMinUnion a=8 b=50\n2(5(8(10(15,-),50(80,-)),9(12(20,18),-)),7(11(13,-),-))\nshortest 2=2 5=2 8=2 10=1 15=1 50=1 80=1 9=1 12=2 20=1 18=1 7=1 11=1 13=1\nMinUnion a=2 b=6\nMinUnion a=6 b=50\n2(7(11(13,-),-),6(50(80,-),-))\nshortest 2=2 7=1 11=1 13=1 6=1 50=1 80=1\n"
+}

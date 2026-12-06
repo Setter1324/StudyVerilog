@@ -1,0 +1,25 @@
+{
+  "id": "d14-c4",
+  "title": "병합 정렬: 반으로 나누는 재귀",
+  "draft": "강의자료(Lecture 14)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "`mergeSort(a, f, l)`은 `a[f..l]`을 정렬해요. 원소가 하나 이하면 이미 정렬되어 있으니 바로 돌아오고(재귀의 끝), 아니면 `mid`에서 둘로 나눠 왼쪽과 오른쪽을 각각 정렬한 뒤 앞 단원의 `merge`로 합쳐요.",
+    "`mid = ⌊(f+l)/2⌋`이고 왼쪽은 `[f..mid]`, 오른쪽은 `[mid+1..l]`이에요. 두 조각은 겹치지도 빠지지도 않아야 하고, 둘 다 원래 구간보다 짧아야 재귀가 끝나요.",
+    "강의 프로그램(rMergeSort)은 원소를 옮기지 않고 `link` 배열로 정렬된 순서를 이어요. 여기서는 1부 그림처럼 보조 배열에 합쳐 원소를 실제로 옮겨요."
+  ],
+  "see": ["d14-05", "d14-06"],
+  "code": "#include <iostream>\nusing namespace std;\n\nint tmp[16];  // 보조 배열\n\n// 정렬된 두 조각 a[f..mid]와 a[mid+1..l]을 tmp[f..l]에 합친 뒤 a로 되돌린다. 비교 횟수를 돌려준다\nint merge(int a[], int f, int mid, int l) {\n  int cmp = 0;\n  int i1 = f, i2 = mid + 1, k = f;  // 두 조각의 맨 앞, tmp에 쓸 자리\n  while (i1 <= mid && i2 <= l) {\n    cmp++;\n    if (a[i1] <= a[i2]) tmp[k++] = a[i1++];\n    else tmp[k++] = a[i2++];\n  }\n  while (i1 <= mid) tmp[k++] = a[i1++];  // 왼쪽 조각이 남았으면 옮긴다\n  while (i2 <= l) tmp[k++] = a[i2++];  // 오른쪽 조각이 남았으면 옮긴다\n  for (k = f; k <= l; k++) a[k] = tmp[k];\n  return cmp;\n}\n\nint total = 0;      // 모든 병합의 비교 횟수\nbool trace = true;  // 병합할 때마다 합친 조각을 출력한다\n\n// a[f..l]을 정렬한다\nvoid mergeSort(int a[], int f, int l) {\n  if ({{b1}}) return;  // 더 나눌 것이 없다\n  int mid = {{b2}};\n  mergeSort(a, f, mid);\n  mergeSort(a, {{b3}});\n  total += merge(a, f, mid, l);\n  if (trace) {\n    cout << \"merge \" << f << \"..\" << l << ':';\n    for (int k = f; k <= l; k++) cout << ' ' << a[k];\n    cout << '\\n';\n  }\n}\n\nint main() {\n  int a[] = {10, 7, 9, 21, 8, 12};  // 1부의 예시. 번호는 0~5\n  mergeSort(a, 0, 5);\n  cout << \"cmp \" << total << '\\n';\n  trace = false;\n  total = 0;\n  int w[] = {1, 5, 3, 7, 2, 6, 4, 8};  // 병합마다 비교가 가장 많아지는 순서\n  mergeSort(w, 0, 7);\n  cout << \"worst 8: cmp \" << total << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 더 나누지 않는 조건", "chars": 8 },
+    "b2": { "label": "빈칸 2: 가운데 번호", "chars": 14 },
+    "b3": { "label": "빈칸 3: 오른쪽 조각의 범위", "chars": 12 }
+  },
+  "solution": { "b1": "f >= l", "b2": "(f + l) / 2", "b3": "mid + 1, l" },
+  "hints": [
+    "원소가 하나뿐인 조각은 그대로 정렬된 조각이에요. 나누는 자리는 값이 아니라 칸 번호로만 정해요.",
+    "빈칸 1은 `f`와 `l`을 견주는 식, 빈칸 2는 `f`와 `l`로 만드는 식, 빈칸 3은 두 번째 재귀 호출에 넘길 두 번호예요.",
+    "빈칸 2는 두 끝 번호의 평균을 내림한 값이에요(정수 나눗셈이 내림해 줘요). 빈칸 3은 `mid` 바로 다음 칸에서 시작해 `l`에서 끝나요."
+  ],
+  "explain": "빈칸 1은 f >= l, 빈칸 2는 (f + l) / 2, 빈칸 3은 mid + 1, l이에요. 1부처럼 [10 7 9]는 [10 7]과 [9]로 나뉘어 0..1, 0..2 순서로 합쳐요. 빈칸 2를 (f + l - 1) / 2로 쓰면 강의 그림처럼 [10]과 [7 9]로 나뉘어 합치는 순서가 달라지고, 빈칸 3을 mid, l로 쓰면 두 칸짜리 구간이 줄지 않아 재귀가 끝나지 않아요. 비교는 1 + 2 + 1 + 2 + 4 = 10번이고, 원소 8개의 최악은 1부의 W(8) = 17번이에요.",
+  "expect": "merge 0..1: 7 10\nmerge 0..2: 7 9 10\nmerge 3..4: 8 21\nmerge 3..5: 8 12 21\nmerge 0..5: 7 8 9 10 12 21\ncmp 10\nworst 8: cmp 17\n"
+}

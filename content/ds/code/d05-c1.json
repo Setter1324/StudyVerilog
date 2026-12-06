@@ -1,0 +1,25 @@
+{
+  "id": "d05-c1",
+  "title": "단계 세기: count와 s/e 표",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "단계를 세는 방법은 두 가지예요. 전역 변수 `count`를 두고 단계가 실행될 때마다 1씩 올리는 방법, 그리고 줄마다 s/e(한 번 실행할 때의 단계 수)에 실행 횟수를 곱해 더하는 표예요. 같은 것을 세니 두 값은 같아야 해요.",
+    "빠뜨리기 쉬운 것은 반복 조건 검사예요. 반복 안의 `count++`는 참이 나온 검사 n번만 세요. i가 n이 되어 **거짓이 나오는 마지막 검사**는 반복이 끝난 뒤에 따로 세야 해요. 그래서 검사 줄의 실행 횟수는 n+1이고 합은 `2n+3`이에요.",
+    "강의의 sum은 float 배열을 더하지만, 여기서는 출력을 간단히 하려고 int 배열을 써요. main은 1부의 배열 [3, 1, 4, 2]에서 앞의 n개(n = 0~4)를 더해요."
+  ],
+  "see": ["d05-02"],
+  "code": "#include <iostream>\n\nint count = 0;  // 실행한 단계 수(전역)\n\nint sum(const int* a, int n) {\n  int s = 0;\n  count++;                        // s = 0\n  for (int i = 0; i < n; i++) {\n    count++;                      // 반복 조건 검사(참)\n    s += a[i];\n    count++;                      // s += a[i]\n  }\n  {{b1}}\n  count++;                        // return\n  return s;\n}\n\n// count를 뺀 sum의 줄: 1 {   2 int s = 0;   3 for (int i = 0; i < n; i++)\n//                      4 s += a[i];   5 return s;   6 }\n// 줄마다 s/e × 실행 횟수를 더한다\nint table(int n) {\n  int se[6] = {0, 1, 1, 1, 1, 0};\n  int freq[6] = {1, 1, 0, 0, 1, 1};\n  freq[2] = {{b2}};               // 3줄\n  freq[3] = {{b3}};               // 4줄\n  int total = 0;\n  for (int k = 0; k < 6; k++) total += se[k] * freq[k];\n  return total;\n}\n\nint main() {\n  int a[] = {3, 1, 4, 2};\n  for (int n = 0; n <= 4; n++) {\n    count = 0;\n    int s = sum(a, n);\n    std::cout << \"n \" << n << \": sum \" << s << \", count \" << count << \", table \" << table(n) << '\\n';\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 반복이 끝난 뒤 세는 단계", "chars": 10 },
+    "b2": { "label": "빈칸 2: 3줄(반복 조건 검사)의 실행 횟수", "chars": 7 },
+    "b3": { "label": "빈칸 3: 4줄(s += a[i])의 실행 횟수", "chars": 7 }
+  },
+  "solution": { "b1": "count++;", "b2": "n + 1", "b3": "n" },
+  "hints": [
+    "반복 조건은 참이 나올 때마다 한 번, 그리고 거짓이 나와 반복을 끝낼 때 한 번 더 검사해요.",
+    "빈칸 1은 반복문 바로 뒤, return을 세기 전이에요. 반복 안에서 세지 못한 검사가 하나 남아 있어요. 빈칸 2와 3은 n에 대한 식이에요.",
+    "빈칸 1은 count를 1 올리는 문장 하나예요. 빈칸 2는 빈칸 3보다 1 커요."
+  ],
+  "explain": "빈칸 1은 `count++;`(거짓이 나온 마지막 검사), 빈칸 2는 `n + 1`, 빈칸 3은 `n`이에요. 1 + (n+1) + n + 1 = 2n+3이라 네 원소를 모두 더하는 n = 4에서 count와 표가 둘 다 11이에요. 빈칸 1을 비우거나 빈칸 2를 n으로 쓰면 마지막 검사를 빠뜨려 2n+2가 나와요.",
+  "expect": "n 0: sum 0, count 3, table 3\nn 1: sum 3, count 5, table 5\nn 2: sum 4, count 7, table 7\nn 3: sum 8, count 9, table 9\nn 4: sum 10, count 11, table 11\n"
+}

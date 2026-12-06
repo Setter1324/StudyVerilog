@@ -1,0 +1,25 @@
+{
+  "id": "d05-c4",
+  "title": "반복 중위 순회: 스택으로 돌며 push·pop 세기",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "반복 중위 순회는 재귀 대신 노드 포인터 스택을 써요. 한 바퀴는 세 걸음이에요. currentNode가 NULL이 될 때까지 push하며 **왼쪽 자식**으로 내려가고, 스택이 비었으면 끝내고, 아니면 맨 위 노드를 pop해 방문한 뒤 **오른쪽 자식**으로 옮겨요.",
+    "강의 프로그램은 3장의 Stack 클래스(Push, Pop, Top, IsEmpty)를 쓰지만, 여기서는 배열 `st`와 맨 위 칸의 인덱스 `top`으로 바로 썼어요. 비어 있으면 top이 -1이에요.",
+    "노드마다 push와 pop이 한 번씩이라 둘 다 n번이고, currentNode가 NULL이 되는 것은 NULL 링크마다 한 번이라 n + 1번이에요. 그래서 O(n)이에요."
+  ],
+  "see": ["d05-07"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct TreeNode {\n  char data;\n  TreeNode* leftChild;\n  TreeNode* rightChild;\n};\n\nTreeNode* make(char d, TreeNode* l = nullptr, TreeNode* r = nullptr) { return new TreeNode{d, l, r}; }\n\n// 노드 포인터 스택. st[0]부터 st[top]까지 들어 있고, 비면 top = -1\nconst int CAP = 32;\nTreeNode* st[CAP];\nint top = -1;\nint pushes, pops, nulls;\n\nvoid push(TreeNode* p) {\n  if (top + 1 < CAP) st[++top] = p;\n  pushes++;\n}\nTreeNode* pop() {\n  pops++;\n  return st[top--];\n}\n\nvoid nonrecInorder(TreeNode* root) {\n  pushes = pops = nulls = 0;\n  TreeNode* currentNode = root;\n  cout << \"visit\";\n  while (true) {\n    while (currentNode != nullptr) {\n      push(currentNode);\n      currentNode = {{b1}};\n    }\n    nulls++;                        // currentNode가 NULL이 됐다\n    if ({{b2}}) break;\n    currentNode = pop();\n    cout << ' ' << currentNode->data;\n    currentNode = {{b3}};\n  }\n  cout << \"\\npush \" << pushes << \", pop \" << pops << \", NULL \" << nulls << '\\n';\n}\n\nint main() {\n  // 3강 Figure 5.16: A / B * C * D + E의 식 트리(노드 9개)\n  TreeNode* expr = make('+', make('*', make('*', make('/', make('A'), make('B')), make('C')), make('D')),\n                        make('E'));\n  nonrecInorder(expr);\n  // 3강 Figure 5.14(a): 왼쪽 자식으로만 이어진 트리(노드 5개)\n  TreeNode* skew = make('A', make('B', make('C', make('D', make('E')))));\n  nonrecInorder(skew);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: push한 뒤 내려갈 노드", "chars": 26 },
+    "b2": { "label": "빈칸 2: 스택이 비었는가", "chars": 12 },
+    "b3": { "label": "빈칸 3: 방문한 뒤 옮겨 갈 노드", "chars": 26 }
+  },
+  "solution": { "b1": "currentNode->leftChild", "b2": "top == -1", "b3": "currentNode->rightChild" },
+  "hints": [
+    "중위 순회는 왼쪽 부분 트리 → 노드 → 오른쪽 부분 트리 순서예요. 스택에는 왼쪽 부분 트리를 다 돌기를 기다리는 노드들이 쌓여 있어요.",
+    "빈칸 1은 push한 뒤 내려가는 쪽, 빈칸 3은 pop해 방문한 노드에서 다음에 돌 부분 트리예요. 빈칸 2는 top으로 비었는지 봐요.",
+    "빈칸 1과 3은 currentNode의 자식 포인터 하나씩이고 서로 다른 쪽이에요. 빈칸 2는 top이 빈 스택의 값과 같은지 견줘요."
+  ],
+  "explain": "빈칸 1은 `currentNode->leftChild`, 빈칸 2는 `top == -1`, 빈칸 3은 `currentNode->rightChild`예요. 식 트리는 A / B * C * D + E 순서로 방문하고 push 9번, pop 9번, NULL 10번이에요. 빈칸 2를 `top == 0`으로 쓰면 스택에 하나가 남은 채 끝나 식 트리에서는 + E를 빠뜨려요.",
+  "expect": "visit A / B * C * D + E\npush 9, pop 9, NULL 10\nvisit E D C B A\npush 5, pop 5, NULL 6\n"
+}

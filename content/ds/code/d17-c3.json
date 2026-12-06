@@ -1,0 +1,25 @@
+{
+  "id": "d17-c3",
+  "title": "균일 비용 탐색: 누적 비용이 가장 작은 노드부터",
+  "draft": "강의자료(Lecture 17)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "UCS는 프린지를 우선순위 큐로 두고 **누적 비용 g**가 가장 작은 노드를 꺼내요. 자식의 g는 부모의 g에 그 간선의 비용을 더한 값이에요. 간선 하나의 비용만 쓰면 시작에서 거기까지 온 길이 빠져요.",
+    "여기서는 우선순위 큐를 직접 만들지 않고 `std::priority_queue`를 써요. 이 큐는 기본으로 **큰 값**을 먼저 꺼내요. 비교 함수가 참이면 첫째 인자 a를 b보다 나중에 꺼내므로, 작은 g를 먼저 꺼내려면 비교의 방향을 정해 줘야 해요.",
+    "목표 테스트는 꺼낼 때 해요. 그래서 G가 10으로 들어온 뒤에도 더 싼 e(9)를 먼저 꺼내고, G를 꺼낼 때 프린지에 남은 노드는 모두 10보다 비싸요."
+  ],
+  "see": ["d17-08", "d17-09"],
+  "code": "#include <iostream>\n#include <queue>\n#include <string>\n#include <vector>\nusing namespace std;\n\n// 1부의 예시 그래프. 한 상태에서 나가는 간선은 적은 순서가 곧 자식 순서(왼쪽부터)다\nstruct Edge { char from, to; int cost; };\nconst Edge EDGES[] = {\n  {'S', 'd', 3}, {'S', 'e', 9}, {'S', 'p', 1}, {'d', 'b', 1}, {'d', 'c', 8}, {'d', 'e', 2},\n  {'b', 'a', 2}, {'c', 'a', 2}, {'e', 'h', 8}, {'e', 'r', 2}, {'h', 'p', 4}, {'h', 'q', 4},\n  {'p', 'q', 15}, {'r', 'f', 1}, {'f', 'c', 3}, {'f', 'G', 2},\n};\n\nstruct Node {\n  char s;\n  int g;        // 누적 비용: 시작에서 이 노드까지 지나온 간선 비용의 합\n  string path;\n};\n\n// priority_queue는 이 비교가 참이면 a를 b보다 나중에 꺼낸다\nstruct Later {\n  bool operator()(const Node& a, const Node& b) const { return {{b1}}; }\n};\n\nint main() {\n  priority_queue<Node, vector<Node>, Later> fringe;\n  fringe.push(Node{'S', 0, \"S\"});\n  cout << \"UCS pop\";\n  while (!fringe.empty()) {\n    Node n = fringe.top();\n    fringe.pop();\n    cout << ' ' << n.s << n.g;\n    if (n.s == 'G') {               // 목표 테스트는 꺼낼 때 한다\n      cout << \"\\npath \" << n.path << \" cost \" << n.g << '\\n';\n      if (!fringe.empty()) cout << \"fringe min \" << fringe.top().g << '\\n';\n      return 0;\n    }\n    for (const Edge& e : EDGES) {\n      if ({{b2}}) {                 // n을 펼친다: n의 상태에서 나가는 간선마다 자식 하나\n        int g = {{b3}};\n        fringe.push(Node{e.to, g, n.path + ' ' + e.to});\n      }\n    }\n  }\n  cout << \"\\nno path\\n\";\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: a를 b보다 나중에 꺼낼 조건", "chars": 12 },
+    "b2": { "label": "빈칸 2: n에서 나가는 간선인가", "chars": 16 },
+    "b3": { "label": "빈칸 3: 자식의 누적 비용", "chars": 15 }
+  },
+  "solution": { "b1": "a.g > b.g", "b2": "e.from == n.s", "b3": "n.g + e.cost" },
+  "hints": [
+    "UCS는 누적 비용이 가장 작은 노드를 먼저 꺼내요. 누적 비용은 시작에서 그 노드까지 지나온 간선 비용의 합이에요.",
+    "빈칸 1은 Later의 비교예요. priority_queue는 이 비교가 참인 a를 뒤에 꺼내요. 빈칸 2는 간선의 출발 상태를, 빈칸 3은 부모 n의 누적 비용을 써요.",
+    "빈칸 1은 g가 더 큰 쪽을 뒤로 미루는 비교식이에요. 빈칸 3은 두 값을 더하는 식이에요."
+  ],
+  "explain": "빈칸 1은 a.g > b.g, 빈칸 2는 e.from == n.s, 빈칸 3은 n.g + e.cost예요. a.g < b.g로 쓰면 priority_queue의 기본처럼 가장 비싼 노드부터 꺼내요. 빈칸 3에 e.cost만 쓰면 마지막 간선의 비용으로 줄을 세워 1부와 다른 순서가 나와요. G는 비용 10으로 꺼내고, BFS가 찾은 S e r f G(비용 14)보다 싸요.",
+  "expect": "UCS pop S0 p1 d3 b4 e5 a6 r7 f8 e9 G10\npath S d e r f G cost 10\nfringe min 11\n"
+}

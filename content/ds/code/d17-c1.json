@@ -1,0 +1,25 @@
+{
+  "id": "d17-c1",
+  "title": "트리 탐색의 틀: 스택이면 DFS, 큐면 BFS",
+  "draft": "강의자료(Lecture 17)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "TREE-SEARCH는 프린지에서 노드 하나를 꺼내, 목표이면 끝내고 아니면 자식들을 만들어 프린지에 넣기를 되풀이해요. 프린지가 비면 해가 없어요. DFS와 BFS는 이 틀이 같고 **프린지의 어느 쪽에서 꺼내는지**만 달라요. 강의 의사코드의 TREE-SEARCH(problem, strategy)에서 strategy 자리를 `lifo` 하나로 줄였어요.",
+    "이 코드는 프린지를 배열 하나로 두고, 든 노드를 `fringe[front]`부터 `fringe[rear - 1]`까지로 봐요. 넣을 때는 늘 `rear` 쪽에 넣어요. 스택으로 쓰면 가장 나중에 넣은 `rear - 1` 칸을, 큐로 쓰면 가장 먼저 넣은 `front` 칸을 꺼내요. 꺼낸 만큼 `rear`나 `front`를 옮겨야 같은 노드를 다시 꺼내지 않아요.",
+    "1부처럼 자식은 왼쪽부터 보고, DFS에서는 왼쪽 자식이 맨 위에 오게 거꾸로 넣어요. 방문 표시가 없어서 같은 상태가 여러 번 나와요. 노드에 지나온 경로(`path`)를 같이 넣어 두면, 목표를 꺼냈을 때 그 경로가 곧 해예요."
+  ],
+  "see": ["d17-03", "d17-04", "d17-06"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\n// 1부의 예시 그래프. 한 상태에서 나가는 간선은 적은 순서가 곧 자식 순서(왼쪽부터)다\nstruct Edge { char from, to; int cost; };\nconst Edge EDGES[] = {\n  {'S', 'd', 3}, {'S', 'e', 9}, {'S', 'p', 1}, {'d', 'b', 1}, {'d', 'c', 8}, {'d', 'e', 2},\n  {'b', 'a', 2}, {'c', 'a', 2}, {'e', 'h', 8}, {'e', 'r', 2}, {'h', 'p', 4}, {'h', 'q', 4},\n  {'p', 'q', 15}, {'r', 'f', 1}, {'f', 'c', 3}, {'f', 'G', 2},\n};\n\n// 후속 함수: s의 자식 상태들(왼쪽부터). 비용은 3단원 UCS에서 쓴다\nstring succ(char s) {\n  string kids;\n  for (const Edge& e : EDGES)\n    if (e.from == s) kids += e.to;\n  return kids;\n}\n\n// 탐색 트리의 노드 = 시작에서 이 상태까지 오는 계획\nstruct Node {\n  char s;       // 상태\n  string path;  // 지나온 상태들\n};\n\n// 프린지는 배열 하나다. 든 노드는 fringe[front] ~ fringe[rear - 1]이고, 넣을 때는 늘 rear 쪽에 넣는다\nNode fringe[64];\nint front, rear;\n\n// TREE-SEARCH. lifo가 참이면 프린지를 스택으로(DFS), 거짓이면 큐로(BFS) 쓴다. 방문 표시는 없다\nvoid treeSearch(char start, bool lifo) {\n  front = rear = 0;\n  fringe[rear++] = Node{start, string(1, start)};\n  cout << (lifo ? \"DFS\" : \"BFS\") << \" pop\";\n  while ({{b1}}) {\n    Node n;\n    if (lifo) n = fringe[{{b2}}];   // 가장 나중에 넣은 노드\n    else n = fringe[{{b3}}];        // 가장 먼저 넣은 노드\n    cout << ' ' << n.s;\n    if (n.s == 'G') {               // 목표 테스트는 꺼낼 때 한다\n      cout << \"\\npath \" << n.path << '\\n';\n      return;\n    }\n    string kids = succ(n.s);\n    if (lifo) kids = string(kids.rbegin(), kids.rend());  // 왼쪽 자식이 맨 위에 오게 거꾸로 넣는다\n    for (char k : kids) fringe[rear++] = Node{k, n.path + ' ' + k};\n  }\n  cout << \"\\nno path\\n\";          // 프린지가 비었다: 해가 없다\n}\n\nint main() {\n  treeSearch('S', true);\n  treeSearch('S', false);\n  treeSearch('h', false);           // h에서는 G로 가는 길이 없다\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 프린지에 노드가 남아 있는 동안", "chars": 15 },
+    "b2": { "label": "빈칸 2: 스택에서 꺼낼 칸(rear도 옮긴다)", "chars": 9 },
+    "b3": { "label": "빈칸 3: 큐에서 꺼낼 칸(front도 옮긴다)", "chars": 10 }
+  },
+  "solution": { "b1": "front < rear", "b2": "--rear", "b3": "front++" },
+  "hints": [
+    "스택은 가장 나중에 넣은 것을, 큐는 가장 먼저 넣은 것을 꺼내요. 이 코드는 늘 rear 쪽에 넣어요.",
+    "프린지에 든 노드는 fringe[front]부터 fringe[rear - 1]까지예요. 빈칸 1은 이 구간이 비지 않았는지, 빈칸 2는 rear 쪽 끝, 빈칸 3은 front 쪽 끝을 봐요.",
+    "빈칸 2와 3은 인덱스를 내놓으면서 그 변수를 한 칸 옮기는 식이에요. ++, --를 앞에 쓸지 뒤에 쓸지 잘 골라요. 빈칸 1은 front와 rear를 견주는 식이에요."
+  ],
+  "explain": "빈칸 1은 front < rear, 빈칸 2는 --rear, 빈칸 3은 front++예요. 스택의 맨 위는 rear - 1 칸이라 먼저 줄이고 읽고, 큐는 front 칸을 읽고 나서 늘려요. rear--로 쓰면 아직 아무것도 넣지 않은 rear 칸을 읽고, 빈칸 2와 3을 서로 바꾸면 DFS와 BFS의 순서가 뒤바뀌어요. 꺼내는 순서는 1부와 같고, h에서 시작하면 h, p, q, q를 꺼낸 뒤 프린지가 비어 no path가 나와요.",
+  "expect": "DFS pop S d b a c a e h p q q r f c a G\npath S d e r f G\nBFS pop S d e p b c e h r q a a h r p q f p q f q c G\npath S e r f G\nBFS pop h p q q\nno path\n"
+}

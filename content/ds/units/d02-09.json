@@ -1,0 +1,399 @@
+{
+  "id": "d02-09",
+  "title": "리스트 뒤집기",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**뒤집기**(invert)는 리스트 `(a1, ..., an)`을 `(an, ..., a1)`의 순서로 바꿔요. 값을 옮겨 적지 않고 노드마다 **link의 방향만 거꾸로** 바꿔요. 새 노드도 만들지 않아요.",
+    "포인터 세 개를 써요. p는 아직 뒤집지 않은 쪽의 첫 노드, q는 이미 뒤집은 쪽의 첫 노드예요. q는 p를 한 칸 뒤에서, r은 q를 한 칸 뒤에서 따라와요. 처음에 p는 first, q는 0이에요.",
+    "p가 0이 아닌 동안 되풀이해요. r을 q 자리로, q를 p 자리로 옮기고, p는 p의 link를 따라 다음 노드로 가요. 그다음 q 노드의 link가 r을 가리키게 해요. **p를 먼저 옮겨 두는** 까닭은, q의 link를 바꾸고 나면 원래 다음 노드로 가는 길이 사라지기 때문이에요.",
+    "p가 0이 되면 모든 노드를 뒤집은 거예요. 이때 q가 원래의 마지막 노드라서 first를 q로 바꿔요. 반복은 노드 수만큼 돌고, 더 쓰는 칸은 p, q, r 세 개뿐이에요."
+  ],
+  "viz": {
+    "title": "A → B → C → D 뒤집기",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n). 뒤집는 동안 더 쓰는 칸은 O(1)(p, q, r)",
+    "frames": [
+      {
+        "say": "A → B → C → D를 뒤집어요. p는 first가 가리키는 A에서, q는 0에서 시작해요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "now" },
+          { "id": "B", "at": [3, 2], "text": "B" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "A", "to": "B", "arrow": true },
+          { "from": "B", "to": "C", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "A", "idx": "p" },
+              { "text": "0", "idx": "q" },
+              { "text": "", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "A" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "첫 번째 반복: r = 0, q = A, p = B. 세 포인터가 한 칸씩 앞으로 가요. p를 먼저 옮겨 두어야 다음 노드로 가는 길을 잃지 않아요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "now" },
+          { "id": "B", "at": [3, 2], "text": "B" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "A", "to": "B", "arrow": true },
+          { "from": "B", "to": "C", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "B", "idx": "p", "mark": "new" },
+              { "text": "A", "idx": "q", "mark": "new" },
+              { "text": "0", "idx": "r", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "B" },
+          { "text": "q", "to": "A" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "q 노드의 link가 r을 가리키게 해요. r이 0이라 A의 link가 0이 되어 A가 뒤집힌 쪽의 끝이에요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "C", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true },
+          { "from": "A", "to": "B", "arrow": true, "mark": "gone" }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "B", "idx": "p" },
+              { "text": "A", "idx": "q" },
+              { "text": "0", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "B" },
+          { "text": "q", "to": "A" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "두 번째 반복: r = A, q = B, p = C. 세 포인터가 한 칸씩 앞으로 가요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "now" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "C", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "C", "idx": "p", "mark": "new" },
+              { "text": "B", "idx": "q", "mark": "new" },
+              { "text": "A", "idx": "r", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "C" },
+          { "text": "q", "to": "B" },
+          { "text": "r", "to": "A" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "q 노드의 link가 r을 가리키게 해요. B의 link가 A를 가리켜요. 뒤집힌 쪽은 B → A, 남은 쪽은 C → D예요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "done" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true, "mark": "new" },
+          { "from": "C", "to": "D", "arrow": true },
+          { "from": "B", "to": "C", "arrow": true, "mark": "gone" }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "C", "idx": "p" },
+              { "text": "B", "idx": "q" },
+              { "text": "A", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "C" },
+          { "text": "q", "to": "B" },
+          { "text": "r", "to": "A" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "세 번째 반복: r = B, q = C, p = D. 세 포인터가 한 칸씩 앞으로 가요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "done" },
+          { "id": "C", "at": [5, 2], "text": "C", "mark": "now" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "D", "idx": "p", "mark": "new" },
+              { "text": "C", "idx": "q", "mark": "new" },
+              { "text": "B", "idx": "r", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "D" },
+          { "text": "q", "to": "C" },
+          { "text": "r", "to": "B" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "q 노드의 link가 r을 가리키게 해요. C의 link가 B를 가리켜요. 뒤집힌 쪽은 C → B → A, 남은 쪽은 D예요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "done" },
+          { "id": "C", "at": [5, 2], "text": "C", "mark": "done" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "B", "arrow": true, "mark": "new" },
+          { "from": "C", "to": "D", "arrow": true, "mark": "gone" }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "D", "idx": "p" },
+              { "text": "C", "idx": "q" },
+              { "text": "B", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "D" },
+          { "text": "q", "to": "C" },
+          { "text": "r", "to": "B" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "네 번째 반복: r = C, q = D, p = 0. 세 포인터가 한 칸씩 앞으로 가요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "done" },
+          { "id": "C", "at": [5, 2], "text": "C", "mark": "done" },
+          { "id": "D", "at": [7, 2], "text": "D", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "B", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "0", "idx": "p", "mark": "new" },
+              { "text": "D", "idx": "q", "mark": "new" },
+              { "text": "C", "idx": "r", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "q", "to": "D" },
+          { "text": "r", "to": "C" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "q 노드의 link가 r을 가리키게 해요. D의 link가 C를 가리켜요. 뒤집힌 쪽은 D → C → B → A예요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A", "mark": "done" },
+          { "id": "B", "at": [3, 2], "text": "B", "mark": "done" },
+          { "id": "C", "at": [5, 2], "text": "C", "mark": "done" },
+          { "id": "D", "at": [7, 2], "text": "D", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "B", "arrow": true },
+          { "from": "D", "to": "C", "arrow": true, "mark": "new" }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "0", "idx": "p" },
+              { "text": "D", "idx": "q" },
+              { "text": "C", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "q", "to": "D" },
+          { "text": "r", "to": "C" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      },
+      {
+        "say": "p가 0이 되어 반복이 끝나요. first를 q로 바꾸면 D → C → B → A예요.",
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A" },
+          { "id": "B", "at": [3, 2], "text": "B" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "B", "arrow": true },
+          { "from": "D", "to": "C", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "0", "idx": "p" },
+              { "text": "D", "idx": "q" },
+              { "text": "C", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "D" },
+          { "text": "q", "to": "D" },
+          { "text": "r", "to": "C" }
+        ],
+        "mem": { "struct": 9, "extra": 3, "note": "노드 4개 × 2칸 + first. 추가 3칸은 p, q, r. 새 노드는 만들지 않는다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "리스트 (A, B, C, D)를 뒤집은 뒤 first가 가리키는 노드는?",
+      "choices": ["B", "A", "D", "C"],
+      "answer": 2,
+      "why": "반복이 끝났을 때 q는 원래의 마지막 노드 D에 있어요. first를 q로 바꾸니 D가 첫 노드예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "뒤집기에서 반복을 두 번 돈 모습이에요. 다음 반복이 끝나면 C의 link는 어디를 가리키나요?",
+      "choices": ["B", "D", "A", "0(널)"],
+      "answer": 0,
+      "why": "다음 반복에서 r = B, q = C, p = D가 되고 q 노드의 link가 r을 가리켜요. 그래서 C의 link는 B예요.",
+      "show": {
+        "nodes": [
+          { "id": "A", "at": [1, 2], "text": "A" },
+          { "id": "B", "at": [3, 2], "text": "B" },
+          { "id": "C", "at": [5, 2], "text": "C" },
+          { "id": "D", "at": [7, 2], "text": "D" }
+        ],
+        "edges": [
+          { "from": "B", "to": "A", "arrow": true },
+          { "from": "C", "to": "D", "arrow": true }
+        ],
+        "strips": [
+          {
+            "id": "v",
+            "at": [3, 4.5],
+            "label": "포인터",
+            "cells": [
+              { "text": "C", "idx": "p" },
+              { "text": "B", "idx": "q" },
+              { "text": "A", "idx": "r" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "A" },
+          { "text": "p", "to": "C" },
+          { "text": "q", "to": "B" },
+          { "text": "r", "to": "A" }
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "prompt": "뒤집기의 반복 한 번 안에서 하는 일을 순서대로 누르세요.",
+      "items": ["q 노드의 link가 r을 가리키게 한다", "r을 q 자리로 옮긴다", "p를 p의 link를 따라 다음 노드로 옮긴다", "q를 p 자리로 옮긴다"],
+      "answer": ["r을 q 자리로 옮긴다", "q를 p 자리로 옮긴다", "p를 p의 link를 따라 다음 노드로 옮긴다", "q 노드의 link가 r을 가리키게 한다"],
+      "why": "세 포인터를 먼저 한 칸씩 옮겨 다음 노드를 p에 붙잡아 둔 뒤에 q의 link를 바꿔요. 순서가 바뀌면 남은 노드로 가는 길을 잃어요."
+    },
+    { "kind": "number", "prompt": "노드가 5개인 리스트를 뒤집으면 반복을 몇 번 도나요?", "answer": 5, "why": "반복 한 번에 노드 하나의 link를 뒤집어요. p가 노드 5개를 모두 지나 0이 될 때까지 5번 돌아요." },
+    {
+      "kind": "choice",
+      "prompt": "뒤집기는 노드의 data를 거꾸로 옮겨 적어서 순서를 바꾼다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "data는 그대로 두고 link의 방향만 바꿔요. 새 노드도 만들지 않고 포인터 p, q, r만 더 써요."
+    }
+  ]
+}

@@ -20,7 +20,26 @@ jobs:
       - run: npm test
       - name: 엔진 wasm 받기 (engine-v* Release, 해시 확인)
         run: node engine/fetch-engine.mjs public/engine
+      - name: C++ 컴파일러 놓기 (@yowasp/clang, package-lock으로 고정)
+        run: node engine/cxx/prepare.mjs public/cxx
       - run: npm run build
+
+  # 데이터 구조 2부: 브라우저와 같은 Clang(wasm)과 네이티브 g++의 결과를 비교하고,
+  # 2부 단원마다 정답 예시는 통과, 빈칸을 비운 코드는 실패하는지 본다. (최종계획서 17.5)
+  cxx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: g++ --version
+      - name: C++ 골든 (wasm 대 g++)
+        run: node engine/cxx/golden.mjs
+      - name: 2부 단원 검증
+        run: node engine/cxx/units.mjs content/ds/code
 
   # 엔진 골든 테스트: 네이티브 Icarus Verilog와 브라우저 엔진(wasm)의 결과를 비교한다. (최종계획서 13.1)
   golden:

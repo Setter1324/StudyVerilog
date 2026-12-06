@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: 엔진 wasm 받기 (engine-v* Release, 해시 확인)
         run: node engine/fetch-engine.mjs public/engine
+      - name: C++ 컴파일러 놓기 (데이터 구조 2부)
+        run: node engine/cxx/prepare.mjs public/cxx
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

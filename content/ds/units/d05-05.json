@@ -1,0 +1,551 @@
+{
+  "id": "d05-05",
+  "title": "함수의 증가율",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "점근 표기는 차수만 남기니, 차수끼리 얼마나 다른지 감을 잡아야 해요. 자주 나오는 함수를 느리게 자라는 것부터 늘어놓으면 `log n`, `n`, `n log n`, `n²`, `n³`, `2ⁿ`이에요. log의 밑은 2예요.",
+    "n이 작을 때는 차이가 크지 않아요. n = 2와 n = 4에서는 n²과 2ⁿ이 같고, n = 3에서는 오히려 n²(9)이 2ⁿ(8)보다 커요. 하지만 n = 32만 돼도 n²은 1,024인데 2ⁿ은 4,294,967,296이에요.",
+    "실제 시간으로 바꾸면 차이가 더 뚜렷해요(8쪽 아래 표). 1초에 명령 10⁹개를 실행하는 컴퓨터에서 n = 100이면 n²은 10µs, n³은 1ms인데 2ⁿ은 약 4×10¹³년이 걸려요. n = 1,000,000이면 n log n은 약 20ms지만 n²은 약 16.67분, n³은 약 31.71년이에요.",
+    "그래서 알고리즘을 견줄 때는 상수보다 **차수**를 먼저 봐요. n이 커질수록 차수가 낮은 쪽이 크게 앞서고, 지수 시간(2ⁿ)은 n이 조금만 커져도 현실적으로 쓸 수 없어요."
+  ],
+  "viz": {
+    "title": "n을 두 배씩 키우며 값 견주기(8쪽 표)",
+    "frames": [
+      {
+        "say": "n = 1(log n = 0)에서 시작해요. 이때는 값이 모두 0, 1, 2로 작아요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2", "mark": "new" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "n = 2: n²과 2ⁿ이 똑같이 4예요. 아직은 차이가 거의 없어요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "1", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1" },
+              { "text": "2", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "2", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1" },
+              { "text": "4", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1" },
+              { "text": "8", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2" },
+              { "text": "4", "mark": "new" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "n = 4: n²과 2ⁿ이 또 16으로 같아요. 지금은 n³ = 64가 가장 커요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "2", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "4", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "8", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1" },
+              { "text": "4" },
+              { "text": "16", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1" },
+              { "text": "8" },
+              { "text": "64", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "16", "mark": "new" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "n = 8: 2ⁿ = 256이 n² = 64를 크게 앞질러요. n³ = 512는 아직 2ⁿ보다 커요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "8", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "8" },
+              { "text": "24", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "64", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1" },
+              { "text": "8" },
+              { "text": "64" },
+              { "text": "512", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "256", "mark": "new" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "n = 16: 2ⁿ = 65536으로 n³ = 4096의 16배예요. log n은 겨우 4예요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "8" },
+              { "text": "16", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "8" },
+              { "text": "24" },
+              { "text": "64", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "64" },
+              { "text": "256", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1" },
+              { "text": "8" },
+              { "text": "64" },
+              { "text": "512" },
+              { "text": "4096", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "256" },
+              { "text": "65536", "mark": "new" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "n = 32: n² = 1024, n³ = 32768인데 2ⁿ은 약 43억(4,294,967,296)이에요. log n은 5밖에 안 돼요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" },
+              { "text": "5", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "8" },
+              { "text": "16" },
+              { "text": "32", "mark": "new" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0" },
+              { "text": "2" },
+              { "text": "8" },
+              { "text": "24" },
+              { "text": "64" },
+              { "text": "160", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "64" },
+              { "text": "256" },
+              { "text": "1024", "mark": "new" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1" },
+              { "text": "8" },
+              { "text": "64" },
+              { "text": "512" },
+              { "text": "4096" },
+              { "text": "32768", "mark": "new" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2" },
+              { "text": "4" },
+              { "text": "16" },
+              { "text": "256" },
+              { "text": "65536" },
+              { "text": "43억", "mark": "now" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "1초에 명령 10⁹개를 실행하는 컴퓨터에서 n = 100일 때 걸리는 시간이에요. n³은 1ms인데 2ⁿ은 약 4×10¹³년이 걸려요.",
+        "strips": [
+          {
+            "id": "lg",
+            "at": [2, 0],
+            "label": "log n",
+            "cells": [
+              { "text": "0", "mark": "dim" },
+              { "text": "1", "mark": "dim" },
+              { "text": "2", "mark": "dim" },
+              { "text": "3", "mark": "dim" },
+              { "text": "4", "mark": "dim" },
+              { "text": "5", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "n",
+            "at": [2, 1],
+            "label": "n",
+            "cells": [
+              { "text": "1", "mark": "dim" },
+              { "text": "2", "mark": "dim" },
+              { "text": "4", "mark": "dim" },
+              { "text": "8", "mark": "dim" },
+              { "text": "16", "mark": "dim" },
+              { "text": "32", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "nlg",
+            "at": [2, 2],
+            "label": "n log n",
+            "cells": [
+              { "text": "0", "mark": "dim" },
+              { "text": "2", "mark": "dim" },
+              { "text": "8", "mark": "dim" },
+              { "text": "24", "mark": "dim" },
+              { "text": "64", "mark": "dim" },
+              { "text": "160", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "n2",
+            "at": [2, 3],
+            "label": "n²",
+            "cells": [
+              { "text": "1", "mark": "dim" },
+              { "text": "4", "mark": "dim" },
+              { "text": "16", "mark": "dim" },
+              { "text": "64", "mark": "dim" },
+              { "text": "256", "mark": "dim" },
+              { "text": "1024", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "n3",
+            "at": [2, 4],
+            "label": "n³",
+            "cells": [
+              { "text": "1", "mark": "dim" },
+              { "text": "8", "mark": "dim" },
+              { "text": "64", "mark": "dim" },
+              { "text": "512", "mark": "dim" },
+              { "text": "4096", "mark": "dim" },
+              { "text": "32768", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "e2",
+            "at": [2, 5],
+            "label": "2ⁿ",
+            "cells": [
+              { "text": "2", "mark": "dim" },
+              { "text": "4", "mark": "dim" },
+              { "text": "16", "mark": "dim" },
+              { "text": "256", "mark": "dim" },
+              { "text": "65536", "mark": "dim" },
+              { "text": "43억", "mark": "dim" }
+            ]
+          },
+          {
+            "id": "t",
+            "at": [2, 7],
+            "label": "n=100",
+            "cells": [
+              { "text": "0.1µs", "idx": "n" },
+              { "text": "10µs", "idx": "n²" },
+              { "text": "1ms", "idx": "n³" },
+              { "text": "100ms", "idx": "n⁴" },
+              { "text": "3171년", "idx": "n¹⁰" },
+              { "text": "4×10¹³년", "idx": "2ⁿ", "mark": "now" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "느리게 자라는 함수부터 차례로 누르세요.",
+      "items": ["n²", "log n", "2ⁿ", "n log n", "n"],
+      "answer": ["log n", "n", "n log n", "n²", "2ⁿ"],
+      "why": "9쪽 그래프에서 2ⁿ이 가장 빨리 치솟고 그다음 n², n log n, n, log n 순이에요."
+    },
+    { "kind": "number", "prompt": "n = 16일 때 n log n의 값은? (log의 밑은 2)", "answer": 64, "why": "log 16 = 4라서 n log n = 16 × 4 = 64예요." },
+    {
+      "kind": "choice",
+      "prompt": "n = 4일 때 n²과 2ⁿ을 견주면?",
+      "choices": ["n²이 더 크다", "둘이 같다", "2ⁿ이 더 크다"],
+      "answer": 1,
+      "why": "n² = 16, 2ⁿ = 2⁴ = 16으로 같아요. n = 8이 되면 64와 256으로 2ⁿ이 크게 앞서요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "1 이상인 모든 n에서 2ⁿ ≥ n²이다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "n = 3에서 2ⁿ = 8, n² = 9라 n²이 더 커요. 2ⁿ ≥ n²은 n ≥ 4부터 계속 성립해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "1초에 명령 10⁹개를 실행하는 컴퓨터에서 n = 10이면 n¹⁰은 10초, 2ⁿ은 약 1µs가 걸려요. n = 100이면 어떻게 되나요?",
+      "choices": ["n¹⁰이 여전히 훨씬 오래 걸린다", "2ⁿ이 훨씬 오래 걸린다", "둘이 거의 같다"],
+      "answer": 1,
+      "why": "n = 100이면 n¹⁰은 약 3171년, 2ⁿ은 약 4×10¹³년이에요. n이 작을 때는 2ⁿ이 작아도 n이 커지면 크게 앞질러요."
+    }
+  ]
+}

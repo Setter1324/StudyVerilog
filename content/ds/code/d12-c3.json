@@ -1,0 +1,24 @@
+{
+  "id": "d12-c3",
+  "title": "모든 쌍 최단 경로: k를 거쳐 가는 길",
+  "draft": "강의자료(Lecture 12)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "행렬 a 하나에 length를 옮겨 두고, k를 0부터 n − 1까지 올려요. k 단계에서는 모든 칸 (i, j)에 대해 \"정점 k를 거쳐 가는 길\"과 지금 값 가운데 작은 쪽을 남겨요. k를 거쳐 가는 길은 i에서 k까지와 k에서 j까지, 두 토막의 비용을 더한 것이에요.",
+    "k가 **가장 바깥** 반복이에요. A^k는 A^(k-1)이 다 만들어진 뒤에야 만들 수 있어요. 행렬을 하나만 써도 되는 것은 k 단계에서 읽는 k행과 k열이 그 단계에서 바뀌지 않기 때문이에요.",
+    "강의 프로그램은 if로 견준 뒤 바꾸지만, 여기서는 점화식 모양 그대로 `min`을 썼어요. 없는 간선은 `INF`(10억)라서 INF끼리 더해도 int를 넘지 않아요. 끝에서는 도시 8개 그래프에도 돌려 Boston 행을 찍어요. Dijkstra 알고리즘으로 구한 dist와 같아야 해요."
+  ],
+  "see": ["d12-07", "d12-08"],
+  "code": "#include <algorithm>\n#include <iostream>\nusing namespace std;\n\nconst int INF = 1000000000;  // 없는 간선. INF + INF도 int(약 21억) 안이다\nint length[8][8], a[8][8];\n\n// 대각선은 0, 나머지는 INF로 비운다\nvoid reset(int n) {\n  for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++) length[i][j] = (i == j) ? 0 : INF;\n}\n\nvoid put(int x) {\n  if (x == INF) cout << \"INF\";\n  else cout << x;\n}\n\nvoid printA(int n, int k) {\n  cout << \"A^\" << k << '\\n';\n  for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) { if (j) cout << ' '; put(a[i][j]); }\n    cout << '\\n';\n  }\n}\n\nvoid allLengths(int n, bool trace) {\n  for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++) a[i][j] = length[i][j];\n  if (trace) printA(n, -1);\n  for (int k = 0; k < n; k++) {  // 이제 정점 k도 중간에 거쳐도 된다\n    for (int i = 0; i < n; i++)\n      for (int j = 0; j < n; j++)\n        a[i][j] = min(a[i][j], {{b1}} + {{b2}});\n    if (trace) printA(n, k);\n  }\n}\n\nint main() {\n  // 1부 예시: 정점 0, 1, 2와 간선 다섯 개\n  reset(3);\n  length[0][1] = 4; length[1][0] = 6; length[0][2] = 11; length[2][0] = 3; length[1][2] = 2;\n  allLengths(3, true);\n  // 도시 8개 그래프의 4행(Boston 출발)은 Dijkstra 알고리즘의 dist와 같다\n  reset(8);\n  length[4][3] = 1500; length[4][5] = 250; length[5][3] = 1000; length[3][2] = 1200;\n  length[2][1] = 800; length[2][0] = 1000; length[1][0] = 300; length[5][7] = 1400;\n  length[5][6] = 900; length[6][7] = 1000; length[7][0] = 1700;\n  allLengths(8, false);\n  cout << \"BOST\";\n  for (int j = 0; j < 8; j++) { cout << ' '; put(a[4][j]); }\n  cout << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: i에서 k까지의 비용", "chars": 9 },
+    "b2": { "label": "빈칸 2: k에서 j까지의 비용", "chars": 9 }
+  },
+  "solution": { "b1": "a[i][k]", "b2": "a[k][j]" },
+  "hints": [
+    "점화식은 \"k를 지나지 않는 길\"과 \"k를 지나는 길\" 가운데 작은 쪽을 골라요. k를 지나는 길은 k에서 두 토막으로 나뉘어요.",
+    "빈칸 1과 2는 min의 두 번째 값을 이루는 두 토막이에요. 둘 다 처음의 length가 아니라 지금까지 고친 a에서 읽어요.",
+    "두 빈칸 모두 a의 한 칸이고 첨자 하나는 k예요. 빈칸 1은 i행, 빈칸 2는 j열에 있어요."
+  ],
+  "explain": "빈칸 1은 `a[i][k]`, 2는 `a[k][j]`예요. 두 토막을 `length`에서 읽으면 정점 하나만 거치는 길밖에 못 봐서, 3정점 예시는 맞아도 간선 셋을 지나는 Boston → NY → NO → LA를 놓쳐 LA가 INF로 남아요. 빈칸 2를 `a[j][k]`로 쓰면 j에서 k로 가는 반대 방향 비용을 더하게 되어 A^0의 (2,1) 칸이 7이 아니라 9가 돼요.",
+  "expect": "A^-1\n0 4 11\n6 0 2\n3 INF 0\nA^0\n0 4 11\n6 0 2\n3 7 0\nA^1\n0 4 6\n6 0 2\n3 7 0\nA^2\n0 4 6\n5 0 2\n3 7 0\nBOST 3350 3250 2450 1250 0 250 1150 1650\n"
+}

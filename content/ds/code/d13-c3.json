@@ -1,0 +1,25 @@
+{
+  "id": "d13-c3",
+  "title": "Prim: near 배열로 가장 싼 간선 고르기",
+  "draft": "강의자료(Lecture 13)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "Prim 알고리즘은 한쪽 끝만 TV 안에 있는 간선 가운데 가장 싼 것을 골라요. 간선을 모두 훑는 대신 TV 밖의 정점 x마다 `near[x]`, 곧 TV 안에서 x까지 가장 싸게 닿는 정점을 기억해 둬요. 그러면 후보 간선은 (near[x], x)뿐이라서 정점만 훑으면 돼요.",
+    "한 단계는 셋이에요. `c[near[x]][x]`가 가장 작은 v를 고르고, 간선 (near[v], v)를 T에 넣으며 v를 TV에 넣어요. 그다음 새로 들어온 v가 더 싸게 닿는 정점이 있으면 그 정점의 near를 v로 고쳐요. 이 마지막 일을 빼면 near가 시작 정점에 머물러서, 시작 정점과 바로 이어진 정점밖에 붙이지 못해요.",
+    "강의의 Program 6.7은 \"가장 싼 간선을 고른다\"고만 적은 의사 코드예요. 여기서는 슬라이드가 말한 near 배열로 그 한 줄을 구현했고, 그래프는 비용 행렬 c로 두었어요(간선이 없으면 INF)."
+  ],
+  "see": ["d13-07", "d13-08"],
+  "code": "#include <iostream>\nusing namespace std;\n\nconst int N = 7;\nconst int INF = 1000000;  // 간선이 없다\nint c[N][N];              // c[u][v]: 간선 (u,v)의 비용\n\nvoid addEdge(int u, int v, int w) { c[u][v] = c[v][u] = w; }\n\nvoid prim(int start) {\n  bool inTV[N] = {};\n  int near[N];  // TV 밖의 x마다: TV 안에서 x까지 가장 싸게 닿는 정점\n  inTV[start] = true;\n  for (int x = 0; x < N; x++) near[x] = start;\n  int cnt = 0, total = 0;\n  while (cnt < N - 1) {\n    int v = -1;  // TV 밖에서 가장 싸게 닿는 정점\n    for (int x = 0; x < N; x++)\n      if (!inTV[x] && c[near[x]][x] < INF && (v < 0 || {{b1}})) v = x;\n    if (v < 0) break;  // 한쪽 끝만 TV 안인 간선이 없다\n    int u = {{b2}};\n    inTV[v] = true;\n    cnt++;\n    total += c[u][v];\n    cout << \"add (\" << u << ',' << v << \") \" << c[u][v] << '\\n';\n    // 새로 들어온 v가 더 싸게 닿는 정점은 near를 v로 고친다\n    for (int x = 0; x < N; x++)\n      if (!inTV[x] && {{b3}}) near[x] = v;\n  }\n  if (cnt < N - 1) cout << \"no spanning tree\\n\";\n  else cout << \"total \" << total << '\\n';\n}\n\nint main() {\n  for (int i = 0; i < N; i++)\n    for (int j = 0; j < N; j++) c[i][j] = INF;\n  // Fig 6.22(a)\n  addEdge(0, 1, 28); addEdge(0, 5, 10); addEdge(1, 2, 16);\n  addEdge(1, 6, 14); addEdge(2, 3, 12); addEdge(3, 4, 22);\n  addEdge(3, 6, 18); addEdge(4, 5, 25); addEdge(4, 6, 24);\n  cout << \"start 0\\n\";  // 1부 Prim 그림(Fig 6.23)\n  prim(0);\n  cout << \"start 3\\n\";\n  prim(3);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: x가 지금의 v보다 싸게 닿는가", "chars": 32 },
+    "b2": { "label": "빈칸 2: 새 간선의 TV 쪽 끝", "chars": 10 },
+    "b3": { "label": "빈칸 3: v가 near[x]보다 싸게 닿는가", "chars": 26 }
+  },
+  "solution": { "b1": "c[near[x]][x] < c[near[v]][v]", "b2": "near[v]", "b3": "c[v][x] < c[near[x]][x]" },
+  "hints": [
+    "TV 밖의 정점 x를 트리에 붙이는 가장 싼 간선은 (near[x], x)이고, 그 비용은 c[near[x]][x]예요.",
+    "빈칸 1은 x와 지금까지 고른 v의 그 비용을 견줘요. 빈칸 2는 v를 트리에 이어 주는 TV 안의 정점이에요. 빈칸 3은 v를 거쳐 닿는 비용과 지금 near로 닿는 비용을 견줘요.",
+    "빈칸 1과 3은 둘 다 `c[□][□] < c[□][□]` 꼴이에요. 빈칸 3의 왼쪽은 새로 들어온 v에서 x로 가는 간선이에요."
+  ],
+  "explain": "빈칸 1은 `c[near[x]][x] < c[near[v]][v]`, 빈칸 2는 `near[v]`, 빈칸 3은 `c[v][x] < c[near[x]][x]`예요. 빈칸 3을 \"v와 이어져 있으면\"(`c[v][x] < INF`)으로 쓰면 near가 더 비싼 쪽으로 바뀔 수 있어요. 정점 3에서 시작하면 6이 들어온 뒤 4의 near가 3(22)에서 6(24)으로 바뀌어 (6,4) 24를 고르게 되는데, 바르게 하면 어디서 시작하든 총비용은 99예요.",
+  "expect": "start 0\nadd (0,5) 10\nadd (5,4) 25\nadd (4,3) 22\nadd (3,2) 12\nadd (2,1) 16\nadd (1,6) 14\ntotal 99\nstart 3\nadd (3,2) 12\nadd (2,1) 16\nadd (1,6) 14\nadd (3,4) 22\nadd (4,5) 25\nadd (5,0) 10\ntotal 99\n"
+}

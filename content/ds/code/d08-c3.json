@@ -1,0 +1,26 @@
+{
+  "id": "d08-c3",
+  "title": "합치기로 하는 삽입과 최솟값 삭제",
+  "draft": "강의자료(Lecture 8)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "삽입과 최솟값 삭제는 합치기를 불러서 해요. 삽입은 x 하나만 든 트리를 만들어 이 트리에 합치고, 최솟값 삭제는 루트를 떼어 낸 뒤 루트의 두 부분 트리를 합쳐요.",
+    "`MinUnion`은 두 트리가 비어 있지 않다고 보고 쓴 함수라서 `MinCombine(b)`가 빈 트리를 먼저 걸러요. 이 트리가 비었으면 b의 루트를 그대로 가져오고, b가 비었으면 할 일이 없어요. 끝나면 b의 루트를 비워요. 합친 결과는 **MinCombine을 부른 쪽** 트리에만 남아요.",
+    "슬라이드에는 Insert와 DeleteMin의 본문이 없어서 단계 설명대로 새로 썼어요. 최솟값 삭제는 두 부분 트리를 트리 객체 `l`, `r`에 담아 합쳐요."
+  ],
+  "see": ["d08-05"],
+  "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n  int shortest;\n};\n\n// 노드에 적어 둔 shortest. 외부 노드(nullptr)는 0\nint s(Node* x) { return x ? x->shortest : 0; }\n// 두 부분 트리 위에 노드를 만들고 shortest를 적는다\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r, 1 + min(s(l), s(r))}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (t->left || t->right) { cout << '('; shape(t->left); cout << ','; shape(t->right); cout << ')'; }\n}\n\n// a, b: 비어 있지 않은 두 최소 좌향 트리의 루트. 합친 트리의 루트를 돌려준다\nNode* MinUnion(Node* a, Node* b) {\n  if (a->key > b->key) swap(a, b);  // 루트가 작은 쪽이 a\n  if (a->right == nullptr) a->right = b;  // 오른쪽이 비면 b를 그대로 붙인다\n  else a->right = MinUnion(a->right, b);\n  if (s(a->left) < s(a->right)) swap(a->left, a->right);\n  a->shortest = s(a->right) + 1;\n  return a;\n}\n\nstruct MinLeftistTree {\n  Node* root = nullptr;\n  // b의 노드를 모두 이 트리로 옮기고 b는 빈 트리로 만든다\n  void MinCombine(MinLeftistTree& b) {\n    if ({{b1}}) root = b.root;\n    else if (b.root != nullptr) root = MinUnion(root, b.root);\n    b.root = nullptr;\n  }\n  void Insert(int x) {\n    MinLeftistTree one{make(x)};  // x 하나만 든 트리\n    {{b2}};\n  }\n  // 루트(최솟값)를 떼고 두 부분 트리를 합친다. 비어 있지 않을 때만 부른다\n  int DeleteMin() {\n    Node* old = root;\n    MinLeftistTree l{old->left}, r{old->right};\n    {{b3}};\n    root = {{b4}};\n    int x = old->key;\n    delete old;\n    return x;\n  }\n};\n\nint main() {\n  MinLeftistTree a{make(2, make(7, make(11, make(13))), make(50, make(80)))};\n  MinLeftistTree b{make(5, make(9, make(12, make(20), make(18))), make(8, make(10, make(15))))};\n  a.MinCombine(b);  // 1부 Figure 9.13 (a)와 (b)를 합친다\n  cout << \"combine \"; shape(a.root); cout << '\\n';\n  cout << \"delete \" << a.DeleteMin() << '\\n';\n  cout << \"after \"; shape(a.root); cout << '\\n';\n  a.Insert(2);\n  cout << \"insert 2 \"; shape(a.root); cout << '\\n';\n  cout << \"order\";  // 모두 지우면 작은 키부터 나온다\n  while (a.root) cout << ' ' << a.DeleteMin();\n  cout << '\\n';\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 이 트리가 비었는가", "chars": 18 },
+    "b2": { "label": "빈칸 2: 새 트리를 이 트리에 합치는 문장", "chars": 18 },
+    "b3": { "label": "빈칸 3: 두 부분 트리를 합치는 문장", "chars": 18 },
+    "b4": { "label": "빈칸 4: 합친 결과가 남은 곳", "chars": 9 }
+  },
+  "solution": { "b1": "root == nullptr", "b2": "MinCombine(one)", "b3": "l.MinCombine(r)", "b4": "l.root" },
+  "hints": [
+    "두 연산 모두 합치기 한 번으로 해요. 합친 결과는 MinCombine을 부른 쪽 트리에 남고, 넘겨준 트리는 빈 트리가 돼요.",
+    "빈칸 1은 MinUnion을 부를 수 없는 두 경우 가운데 하나예요(다른 하나는 바로 아랫줄이 걸러요). 빈칸 2와 3은 MinCombine을 부르는 문장, 빈칸 4는 빈칸 3에서 결과를 받은 트리의 루트예요.",
+    "빈칸 2와 3은 \"받는 트리.MinCombine(넘겨줄 트리)\" 꼴이에요. 받는 쪽이 이 트리 자신이면 앞부분을 적지 않아도 돼요."
+  ],
+  "explain": "빈칸 1은 `root == nullptr`, 빈칸 2는 `MinCombine(one)`이에요. 빈칸 3은 `l.MinCombine(r)`이고 결과가 l에 남으니 빈칸 4는 `l.root`예요. `r.root`는 합친 뒤 비어 있고, `old->left`는 오른쪽 부분 트리의 루트가 더 작을 때(8과 7을 합칠 때) 새 루트가 아니라서 키를 잃어요.",
+  "expect": "combine 2(5(8(10(15,-),50(80,-)),9(12(20,18),-)),7(11(13,-),-))\ndelete 2\nafter 5(8(10(15,-),50(80,-)),7(11(13,-),9(12(20,18),-)))\ninsert 2 2(5(8(10(15,-),50(80,-)),7(11(13,-),9(12(20,18),-))),-)\norder 2 5 7 8 9 10 11 12 13 15 18 20 50 80\n"
+}

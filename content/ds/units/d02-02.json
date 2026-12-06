@@ -1,0 +1,544 @@
+{
+  "id": "d02-02",
+  "title": "단일 연결 리스트: data와 link",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**단일 연결 리스트**(singly linked list)는 원소를 **노드**(node)에 하나씩 담고, 노드마다 다음 노드가 어디 있는지 적어 둬요. 노드는 원소를 담는 **data** 칸과 다음 노드를 가리키는 **link** 칸(포인터)으로 이뤄져요.",
+    "리스트가 `(a1, ..., an)`이면 ai의 노드는 a(i+1)의 노드를 가리켜요. 마지막 an의 노드는 가리킬 노드가 없어서 link에 **널**(null), 곧 0을 넣어요. 그리고 첫 노드가 어디 있는지 알려 주는 포인터 **first**가 따로 있어야 해요. 어느 노드도 첫 노드를 가리키지 않으니 first가 없으면 리스트의 시작을 찾을 수 없어요.",
+    "노드는 메모리에 차례로 붙어 있을 필요가 없어요. 이것을 **비순차 표현**(nonsequential representation)이라고 해요. 그림의 표처럼 칸 번호의 순서와 리스트의 순서가 달라도, first에서 출발해 link만 따라가면 리스트 순서대로 원소를 만나요. 표에서 `data[8]`은 BAT, `link[3]`은 4, `data[link[3]]`은 `data[4]`, 곧 EAT 값이에요.",
+    "메모리는 노드 하나에 data 1칸과 link 1칸이에요. 원소가 n개면 노드에 2n칸, first까지 2n + 1칸을 써요. 배열은 원소 하나에 1칸이니 **원소마다 link 칸이 하나 더 드는** 셈이에요. 그 대신 다음 단원에서 보듯 원소를 옮기지 않고 넣고 뺄 수 있어요."
+  ],
+  "viz": {
+    "title": "first부터 link 따라가기",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n): 원소 n개에 2n + 1칸",
+    "frames": [
+      {
+        "say": "칸 1~11에 노드가 흩어져 있어요. 빈칸은 지금 쓰지 않는 칸이에요. first = 8이라 리스트는 8번 칸에서 시작해요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" }
+        ],
+        "mem": { "struct": 15, "extra": 0, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸" }
+      },
+      {
+        "say": "first가 8이니 8번 칸부터 읽어요. data는 BAT, link는 3. 다음 노드는 3번 칸에 있어요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "now", "order": 1 },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "now" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "now" }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 1, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸. 추가 1칸은 지금 읽는 칸 번호" }
+      },
+      {
+        "say": "3번 칸: data는 CAT, link는 4. 다음 노드를 알려 주는 것은 칸 번호가 아니라 link예요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "now", "order": 2 },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4", "mark": "now" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 1, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸. 추가 1칸은 지금 읽는 칸 번호" }
+      },
+      {
+        "say": "4번 칸: data는 EAT, link는 9. 다음은 9번 칸이에요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "EAT", "idx": "4", "mark": "now", "order": 3 },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4", "mark": "done" },
+              { "text": "9", "mark": "now" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "done" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 1, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸. 추가 1칸은 지금 읽는 칸 번호" }
+      },
+      {
+        "say": "9번 칸: data는 FAT, link는 1. 다음 노드는 표의 맨 앞 1번 칸에 있어요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "EAT", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9", "mark": "now", "order": 4 },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4", "mark": "done" },
+              { "text": "9", "mark": "done" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "1", "mark": "now" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "done" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번", "mark": "done" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 1, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸. 추가 1칸은 지금 읽는 칸 번호" }
+      },
+      {
+        "say": "1번 칸: data는 HAT, link는 15. 15번 칸부터는 이 표 밖이라 보이지 않아요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1", "mark": "now", "order": 5 },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "EAT", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9", "mark": "done", "order": 4 },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15", "mark": "now" },
+              { "text": "" },
+              { "text": "4", "mark": "done" },
+              { "text": "9", "mark": "done" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "1", "mark": "done" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "done" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번", "mark": "done" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번", "mark": "done" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 1, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸. 추가 1칸은 지금 읽는 칸 번호" }
+      },
+      {
+        "say": "리스트의 끝은 7번 칸의 WAT 노드예요. link가 0(널)이라 더 갈 곳이 없어요. 11번 칸(VAT)의 link는 7이라 WAT 노드 바로 앞이에요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7", "mark": "now" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11", "mark": "now" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0", "mark": "now" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7", "mark": "now" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 0, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸" }
+      },
+      {
+        "say": "칸 번호를 빼고 순서만 그리면 first → BAT → CAT → … → WAT. 연결 리스트는 보통 이렇게 노드와 화살표로 그려요.",
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 0, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "first = 8에서 시작해 link를 따라갈 때 만나는 칸을 차례로 누르세요(표에 보이는 다섯 칸).",
+      "answer": ["data:7", "data:2", "data:3", "data:8", "data:0"],
+      "why": "8번(BAT)의 link가 3, 3번(CAT)의 link가 4, 4번(EAT)의 link가 9, 9번(FAT)의 link가 1이에요. 칸 번호 순서와는 상관없어요.",
+      "show": {
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "표에서 `data[link[4]]`의 값은?",
+      "choices": ["EAT", "FAT", "HAT", "CAT"],
+      "answer": 1,
+      "why": "`link[4]`는 9이고 `data[9]`는 FAT 값이에요. 4번 칸 노드의 다음 노드에 든 원소예요.",
+      "show": {
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "연결 리스트의 노드들은 메모리에서 리스트 순서대로 붙어 있어야 한다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "순서는 link가 알려 줘요. 표에서도 리스트 순서는 8 → 3 → 4 → 9 → 1번 칸으로 뛰어다녀요."
+    },
+    {
+      "kind": "number",
+      "prompt": "원소가 7개인 단일 연결 리스트는 first까지 모두 몇 칸을 쓰나요? (노드 1개 = data 1칸 + link 1칸)",
+      "answer": 15,
+      "why": "노드 7개 × 2칸 = 14칸에 first 1칸을 더해 15칸이에요. 같은 원소를 배열에 담으면 7칸이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "리스트의 마지막 노드는 어떻게 알아보나요?",
+      "choices": ["칸 번호가 가장 크다", "link가 0(널)이다", "data가 비어 있다", "first가 가리킨다"],
+      "answer": 1,
+      "why": "마지막 노드는 다음 노드가 없어서 link에 0을 넣어요. 칸 번호와 리스트 순서는 상관없어요. 표에서 끝은 7번 칸이에요."
+    }
+  ]
+}

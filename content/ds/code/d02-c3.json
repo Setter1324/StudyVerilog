@@ -1,0 +1,25 @@
+{
+  "id": "d02-c3",
+  "title": "노드 지우기: 앞 노드가 건너뛰게",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "노드 x를 지우려면 x의 **앞 노드** y가 필요해요. link는 다음 쪽으로만 나 있어서 x에서 거꾸로 갈 수 없으니, first부터 x를 옮겨 가면서 y가 x를 한 칸 뒤에서 따라오게 해요.",
+    "y가 있으면 y의 link가 x를 건너뛰고 x의 다음 노드를 가리키게 해요. x가 맨 앞 노드라서 y가 널이면 앞 노드가 없으니 first를 x의 다음 노드로 옮겨요. 링크를 다 고친 **다음에** `delete`로 x 노드를 돌려줘요. x의 link를 읽어야 하기 때문이에요.",
+    "강의의 Delete는 x와 y를 받아요. 여기서는 지울 값을 받아 x와 y를 직접 찾아요."
+  ],
+  "see": ["d02-04", "d02-06"],
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nstruct Node {\n  string data;\n  Node* link;\n};\n\n// v의 원소를 차례로 담은 리스트. 뒤 원소부터 만들어 앞에 단다\nNode* build(const vector<string>& v) {\n  Node* first = nullptr;\n  for (int i = (int)v.size() - 1; i >= 0; i--) first = new Node{v[i], first};\n  return first;\n}\n\n// p부터 link를 따라가며 적는다. 고리가 생긴 오답도 멈추게 12개까지만\nvoid items(Node* p) {\n  for (int n = 0; p != nullptr && n < 12; p = p->link, n++) cout << ' ' << p->data;\n  if (p != nullptr) cout << \" ...\";\n}\nvoid print(const string& name, Node* first) {\n  cout << name << ':';\n  items(first);\n  cout << '\\n';\n}\n\n// data가 v인 첫 노드 x를 지운다. y는 x를 한 칸 뒤에서 따라온다\nvoid removeNode(Node*& first, const string& v) {\n  Node* y = nullptr;\n  Node* x = first;\n  while (x != nullptr && x->data != v) {\n    {{b1}};\n    x = x->link;\n  }\n  if (x == nullptr) return;  // v가 없다\n  if (y == nullptr) {{b2}};  // x가 맨 앞 노드다\n  else {{b3}};\n  delete x;  // link를 고친 다음에 돌려준다\n}\n\nint main() {\n  Node* first = build({\"BAT\", \"CAT\", \"EAT\", \"FAT\", \"GAT\", \"HAT\"});\n  print(\"start\", first);\n  removeNode(first, \"GAT\");\n  print(\"remove GAT\", first);\n  removeNode(first, \"BAT\");\n  print(\"remove BAT\", first);\n  removeNode(first, \"HAT\");\n  print(\"remove HAT\", first);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: y가 따라오게 하기", "chars": 8 },
+    "b2": { "label": "빈칸 2: 맨 앞 노드를 지울 때 바꿀 포인터", "chars": 20 },
+    "b3": { "label": "빈칸 3: 앞 노드가 x를 건너뛰게 하기", "chars": 20 }
+  },
+  "solution": { "b1": "y = x", "b2": "first = x->link", "b3": "y->link = x->link" },
+  "hints": [
+    "y는 x 바로 앞 노드예요. x가 다음으로 떠나기 전에 y가 x의 자리로 와야 해요. 지울 때는 x 앞의 포인터가 x의 다음 노드를 가리키면 돼요.",
+    "빈칸 1은 x를 옮기는 줄 바로 앞이에요. 빈칸 2는 앞 노드가 없을 때라 first를, 빈칸 3은 y 노드의 link를 바꿔요.",
+    "빈칸 1은 y에 x를 넣는 대입이에요. 빈칸 2와 3은 오른쪽이 같아요. 둘 다 x의 다음 노드 주소를 넣어요."
+  ],
+  "explain": "빈칸 1은 `y = x`, 빈칸 2는 `first = x->link`, 빈칸 3은 `y->link = x->link`예요. 빈칸 1을 잊으면 y가 늘 널이라 GAT 노드를 지울 때도 first가 HAT 노드로 옮겨 가서 BAT 노드부터 FAT 노드까지를 잃어요. BAT 노드를 지우면 1부처럼 first가 CAT 노드로 옮겨 가요.",
+  "expect": "start: BAT CAT EAT FAT GAT HAT\nremove GAT: BAT CAT EAT FAT HAT\nremove BAT: CAT EAT FAT HAT\nremove HAT: CAT EAT FAT\n"
+}

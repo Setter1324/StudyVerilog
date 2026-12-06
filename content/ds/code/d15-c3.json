@@ -1,0 +1,25 @@
+{
+  "id": "d15-c3",
+  "title": "선형 탐사 탐색: 살펴본 버킷 세기",
+  "draft": "강의자료(Lecture 15)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "탐색도 홈 버킷에서 시작해 옆으로 가요. 멈추는 경우는 둘이에요. 찾는 키를 만났을 때, 그리고 빈 버킷을 만났을 때예요. 빈 버킷이 나오면 그 키는 표에 없어요. 있었다면 넣을 때 늦어도 그 빈 버킷에는 들어갔을 테니까요.",
+    "살펴본 버킷 수는 홈 버킷부터 세요. 홈 버킷에서 바로 찾으면 1이에요. 없는 키를 찾을 때는 마지막에 본 빈 버킷까지 세요.",
+    "강의의 Get은 찾은 쌍의 포인터나 0을 돌려줘요. 여기서는 칸 번호나 -1을 돌려주고, 살펴본 버킷 수를 함께 세요."
+  ],
+  "see": ["d15-07"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nconst int B = 26;  // 버킷 26개, 버킷마다 슬롯 1개\nstring ht[B];      // 빈 문자열이면 빈 버킷\n\nint h(const string& k) { return k[0] - 'a'; }  // 첫 글자 해시\n\n// 앞 단원의 선형 탐사 삽입(이 예에서는 표가 가득 차지 않는다)\nvoid insert(const string& k) {\n  int j = h(k);\n  while (ht[j] != \"\") j = (j + 1) % B;\n  ht[j] = k;\n}\n\n// k가 있는 칸의 번호, 없으면 -1. probes에 살펴본 버킷 수를 센다\nint get(const string& k, int& probes) {\n  int i = h(k);  // 홈 버킷\n  int j = i;\n  probes = {{b1}};\n  while ({{b2}}) {\n    j = (j + 1) % B;\n    if (j == i) return -1;  // 한 바퀴 돌았다\n    probes++;\n  }\n  return {{b3}};\n}\n\nint main() {\n  // 1부 \"선형 탐사의 탐색과 평균 비교 횟수\"와 같은 순서로 넣는다\n  string ids[] = {\"acos\", \"atoi\", \"char\", \"define\", \"exp\", \"ceil\", \"cos\", \"float\", \"atol\", \"floor\", \"ctime\"};\n  for (const string& k : ids) insert(k);\n  int total = 0, probes;\n  for (const string& k : ids) {\n    int at = get(k, probes);\n    cout << k << \" at \" << at << \", probes \" << probes << '\\n';\n    total += probes;\n  }\n  cout << \"total \" << total << '\\n';\n  int at = get(\"clock\", probes);\n  cout << \"clock at \" << at << \", probes \" << probes << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 처음에 살펴본 버킷 수", "chars": 3 },
+    "b2": { "label": "빈칸 2: 옆 칸으로 계속 갈 조건", "chars": 27 },
+    "b3": { "label": "빈칸 3: 돌려줄 칸 번호", "chars": 21 }
+  },
+  "solution": { "b1": "1", "b2": "ht[j] != \"\" && ht[j] != k", "b3": "ht[j] == k ? j : -1" },
+  "hints": [
+    "탐색은 찾는 키나 빈 버킷을 만나면 멈춰요. 홈 버킷도 살펴본 버킷이에요.",
+    "빈칸 1은 반복문에 들어가기 전, 홈 버킷 하나를 본 상태예요. 빈칸 2는 계속 갈 조건이라 멈출 조건 둘을 모두 뒤집어 이어요. 빈칸 3에 올 때 ht[j]는 k이거나 빈 버킷이에요.",
+    "빈칸 2는 `ht[j] != ...` 두 개를 &&로 이은 꼴이에요. 빈칸 3은 조건 연산자 `? :`로 j와 -1 가운데 하나를 골라요."
+  ],
+  "explain": "빈칸은 차례로 `1`, `ht[j] != \"\" && ht[j] != k`, `ht[j] == k ? j : -1`이에요. 11개를 찾으면 1부의 표처럼 1, 2, 1, 1, 1, 4, 5, 3, 9, 5, 9칸, 합계 41칸이에요. 빈칸 2에서 빈 버킷 조건을 빼면 없는 키 clock이 26칸을 다 돌고, 빈칸 3에 j만 쓰면 빈 버킷 11을 clock의 자리로 알려 줘요.",
+  "expect": "acos at 0, probes 1\natoi at 1, probes 2\nchar at 2, probes 1\ndefine at 3, probes 1\nexp at 4, probes 1\nceil at 5, probes 4\ncos at 6, probes 5\nfloat at 7, probes 3\natol at 8, probes 9\nfloor at 9, probes 5\nctime at 10, probes 9\ntotal 41\nclock at -1, probes 10\n"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "d02-c5",
+  "title": "리스트 뒤집기: 포인터 p, q, r",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "뒤집기는 값을 옮기지 않고 노드마다 link의 방향만 거꾸로 바꿔요. p는 아직 뒤집지 않은 쪽의 첫 노드, q는 뒤집은 쪽의 첫 노드예요. q는 p를, r은 q를 한 칸 뒤에서 따라와요. 처음에 p는 first, q는 널이에요.",
+    "한 번 돌 때 r을 q 자리로, q를 p 자리로 옮긴 다음, **p를 먼저 다음 노드로 보내고** 나서 q의 link를 r로 바꿔요. 이때 q와 p는 같은 노드라서, q의 link를 먼저 바꾸면 원래 다음 노드로 가는 길이 사라져요. p가 널이 되면 q가 원래의 마지막 노드이니 first를 q로 바꿔요.",
+    "코드는 한 번 돌 때마다 뒤집은 쪽(q부터)과 남은 쪽(p부터)을 한 줄에 적어요. 1부 그림의 단계와 견줘 보세요."
+  ],
+  "see": ["d02-09"],
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nstruct Node {\n  string data;\n  Node* link;\n};\n\n// v의 원소를 차례로 담은 리스트. 뒤 원소부터 만들어 앞에 단다\nNode* build(const vector<string>& v) {\n  Node* first = nullptr;\n  for (int i = (int)v.size() - 1; i >= 0; i--) first = new Node{v[i], first};\n  return first;\n}\n\n// p부터 link를 따라가며 적는다. 고리가 생긴 오답도 멈추게 12개까지만\nvoid items(Node* p) {\n  for (int n = 0; p != nullptr && n < 12; p = p->link, n++) cout << ' ' << p->data;\n  if (p != nullptr) cout << \" ...\";\n}\nvoid print(const string& name, Node* first) {\n  cout << name << ':';\n  items(first);\n  cout << '\\n';\n}\n\n// 리스트를 뒤집는다. q는 p를, r은 q를 한 칸 뒤에서 따라온다\nvoid invert(Node*& first) {\n  Node* p = first;\n  Node* q = nullptr;\n  while (p != nullptr) {\n    Node* r = q;\n    q = p;\n    {{b1}};\n    {{b2}};\n    cout << \"q:\";  // 뒤집은 쪽\n    items(q);\n    cout << \"  |  p:\";  // 남은 쪽\n    items(p);\n    cout << '\\n';\n  }\n  {{b3}};\n}\n\nint main() {\n  Node* first = build({\"A\", \"B\", \"C\", \"D\"});\n  print(\"start\", first);\n  invert(first);\n  print(\"invert\", first);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 한 번 돌 때 하는 첫 대입", "chars": 14 },
+    "b2": { "label": "빈칸 2: 한 번 돌 때 하는 둘째 대입", "chars": 14 },
+    "b3": { "label": "빈칸 3: 반복이 끝난 뒤 새 첫 노드", "chars": 12 }
+  },
+  "solution": { "b1": "p = p->link", "b2": "q->link = r", "b3": "first = q" },
+  "hints": [
+    "빈칸 1 바로 앞에서 q가 p와 같은 노드를 가리키게 됐어요. 이 노드의 link를 바꾸기 전에 p가 그 link를 따라 먼저 떠나야 해요.",
+    "빈칸 1과 2는 p를 옮기는 줄과 q 노드의 link를 바꾸는 줄이에요. 빈칸 3은 반복이 끝난 뒤 first를 고치는 줄이에요.",
+    "빈칸 1은 p에 p의 다음 노드를, 빈칸 2는 q의 link에 q를 따라오던 노드를 넣어요. 빈칸 3에서 p는 이미 널이니 다른 포인터를 first에 넣어요."
+  ],
+  "explain": "빈칸 1은 `p = p->link`, 빈칸 2는 `q->link = r`, 빈칸 3은 `first = q`예요. 두 줄을 바꿔 쓰면 A 노드의 link가 먼저 널이 되고 p가 그 널을 따라가서, 반복이 한 번에 끝나고 B, C, D 노드를 잃어요. 바르게 쓰면 1부처럼 네 번 돌아 D → C → B → A가 돼요.",
+  "expect": "start: A B C D\nq: A  |  p: B C D\nq: B A  |  p: C D\nq: C B A  |  p: D\nq: D C B A  |  p:\ninvert: D C B A\n"
+}

@@ -1,0 +1,334 @@
+{
+  "id": "d08-01",
+  "title": "확장 이진 트리와 shortest(x)",
+  "draft": "강의자료(Lecture 8)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이진 트리에서 자식이 없는 자리, 곧 비어 있는 부분 트리마다 **외부 노드**(external node)를 하나씩 달아 그린 것을 **확장 이진 트리**(extended binary tree)라고 해요. 원래 있던 노드는 **내부 노드**(internal node)라고 불러요. 그림에서는 외부 노드를 네모(□)로 그려요.",
+    "외부 노드는 실제로 만드는 노드가 아니에요. 코드에서는 그 자리의 자식 포인터가 NULL일 뿐이라 메모리를 쓰지 않아요. 그래도 그려 두면 \"빈 자리까지 몇 걸음인가\"를 말하기 쉬워져요.",
+    "노드 x의 **shortest(x)**는 x에서 외부 노드까지 가는 가장 짧은 경로의 길이예요. x가 외부 노드면 `shortest(x) = 0`이고, 아니면 `shortest(x) = 1 + min(shortest(왼쪽 자식), shortest(오른쪽 자식))`이에요.",
+    "자식의 값을 알아야 부모를 구할 수 있으니 **아래에서부터** 구해요. 잎은 두 자식이 모두 외부 노드라 1이에요. 자식이 하나뿐인 노드도 빈 쪽이 외부 노드(0)라서 반대쪽이 아무리 깊어도 1이에요. shortest는 깊이가 아니라 **가장 가까운 빈 자리**까지의 거리이기 때문이에요.",
+    "다음 단원의 좌향 트리는 이 값으로 정의하고, 노드마다 shortest 칸을 두어 적어 둬요."
+  ],
+  "viz": {
+    "title": "shortest를 아래에서부터 구하기",
+    "unit": "좌향 트리 노드 1개 = 4칸(data, 왼쪽 자식, 오른쪽 자식, shortest). 외부 노드는 NULL 포인터라 0칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "Figure 9.12 (a)의 이진 트리예요. 자식이 없는 빈 자리가 곳곳에 있어요.",
+        "nodes": [
+          { "id": "D", "at": [0.9, 2], "text": "D" },
+          { "id": "B", "at": [2.7, 1], "text": "B" },
+          { "id": "E", "at": [4.5, 2], "text": "E" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "C", "at": [8.1, 1], "text": "C" },
+          { "id": "F", "at": [9.9, 2], "text": "F" }
+        ],
+        "edges": [
+          { "from": "B", "to": "D" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "빈 자리마다 외부 노드 □를 달면 확장 이진 트리예요. 원래 노드 6개는 내부 노드, □ 7개는 외부 노드예요.",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "mark": "dim" },
+          { "id": "C", "at": [8.1, 1], "text": "C" },
+          { "id": "xFl", "at": [9, 3], "text": "□", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl", "mark": "dim" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "외부 노드의 shortest는 0이에요. 이미 외부 노드에 와 있으니 더 갈 길이 없어요.",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "C", "at": [8.1, 1], "text": "C" },
+          { "id": "xFl", "at": [9, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl", "mark": "dim" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "잎 D, E, F는 두 자식이 모두 외부 노드예요. 1 + min(0, 0) = 1.",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D", "sub": "s=1", "mark": "now" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E", "sub": "s=1", "mark": "now" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "C", "at": [8.1, 1], "text": "C" },
+          { "id": "xFl", "at": [9, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F", "sub": "s=1", "mark": "now" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl", "mark": "dim" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "C: 1 + min(외부 노드 0, F의 1) = 1. 아래에 F가 있어도 왼쪽 빈 자리까지 한 걸음이면 끝나요.",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D", "sub": "s=1", "mark": "done" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E", "sub": "s=1", "mark": "done" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "C", "at": [8.1, 1], "text": "C", "sub": "s=1", "mark": "now" },
+          { "id": "xFl", "at": [9, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F", "sub": "s=1", "mark": "done" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl", "mark": "dim" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "B: 1 + min(D의 1, E의 1) = 2.",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D", "sub": "s=1", "mark": "done" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B", "sub": "s=2", "mark": "now" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E", "sub": "s=1", "mark": "done" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A" },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "C", "at": [8.1, 1], "text": "C", "sub": "s=1", "mark": "done" },
+          { "id": "xFl", "at": [9, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F", "sub": "s=1", "mark": "done" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl", "mark": "dim" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "A: 1 + min(B의 2, C의 1) = 2. A에서 가장 가까운 외부 노드는 C의 왼쪽 자리예요(두 걸음).",
+        "nodes": [
+          { "id": "xDl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "D", "at": [0.9, 2], "text": "D", "sub": "s=1", "mark": "done" },
+          { "id": "xDr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "B", "at": [2.7, 1], "text": "B", "sub": "s=2", "mark": "done" },
+          { "id": "xEl", "at": [3.6, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "E", "at": [4.5, 2], "text": "E", "sub": "s=1", "mark": "done" },
+          { "id": "xEr", "at": [5.4, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "A", "at": [6.3, 0], "text": "A", "sub": "s=2", "mark": "now", "order": 1 },
+          { "id": "xCl", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "now" },
+          { "id": "C", "at": [8.1, 1], "text": "C", "sub": "s=1", "mark": "now", "order": 2 },
+          { "id": "xFl", "at": [9, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "F", "at": [9.9, 2], "text": "F", "sub": "s=1", "mark": "done" },
+          { "id": "xFr", "at": [10.8, 3], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "D", "to": "xDl", "mark": "dim" },
+          { "from": "D", "to": "xDr", "mark": "dim" },
+          { "from": "B", "to": "D" },
+          { "from": "E", "to": "xEl", "mark": "dim" },
+          { "from": "E", "to": "xEr", "mark": "dim" },
+          { "from": "B", "to": "E" },
+          { "from": "A", "to": "B" },
+          { "from": "C", "to": "xCl" },
+          { "from": "F", "to": "xFl", "mark": "dim" },
+          { "from": "F", "to": "xFr", "mark": "dim" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" }
+        ],
+        "mem": { "struct": 24, "extra": 0, "note": "내부 노드 6개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      },
+      {
+        "say": "(b)도 같은 방법이에요. 잎 J와 I는 1, H는 오른쪽이 외부 노드라 1, G는 1 + min(1, 1) = 2.",
+        "nodes": [
+          { "id": "xJl", "at": [0, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "J", "at": [0.9, 2], "text": "J", "sub": "s=1", "mark": "done" },
+          { "id": "xJr", "at": [1.8, 3], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "H", "at": [2.7, 1], "text": "H", "sub": "s=1", "mark": "done" },
+          { "id": "xHr", "at": [3.6, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "G", "at": [4.5, 0], "text": "G", "sub": "s=2", "mark": "done" },
+          { "id": "xIl", "at": [5.4, 2], "text": "□", "sub": "s=0", "mark": "dim" },
+          { "id": "I", "at": [6.3, 1], "text": "I", "sub": "s=1", "mark": "done" },
+          { "id": "xIr", "at": [7.2, 2], "text": "□", "sub": "s=0", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "J", "to": "xJl", "mark": "dim" },
+          { "from": "J", "to": "xJr", "mark": "dim" },
+          { "from": "H", "to": "J" },
+          { "from": "H", "to": "xHr", "mark": "dim" },
+          { "from": "G", "to": "H" },
+          { "from": "I", "to": "xIl", "mark": "dim" },
+          { "from": "I", "to": "xIr", "mark": "dim" },
+          { "from": "G", "to": "I" }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "내부 노드 4개 × 4칸. 외부 노드는 NULL 포인터라 0칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "shortest(x)는 무엇인가요?",
+      "choices": ["x에서 외부 노드까지 가는 가장 짧은 경로의 길이", "x에서 가장 깊은 잎까지의 길이", "x를 루트로 하는 부분 트리의 노드 수", "루트에서 x까지의 거리"],
+      "answer": 0,
+      "why": "외부 노드면 0, 아니면 1 + 두 자식 shortest 가운데 작은 값이에요. 가장 가까운 빈 자리까지의 거리예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림에서 노드 9의 shortest는?",
+      "answer": 1,
+      "why": "9의 왼쪽(12)은 2지만 오른쪽이 비어 외부 노드(0)예요. 1 + min(2, 0) = 1.",
+      "show": {
+        "nodes": [
+          { "id": "20", "at": [0, 3], "text": "20" },
+          { "id": "12", "at": [1, 2], "text": "12" },
+          { "id": "18", "at": [2, 3], "text": "18" },
+          { "id": "9", "at": [3, 1], "text": "9" },
+          { "id": "5", "at": [4, 0], "text": "5" },
+          { "id": "15", "at": [5, 3], "text": "15" },
+          { "id": "10", "at": [6, 2], "text": "10" },
+          { "id": "8", "at": [7, 1], "text": "8" }
+        ],
+        "edges": [
+          { "from": "12", "to": "20" },
+          { "from": "12", "to": "18" },
+          { "from": "9", "to": "12" },
+          { "from": "5", "to": "9" },
+          { "from": "10", "to": "15" },
+          { "from": "8", "to": "10" },
+          { "from": "5", "to": "8" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 이진 트리를 확장 이진 트리로 만들면 외부 노드는 몇 개 생기나요?",
+      "answer": 7,
+      "why": "잎 13과 80은 두 자리가 다 비어 2개씩, 7, 11, 50은 오른쪽 자리가 비어 1개씩이에요. 4 + 3 = 7개.",
+      "show": {
+        "nodes": [
+          { "id": "13", "at": [0, 3], "text": "13" },
+          { "id": "11", "at": [1, 2], "text": "11" },
+          { "id": "7", "at": [2, 1], "text": "7" },
+          { "id": "2", "at": [3, 0], "text": "2" },
+          { "id": "80", "at": [4, 2], "text": "80" },
+          { "id": "50", "at": [5, 1], "text": "50" }
+        ],
+        "edges": [
+          { "from": "11", "to": "13" },
+          { "from": "7", "to": "11" },
+          { "from": "2", "to": "7" },
+          { "from": "50", "to": "80" },
+          { "from": "2", "to": "50" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "확장 이진 트리의 외부 노드도 내부 노드처럼 메모리에 노드 하나씩을 차지한다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "외부 노드는 그림에서만 그리는 자리예요. 실제로는 그 자리의 자식 포인터가 NULL이라 노드를 만들지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "왼쪽 자식만 있고 오른쪽 자식이 없는 노드의 shortest는?",
+      "choices": ["왼쪽 부분 트리가 어떻든 1", "왼쪽 자식의 shortest + 1", "왼쪽 부분 트리의 높이 + 1", "0"],
+      "answer": 0,
+      "why": "오른쪽 빈 자리가 외부 노드(0)라서 1 + min(왼쪽, 0) = 1이에요. 왼쪽이 깊어도 바뀌지 않아요."
+    }
+  ]
+}

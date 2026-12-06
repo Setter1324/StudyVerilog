@@ -1,0 +1,26 @@
+{
+  "id": "d01-c1",
+  "title": "배열 스택: top 하나로 넣고 빼기",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "배열 스택은 배열 `stack`과 정수 `top`, `capacity`만으로 돌아가요. `top`은 top 원소가 든 칸의 번호라서, 원소가 n개면 `top`은 n − 1이에요. 그래서 빈 스택의 `top`은 -1이고, 마지막 칸까지 찬 스택의 `top`은 `capacity - 1`이에요.",
+    "Push는 `top`을 **먼저** 1 올린 다음 그 칸에 넣고, Pop은 top 칸의 원소를 **먼저** 읽은 다음 `top`을 1 내려요. 배열 첨자 안에 증감 연산자를 쓰면 이 순서를 식 하나로 쓸 수 있어요. 연산자를 앞에 붙이면 바꾼 뒤의 값을, 뒤에 붙이면 바꾸기 전의 값을 첨자로 써요.",
+    "강의 코드는 빈 스택에서 Top이나 Pop을 부르면 예외를 던지지만, 여기서는 예외를 쓸 수 없어서 성공했는지를 `bool`로 돌려주고 꺼낸 원소는 참조 `x`에 담아요. 꽉 찬 스택은 아직 늘리지 않고 Push가 `false`를 돌려줘요. 늘리는 것은 다음 단원에서 해요."
+  ],
+  "see": ["d01-03"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\n// 배열 하나와 top으로 만든 스택. 원소는 0번 칸부터 쌓인다\nclass Stack {\n  char* stack;\n  int top;       // top 원소가 든 칸의 번호. 비었으면 -1\n  int capacity;  // 배열의 칸 수\n\npublic:\n  Stack(int stackCapacity) : capacity(stackCapacity) {\n    stack = new char[capacity];\n    top = -1;\n  }\n  ~Stack() { delete[] stack; }\n\n  bool IsEmpty() const { return {{b1}}; }\n  bool IsFull() const { return {{b2}}; }\n\n  // 꽉 찼으면 넣지 않고 false를 돌려준다\n  bool Push(char x) {\n    if (IsFull()) return false;\n    stack[{{b3}}] = x;\n    return true;\n  }\n\n  // 비었으면 false. 아니면 top 원소를 x에 담고 지운다\n  bool Pop(char& x) {\n    if (IsEmpty()) return false;\n    x = stack[{{b4}}];\n    return true;\n  }\n\n  // 비었으면 false. 아니면 top 원소를 x에 담는다(지우지 않는다)\n  bool Top(char& x) const {\n    if (IsEmpty()) return false;\n    x = stack[top];\n    return true;\n  }\n};\n\nint main() {\n  Stack s(5);  // 1부 그림처럼 용량 5\n  cout << boolalpha << \"empty \" << s.IsEmpty() << '\\n';\n  for (char c : string(\"ABCDEF\")) cout << \"push \" << c << (s.Push(c) ? \" ok\" : \" full\") << '\\n';\n  char x;\n  if (s.Top(x)) cout << \"top \" << x << '\\n';\n  while (s.Pop(x)) cout << \"pop \" << x << '\\n';\n  cout << \"empty \" << s.IsEmpty() << \", pop \" << s.Pop(x) << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 비었는지 보는 조건", "chars": 12 },
+    "b2": { "label": "빈칸 2: 꽉 찼는지 보는 조건", "chars": 22 },
+    "b3": { "label": "빈칸 3: 새 원소를 넣을 칸", "chars": 7 },
+    "b4": { "label": "빈칸 4: 원소를 꺼낼 칸", "chars": 7 }
+  },
+  "solution": { "b1": "top == -1", "b2": "top == capacity - 1", "b3": "++top", "b4": "top--" },
+  "hints": [
+    "`top`은 top 원소가 든 칸의 번호예요. 원소가 n개면 0번부터 n − 1번 칸까지 차 있어요.",
+    "빈칸 1과 2는 원소가 0개일 때와 capacity개일 때의 `top`과 견줘요. 빈칸 3과 4는 배열 첨자 안에서 `top`을 바꾸며 칸을 고르는 곳이에요.",
+    "빈칸 3은 올린 **뒤의** 값으로 칸을 고르니 `++`를 `top` 앞에 붙여요. 빈칸 4는 내리기 **전의** 값으로 칸을 고르니 `--`를 `top` 뒤에 붙여요."
+  ],
+  "explain": "빈 스택은 `top == -1`, 꽉 찬 스택은 `top == capacity - 1`이에요. Push는 `stack[++top]`으로 올린 뒤의 칸에 넣고, Pop은 `stack[top--]`로 내리기 전의 칸에서 꺼내요. 빈칸 4를 `--top`으로 쓰면 E가 아니라 D부터 나오고, 빈칸 3을 `top++`로 쓰면 첫 원소가 배열 밖 -1번 칸에 들어가요. 빈칸 2를 `top == capacity`로 쓰면 다섯 칸짜리 배열에 F까지 넣으려 해요.",
+  "expect": "empty true\npush A ok\npush B ok\npush C ok\npush D ok\npush E ok\npush F full\ntop E\npop E\npop D\npop C\npop B\npop A\nempty true, pop false\n"
+}

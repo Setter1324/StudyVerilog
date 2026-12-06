@@ -1,0 +1,31 @@
+{
+  "id": "d08-c1",
+  "title": "shortest 구하기와 좌향 트리 검사",
+  "draft": "강의자료(Lecture 8)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "shortest(x)는 정의를 그대로 재귀로 옮기면 돼요. 외부 노드는 코드에서 `nullptr`이라 끝 조건이 `x == nullptr`이에요. 내부 노드는 두 자식의 shortest 가운데 **작은 쪽**에 1을 더해요. 큰 쪽에 1을 더하는 높이와 헷갈리지 않게 해요.",
+    "좌향 트리 검사는 **모든 노드**에서 `shortest(왼쪽) ≥ shortest(오른쪽)`인지 봐요. 이 노드에서 조건이 깨졌으면 바로 false이고, 아니면 왼쪽과 오른쪽 부분 트리도 모두 좌향 트리여야 해요.",
+    "여기서는 정의를 확인하려고 shortest를 노드에 적어 두지 않고 매번 다시 세요. 강의의 노드처럼 shortest 칸에 적어 두고 고치는 것은 다음 단원(합치기)에서 해요."
+  ],
+  "see": ["d08-01", "d08-02"],
+  "code": "#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Node {\n  string key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(string k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// x에서 가장 가까운 외부 노드까지의 거리. 외부 노드는 nullptr이다\nint shortest(Node* x) {\n  if (x == nullptr) return {{b1}};\n  return 1 + {{b2}};\n}\n\n// 모든 내부 노드에서 shortest(왼쪽) >= shortest(오른쪽)인가\nbool leftist(Node* x) {\n  if (x == nullptr) return true;\n  if ({{b3}}) return false;  // 이 노드에서 조건이 깨졌다\n  return {{b4}};\n}\n\n// 전위 순서로 키=shortest\nvoid pre(Node* x) {\n  if (!x) return;\n  cout << ' ' << x->key << '=' << shortest(x);\n  pre(x->left);\n  pre(x->right);\n}\n\nvoid show(string name, Node* t) {\n  cout << name << ':';\n  pre(t);\n  cout << \" | leftist \" << (leftist(t) ? \"yes\" : \"no\") << '\\n';\n}\n\nint main() {\n  // 1부 Figure 9.12 (a), (b)\n  show(\"9.12a\", make(\"A\", make(\"B\", make(\"D\"), make(\"E\")), make(\"C\", nullptr, make(\"F\"))));\n  show(\"9.12b\", make(\"G\", make(\"H\", make(\"J\")), make(\"I\")));\n  // (b)에서 J를 H의 오른쪽 자식으로 옮긴 트리\n  show(\"9.12b'\", make(\"G\", make(\"H\", nullptr, make(\"J\")), make(\"I\")));\n  // 1부 Figure 9.13 (a), (b): 최소 좌향 트리\n  show(\"9.13a\", make(\"2\", make(\"7\", make(\"11\", make(\"13\"))), make(\"50\", make(\"80\"))));\n  show(\"9.13b\", make(\"5\", make(\"9\", make(\"12\", make(\"20\"), make(\"18\"))), make(\"8\", make(\"10\", make(\"15\")))));\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 외부 노드의 shortest", "chars": 3 },
+    "b2": { "label": "빈칸 2: 1에 더할 값", "chars": 46 },
+    "b3": { "label": "빈칸 3: 이 노드에서 좌향 조건이 깨지는 경우", "chars": 42 },
+    "b4": { "label": "빈칸 4: 두 부분 트리도 좌향 트리인가", "chars": 40 }
+  },
+  "solution": {
+    "b1": "0",
+    "b2": "min(shortest(x->left), shortest(x->right))",
+    "b3": "shortest(x->left) < shortest(x->right)",
+    "b4": "leftist(x->left) && leftist(x->right)"
+  },
+  "hints": [
+    "shortest는 가장 가까운 외부 노드까지의 거리예요. 외부 노드는 이미 도착한 자리이고, 내부 노드는 두 자식 가운데 가까운 쪽으로 한 걸음 가요.",
+    "빈칸 1과 2는 shortest의 정의 두 줄이에요. 빈칸 3은 조건 `왼쪽 ≥ 오른쪽`이 깨진 경우, 빈칸 4는 아래 노드들을 검사하는 재귀 호출이에요.",
+    "빈칸 2는 min에 두 자식의 shortest를 넘겨요. 빈칸 3은 조건을 뒤집은 비교이고 같은 값은 괜찮아요. 빈칸 4는 두 재귀 호출을 &&로 묶어요."
+  ],
+  "explain": "빈칸 1은 `0`, 빈칸 2는 `min(shortest(x->left), shortest(x->right))`예요. max를 쓰면 높이가 나와 A가 3이 되고, 같은 값은 조건을 지키므로 빈칸 3에 `<=`를 쓰면 9.12b의 G(왼쪽 1, 오른쪽 1)를 잘못 걸러요. 빈칸 4는 `leftist(x->left) && leftist(x->right)`로, 루트만 보면 9.12a의 C를, 오른쪽만 보면 9.12b'의 H를 놓쳐요.",
+  "expect": "9.12a: A=2 B=2 D=1 E=1 C=1 F=1 | leftist no\n9.12b: G=2 H=1 J=1 I=1 | leftist yes\n9.12b': G=2 H=1 J=1 I=1 | leftist no\n9.13a: 2=2 7=1 11=1 13=1 50=1 80=1 | leftist yes\n9.13b: 5=2 9=1 12=2 20=1 18=1 8=1 10=1 15=1 | leftist yes\n"
+}

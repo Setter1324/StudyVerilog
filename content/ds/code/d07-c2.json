@@ -1,0 +1,26 @@
+{
+  "id": "d07-c2",
+  "title": "삽입, 최솟값 찾기, 합치기: 루트 리스트만 고치기",
+  "draft": "강의자료(Lecture 7)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "힙 객체는 포인터 `min` 하나뿐이에요. 최솟값은 늘 어느 루트에 있고 min이 그 루트를 가리키니, 최솟값 찾기는 `min->data`를 읽기만 해요.",
+    "삽입은 새 노드 하나짜리 트리를 `AddRoot`로 루트 리스트에 끼우는 일이에요. 단일 연결 원형 리스트에는 min **바로 다음**에 끼우는 것이 가장 쉬워요. 새 노드의 link가 min의 다음을 가리키게 한 뒤에 min의 link를 새 노드로 바꿔요. 순서를 바꾸면 min 다음에 있던 루트들을 잃어요. 끼운 다음 새 키가 더 작으면 min을 옮겨요.",
+    "합치기는 두 원형 리스트를 하나로 잇는 일이에요. 두 min의 link를 **맞바꾸면** a의 고리와 b의 고리가 한 고리로 이어져요. 삽입도 합치기도 트리는 건드리지 않아서 출력의 트리 모양이 그대로예요. 원형이라 출력은 min에서 시작해요."
+  ],
+  "see": ["d07-04", "d07-01"],
+  "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\n// child는 가장 나중에 붙은(차수가 가장 큰) 자식, link는 형제끼리(루트끼리) 잇는 원형 리스트\nstruct Node { int data, degree; Node *child, *link; };\nNode* make(int x) { Node* n = new Node{x, 0, nullptr, nullptr}; n->link = n; return n; }\nvoid show(Node* t);  // 트리를 한 줄로: 키(자식들). 자식은 차수가 큰 것부터(1부 그림의 왼쪽부터) 적는다\nvoid kids(Node* c, Node* last) {  // 자식 리스트의 c부터 last까지를 거꾸로 적는다\n  if (c != last) { kids(c->link, last); cout << ' '; }\n  show(c);\n}\nvoid show(Node* t) { cout << t->data; if (t->child) { cout << '('; kids(t->child->link, t->child); cout << ')'; } }\n\n// 앞 단원의 잇기: 루트가 큰 쪽을 작은 쪽의 자식 리스트 끝에 붙인다. 합친 트리의 루트는 a에 남는다\nvoid JoinMinTrees(Node*& a, Node* b) {\n  if (a->data > b->data) swap(a, b);\n  if (a->child == nullptr) b->link = b;\n  else { b->link = a->child->link; a->child->link = b; }\n  a->child = b; a->degree++;\n}\nNode* J(Node* a, Node* b) { JoinMinTrees(a, b); return a; }  // 이은 트리의 루트\n\nstruct BinomialHeap {\n  Node* min = nullptr;\n  int GetMin() { return min->data; }  // 최솟값은 min이 가리키는 루트에 있다\n  // 루트 p를 루트 리스트의 min 바로 다음에 끼우고 min을 다시 정한다\n  void AddRoot(Node* p) {\n    if (min == nullptr) { p->link = p; min = p; return; }\n    p->link = {{b1}};\n    {{b2}} = p;\n    if ({{b3}}) min = p;\n  }\n  void Insert(int x) { AddRoot(make(x)); }\n  void Meld(BinomialHeap& b) {  // b의 루트 리스트를 이 리스트에 잇고 b는 비운다\n    if (b.min == nullptr) return;\n    if (min == nullptr) min = b.min;\n    else {\n      {{b4}};  // 두 고리를 하나로\n      if (b.min->data < min->data) min = b.min;\n    }\n    b.min = nullptr;\n  }\n};\n\nvoid roots(const char* what, BinomialHeap& h) {  // 루트 리스트를 min부터 link를 따라 한 바퀴 적는다\n  Node* p = h.min; cout << what << ':';\n  do { cout << ' '; show(p); p = p->link; } while (p != h.min);\n  cout << \" | min \" << h.GetMin() << '\\n';\n}\n\nint main() {\n  // 1부 \"삽입과 합치기\": 힙 a는 Figure 9.6의 트리 8, 3이고 힙 b는 트리 1\n  BinomialHeap a, b;\n  a.AddRoot(J(make(8), make(10)));\n  a.AddRoot(J(J(make(3), make(4)), J(make(5), make(6))));\n  roots(\"a\", a);\n  a.Insert(2);\n  roots(\"insert 2\", a);\n  b.AddRoot(J(J(J(make(1), make(16)), J(make(7), make(9))), J(J(make(12), make(30)), J(make(15), make(20)))));\n  roots(\"b\", b);\n  a.Meld(b);\n  roots(\"meld\", a);\n  a.Insert(11);\n  roots(\"insert 11\", a);\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: p 다음에 올 루트", "chars": 11 },
+    "b2": { "label": "빈칸 2: p를 가리키게 바꿀 포인터", "chars": 11 },
+    "b3": { "label": "빈칸 3: min을 p로 옮길 때", "chars": 22 },
+    "b4": { "label": "빈칸 4: 두 원형 리스트를 잇는 문장", "chars": 30 }
+  },
+  "solution": { "b1": "min->link", "b2": "min->link", "b3": "p->data < min->data", "b4": "swap(min->link, b.min->link)" },
+  "hints": [
+    "원형 리스트에 노드를 끼울 때는 새 노드의 link를 먼저 정해요. 두 고리를 이을 때는 두 고리에서 link 하나씩만 바꾸면 돼요.",
+    "빈칸 1과 2는 min 바로 다음 자리예요. 빈칸 3은 새 루트와 min의 키를 견줘요. 빈칸 4는 이 힙의 min과 b의 min, 두 노드의 link를 다뤄요.",
+    "빈칸 1과 2는 같은 식이에요. 빈칸 4는 두 link를 맞바꾸는 문장이에요. swap을 써도 되고 임시 포인터로 세 번 대입해도 돼요."
+  ],
+  "explain": "빈칸 1과 2는 `min->link`, 빈칸 3은 `p->data < min->data`, 빈칸 4는 `swap(min->link, b.min->link)`예요. 빈칸 1에 `min`을 쓰면 min과 p 둘만 도는 고리가 생겨 8을 잃어요. 빈칸 4에서 `min->link = b.min`처럼 한쪽만 바꾸면 a의 2 다음에 있던 8, 3에 다시 갈 길이 없어요. 2를 넣으면 1부처럼 고리가 8, 3, 2이고, 합친 뒤에는 8, 3, 2, 1이에요(출력은 min부터).",
+  "expect": "a: 3(5(6) 4) 8(10) | min 3\ninsert 2: 2 8(10) 3(5(6) 4) | min 2\nb: 1(12(15(20) 30) 7(9) 16) | min 1\nmeld: 1(12(15(20) 30) 7(9) 16) 8(10) 3(5(6) 4) 2 | min 1\ninsert 11: 1(12(15(20) 30) 7(9) 16) 11 8(10) 3(5(6) 4) 2 | min 1\n"
+}

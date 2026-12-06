@@ -1,0 +1,28 @@
+{
+  "id": "d03-c4",
+  "title": "노드 수, 높이, 잎 수를 재귀로 구하기",
+  "draft": "강의자료(Lecture 3)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "트리가 재귀로 정의되니 트리의 값도 재귀로 구해요. 빈 트리(0)에서 답을 정해 두고, 노드가 있으면 왼쪽과 오른쪽 서브트리의 답을 먼저 구해 그 노드에서 합쳐요. 서브트리를 다 돈 뒤에 노드에서 일하니 후위 순회와 같은 차례예요.",
+    "노드 수는 두 서브트리의 노드 수에 자기 하나를 더해요. 높이는 레벨이 1부터라 빈 트리가 0, 루트만 있으면 1이고, 두 서브트리 가운데 **더 높은 쪽**에 1을 더해요. 잎은 두 자식이 모두 0인 노드예요. 강의에 이 함수들의 코드는 없지만 순회와 같은 틀로 써요."
+  ],
+  "see": ["d03-01", "d03-02"],
+  "code": "#include <algorithm>\n#include <iostream>\n#include <string>\nusing namespace std;\n\n// 연결 표현의 노드(Figure 5.13): leftChild | data | rightChild\nstruct TreeNode {\n  TreeNode* leftChild;\n  string data;\n  TreeNode* rightChild;\n};\n\n// ADT 5.1의 BinaryTree(bt1, item, bt2)처럼 왼쪽 서브트리, 데이터, 오른쪽 서브트리로 만든다\nTreeNode* make(TreeNode* bt1, string item, TreeNode* bt2) { return new TreeNode{bt1, item, bt2}; }\nTreeNode* leaf(string item) { return make(nullptr, item, nullptr); }\n\n// 노드 수. 빈 트리는 0\nint nodes(TreeNode* t) {\n  if (t == nullptr) return 0;\n  return {{b1}};\n}\n\n// 높이(가장 큰 레벨). 빈 트리는 0\nint height(TreeNode* t) {\n  if (t == nullptr) return 0;\n  return {{b2}};\n}\n\n// 잎(차수가 0인 노드)의 수\nint leaves(TreeNode* t) {\n  if (t == nullptr) return 0;\n  if ({{b3}}) return 1;\n  return leaves(t->leftChild) + leaves(t->rightChild);\n}\n\nvoid report(string name, TreeNode* t) {\n  cout << name << \" nodes \" << nodes(t) << \" height \" << height(t) << \" leaves \" << leaves(t) << '\\n';\n}\n\nint main() {\n  // Figure 5.10 (a) 편향 이진 트리와 (b) 완전 이진 트리\n  TreeNode* skewed = make(make(make(make(leaf(\"E\"), \"D\", nullptr), \"C\", nullptr), \"B\", nullptr), \"A\", nullptr);\n  TreeNode* complete = make(make(make(leaf(\"H\"), \"D\", leaf(\"I\")), \"B\", leaf(\"E\")), \"A\", make(leaf(\"F\"), \"C\", leaf(\"G\")));\n  // 1부 퀴즈처럼 노드 12개에 차수 1인 노드가 3개(3, 8, 11)인 트리. 오른쪽이 더 깊다\n  TreeNode* six = make(make(leaf(\"9\"), \"7\", leaf(\"10\")), \"6\", make(make(nullptr, \"11\", leaf(\"12\")), \"8\", nullptr));\n  TreeNode* quiz = make(make(leaf(\"4\"), \"2\", leaf(\"5\")), \"1\", make(nullptr, \"3\", six));\n  report(\"skewed\", skewed);\n  report(\"complete\", complete);\n  report(\"quiz\", quiz);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 노드가 있을 때의 노드 수", "chars": 48 },
+    "b2": { "label": "빈칸 2: 노드가 있을 때의 높이", "chars": 54 },
+    "b3": { "label": "빈칸 3: t가 잎인 조건", "chars": 34 }
+  },
+  "solution": {
+    "b1": "1 + nodes(t->leftChild) + nodes(t->rightChild)",
+    "b2": "1 + max(height(t->leftChild), height(t->rightChild))",
+    "b3": "!t->leftChild && !t->rightChild"
+  },
+  "hints": [
+    "서브트리도 트리라서 같은 함수로 답을 구할 수 있어요. 노드 t에서는 두 서브트리의 답을 받아 자기 몫을 더하기만 하면 돼요.",
+    "빈칸 1과 2는 t->leftChild와 t->rightChild로 자기 함수를 다시 불러요. 빈칸 3은 t의 두 포인터 칸을 봐요.",
+    "빈칸 1은 1과 두 값의 합, 빈칸 2는 1과 두 값 가운데 큰 쪽(max)의 합이에요. 빈칸 3은 \"왼쪽도 없고 오른쪽도 없다\"를 &&로 이어요."
+  ],
+  "explain": "빈칸 1은 `1 + nodes(t->leftChild) + nodes(t->rightChild)`, 빈칸 2는 `1 + max(height(t->leftChild), height(t->rightChild))`, 빈칸 3은 `!t->leftChild && !t->rightChild`예요. 높이를 왼쪽 서브트리만 보고 구하면 skewed와 complete는 맞지만 오른쪽이 더 깊은 quiz에서 6이 아닌 3이 나와요. 잎 조건을 `||`로 이으면 자식이 하나인 노드에서 1을 돌려주고 멈춰서, 그 아래의 잎을 세지 못해 quiz의 잎이 5가 아닌 3이 돼요.",
+  "expect": "skewed nodes 5 height 5 leaves 1\ncomplete nodes 9 height 4 leaves 5\nquiz nodes 12 height 6 leaves 5\n"
+}

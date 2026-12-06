@@ -1,0 +1,25 @@
+{
+  "id": "d09-c2",
+  "title": "단일 회전: 포인터 두 개 바꾸기",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "LL 회전은 A의 왼쪽 자식 B를 올리고 A를 B의 오른쪽 자식으로 내려요. B가 원래 가지고 있던 오른쪽 부분 트리는 A의 왼쪽으로 옮겨 붙어요. 그 키들은 B보다 크고 A보다 작아서 그 자리가 맞아요.",
+    "회전은 노드를 새로 만들지 않고 자식 포인터 두 개만 바꿔요. 순서가 중요해요. B의 오른쪽 부분 트리를 먼저 A에게 넘겨야, 그 자리에 A를 넣어도 잃어버리는 노드가 없어요. RR은 좌우를 바꾼 것이에요."
+  ],
+  "see": ["d09-04"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Node {\n  string key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(string k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (!t->left && !t->right) return;\n  cout << '(';\n  shape(t->left);\n  cout << ',';\n  shape(t->right);\n  cout << ')';\n}\n\n// LL: A의 왼쪽 자식 B를 올리고 A를 B의 오른쪽 자식으로 내린다. 새 부분 트리의 루트 B를 돌려준다\nNode* rotateLL(Node* a) {\n  Node* b = a->left;\n  a->left = {{b1}};\n  {{b2}} = a;\n  return b;\n}\n\n// RR: LL의 좌우를 바꾼 것\nNode* rotateRR(Node* a) {\n  Node* b = a->right;\n  a->right = {{b3}};\n  {{b4}} = a;\n  return b;\n}\n\nint main() {\n  // 50(30(20(10,-),40),60): 10을 넣어 50의 BF가 +2가 됐다\n  Node* t = make(\"50\", make(\"30\", make(\"20\", make(\"10\")), make(\"40\")), make(\"60\"));\n  t = rotateLL(t);\n  shape(t);\n  cout << '\\n';\n  // MARCH, MAY, NOVEMBER가 오른쪽으로 한 줄\n  Node* m = make(\"MARCH\", nullptr, make(\"MAY\", nullptr, make(\"NOVEMBER\")));\n  m = rotateRR(m);\n  shape(m);\n  cout << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: A의 새 왼쪽 자식", "chars": 9 },
+    "b2": { "label": "빈칸 2: A를 받을 자리", "chars": 9 },
+    "b3": { "label": "빈칸 3: A의 새 오른쪽 자식", "chars": 9 },
+    "b4": { "label": "빈칸 4: A를 받을 자리", "chars": 9 }
+  },
+  "solution": { "b1": "b->right", "b2": "b->right", "b3": "b->left", "b4": "b->left" },
+  "hints": [
+    "LL에서 올라가는 것은 B, 내려가는 것은 A예요. A는 B의 오른쪽 자식이 돼요.",
+    "A가 들어갈 B의 오른쪽 자리에는 원래 무엇이 있었나요? 그것을 먼저 A의 왼쪽에 옮겨 둬요.",
+    "빈칸 1과 2는 둘 다 b->right예요. RR은 left와 right를 바꿔 써요."
+  ],
+  "explain": "a->left = b->right로 40을 50의 왼쪽에 넘긴 뒤 b->right = a로 50을 30 아래에 달아요. 두 줄의 순서를 바꾸면 b->right가 먼저 a로 덮여서 40을 잃어버려요. 결과는 30(20(10,-),50(40,60))이고, RR은 MAY(MARCH,NOVEMBER)예요.",
+  "expect": "30(20(10,-),50(40,60))\nMAY(MARCH,NOVEMBER)\n"
+}

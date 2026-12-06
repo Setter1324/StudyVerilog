@@ -1,0 +1,514 @@
+{
+  "id": "d05-02",
+  "title": "프로그램 단계와 단계 세기",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "연산 횟수를 세려면 무엇을 \"한 번\"으로 칠지부터 정해야 해요. **프로그램 단계**(program step)는 문법으로도 뜻으로도 한 덩어리인 프로그램 조각으로, 실행 시간이 입력 크기 같은 **인스턴스 특성**(instance characteristics)과 상관없는 것이에요.",
+    "그래서 `a = 2`도 한 단계이고, 연산이 잔뜩 든 `a = 2*b + 3*c/d - e + f/g/a/b/c`도 한 단계예요. 긴 식이 더 오래 걸리긴 해도 그 시간은 n이 커져도 변하지 않아요. 알고 싶은 것은 n에 따라 시간이 어떻게 늘어나는가라서, 상수만큼의 차이는 따지지 않아요.",
+    "세는 법은 두 가지예요. 전역 변수 `count`를 두고 단계가 실행될 때마다 1씩 올리는 방법(3쪽), 그리고 줄마다 **s/e**(steps per execution, 한 번 실행할 때의 단계 수)와 **실행 횟수**(frequency)를 곱해 모두 더하는 표(4쪽)예요.",
+    "배열 `a`의 원소 n개를 더하는 sum 함수를 표로 세면, 합 `s`를 0으로 두는 줄 1번, 반복 조건 검사 **n+1번**, `s`에 더하는 줄 n번, 반환 1번이에요. 함수를 여닫는 중괄호 줄은 s/e가 0이에요. 모두 더하면 `2n+3`이에요.",
+    "조건 검사가 n번이 아니라 n+1번인 까닭은, i가 0부터 n−1일 때 n번 참이 나온 뒤 i가 n이 되어 한 번 더 검사해야 거짓이 나와 반복이 끝나기 때문이에요."
+  ],
+  "viz": {
+    "title": "sum 함수를 돌리며 count 세기(n = 4)",
+    "unit": "배열 원소 1개 = 1칸, 변수 1개 = 1칸",
+    "space": "배열 a가 n칸. 더 쓰는 변수는 s와 i 두 칸",
+    "frames": [
+      {
+        "say": "배열 a에 원소 4개가 있어요(n = 4). 단계가 하나 실행될 때마다 count를 1씩 올려 세어 볼게요.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0" },
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "0", "idx": "s = 0" },
+              { "text": "0", "idx": "검사" },
+              { "text": "0", "idx": "더하기" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "합 s를 0으로 둬요. 단계 하나라 count = 1이에요.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0" },
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "0", "mark": "now" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "1", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0", "mark": "now" },
+              { "text": "0", "idx": "검사" },
+              { "text": "0", "idx": "더하기" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 1, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "반복 조건을 처음 검사해요. i = 0 < 4라 참이에요. 검사도 한 단계라 count = 2.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "now" },
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "2", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "1", "idx": "검사", "mark": "now" },
+              { "text": "0", "idx": "더하기" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "a:0" }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "s에 a[0] = 3을 더해 s = 3. 더하는 줄도 한 단계라 count = 3.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "now" },
+              { "text": "1", "idx": "1" },
+              { "text": "4", "idx": "2" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "3", "mark": "now" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "3", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "1", "idx": "검사" },
+              { "text": "1", "idx": "더하기", "mark": "now" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "a:0" }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "i = 1: 검사 한 번, 더하기 한 번(s = 4). count = 5. 반복 한 바퀴에 count가 2씩 늘어요.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "now" },
+              { "text": "4", "idx": "2" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "4", "mark": "now" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "1" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "5", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "2", "idx": "검사", "mark": "now" },
+              { "text": "2", "idx": "더하기", "mark": "now" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "a:1" }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "i = 2: 검사 한 번, 더하기 한 번(s = 8). count = 7.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "now" },
+              { "text": "2", "idx": "3" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "8", "mark": "now" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "2" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "7", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "3", "idx": "검사", "mark": "now" },
+              { "text": "3", "idx": "더하기", "mark": "now" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "a:2" }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "i = 3: 검사 한 번, 더하기 한 번(s = 10). count = 9. 더하기는 n = 4번으로 끝이에요.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "2", "idx": "3", "mark": "now" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "10", "mark": "now" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "3" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "9", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "4", "idx": "검사", "mark": "now" },
+              { "text": "4", "idx": "더하기", "mark": "now" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "a:3" }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "i = 4가 되면 검사가 거짓이라 반복이 끝나요. 이 마지막 검사도 세서 검사는 n+1 = 5번, count = 10.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "2", "idx": "3", "mark": "done" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "10" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "4" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "10", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "5", "idx": "검사", "mark": "now" },
+              { "text": "4", "idx": "더하기" },
+              { "text": "0", "idx": "반환" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      },
+      {
+        "say": "s = 10을 반환해 count = 11. 2n+3 = 2·4+3 = 11과 같아요.",
+        "strips": [
+          {
+            "id": "a",
+            "at": [2, 1],
+            "label": "a",
+            "cells": [
+              { "text": "3", "idx": "0", "mark": "done" },
+              { "text": "1", "idx": "1", "mark": "done" },
+              { "text": "4", "idx": "2", "mark": "done" },
+              { "text": "2", "idx": "3", "mark": "done" }
+            ]
+          },
+          {
+            "id": "s",
+            "at": [2, 3],
+            "label": "s",
+            "cells": [
+              { "text": "10" }
+            ]
+          },
+          {
+            "id": "i",
+            "at": [5, 3],
+            "label": "i",
+            "cells": [
+              { "text": "4" }
+            ]
+          },
+          {
+            "id": "count",
+            "at": [9, 3],
+            "label": "count",
+            "cells": [
+              { "text": "11", "mark": "now" }
+            ]
+          },
+          {
+            "id": "freq",
+            "at": [2, 5],
+            "label": "실행 횟수",
+            "cells": [
+              { "text": "1", "idx": "s = 0" },
+              { "text": "5", "idx": "검사" },
+              { "text": "4", "idx": "더하기" },
+              { "text": "1", "idx": "반환", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 2, "note": "구조는 배열 a. 추가 칸은 변수 s, i. 재려고 넣은 count는 세지 않는다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "sum 함수로 원소 10개(n = 10)를 더하면 단계는 모두 몇 개인가요?",
+      "answer": 23,
+      "why": "2n+3 = 2·10+3 = 23이에요. 검사 11번, 더하기 10번, 합을 0으로 두기 1번, 반환 1번이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "sum 함수에서 반복 조건 검사는 n번 실행된다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "i가 n이 되었을 때 한 번 더 검사해 거짓이 나와야 반복이 끝나요. 그래서 n+1번이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "`a = 2`와 `a = 2*b + 3*c/d - e + f/g/a/b/c`는 각각 몇 단계인가요?",
+      "choices": ["앞은 1단계, 뒤는 n단계", "앞은 1단계, 뒤는 연산 수만큼", "둘 다 0단계", "둘 다 1단계"],
+      "answer": 3,
+      "why": "둘 다 실행 시간이 입력 크기와 상관없는 한 덩어리라 1단계예요. 뒤의 식이 더 오래 걸려도 그 차이는 상수예요."
+    },
+    {
+      "kind": "order",
+      "prompt": "원소가 하나(n = 1)일 때 count가 1씩 오르는 순서대로 누르세요.",
+      "items": ["s 반환하기", "반복 조건 검사(i = 0, 참)", "반복 조건 검사(i = 1, 거짓)", "s를 0으로 두기", "s에 a[0] 더하기"],
+      "answer": ["s를 0으로 두기", "반복 조건 검사(i = 0, 참)", "s에 a[0] 더하기", "반복 조건 검사(i = 1, 거짓)", "s 반환하기"],
+      "why": "0으로 두기, 검사(참), 더하기, 검사(거짓), 반환으로 모두 5단계예요. 2n+3 = 2·1+3 = 5와 같아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "단계 표의 s/e는 무엇인가요?",
+      "choices": ["전체 단계 수를 n으로 나눈 값", "그 줄이 실행되는 횟수", "그 줄을 한 번 실행할 때의 단계 수", "그 줄에 든 연산자의 개수"],
+      "answer": 2,
+      "why": "s/e는 steps per execution이에요. 줄마다 s/e × 실행 횟수를 구해 모두 더하면 전체 단계 수예요."
+    }
+  ]
+}

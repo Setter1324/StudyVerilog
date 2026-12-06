@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import lecturesJson from '../content/ds/lectures.json';
 import { deltaText, memAt, memRows } from '../src/ds/mem';
-import { lectureCount, lectureOf, nextUnit, pickResume, subjectCount, unitNo, unitOrder } from '../src/ds/progress';
+import { codeCount, codeNo, isCodeId, lectureCount, lectureOf, lectureOfCode, nextCode, nextUnit, pickResume, subjectCount, unitNo, unitOrder } from '../src/ds/progress';
 import type { DsLecture } from '../src/ds/types';
 
 // 데이터 구조 과목의 진행도와 메모리 칸 (최종계획서 17.2)
@@ -97,5 +97,34 @@ describe('메모리 칸', () => {
     expect(deltaText(4)).toBe('+4');
     expect(deltaText(-2)).toBe('−2');
     expect(deltaText(0)).toBe('');
+  });
+});
+
+describe('2부(코드) 단원', () => {
+  const lectures = [
+    { id: 'd01', no: 1, title: 'a', topics: 't', exam: 'mid', units: ['d01-01'], code: ['d01-c1', 'd01-c2'] },
+    { id: 'd02', no: 2, title: 'b', topics: 't', exam: 'mid', units: ['d02-01'] },
+    { id: 'd03', no: 3, title: 'c', topics: 't', exam: 'mid', units: [], code: ['d03-c1'] },
+  ] as DsLecture[];
+
+  it('번호와 id를 가린다', () => {
+    expect(codeNo('d09-c1')).toBe('9-C1');
+    expect(isCodeId('d09-c12')).toBe(true);
+    expect(isCodeId('d09-01')).toBe(false);
+  });
+
+  it('다음 2부 단원은 강의를 건너 이어지고, 1부 순서와 섞이지 않는다', () => {
+    expect(nextCode(lectures, 'd01-c1')).toBe('d01-c2');
+    expect(nextCode(lectures, 'd01-c2')).toBe('d03-c1');
+    expect(nextCode(lectures, 'd03-c1')).toBeUndefined();
+    expect(lectureOfCode(lectures, 'd03-c1')?.id).toBe('d03');
+    expect(unitOrder(lectures)).toEqual(['d01-01', 'd02-01']);
+  });
+
+  it('2부는 따로 센다', () => {
+    const done = { 'd01-c2': true, 'd01-01': true } as const;
+    expect(codeCount(lectures[0]!, done)).toEqual({ done: 1, total: 2 });
+    expect(codeCount(lectures[1]!, done)).toEqual({ done: 0, total: 0 });
+    expect(lectureCount(lectures[0]!, done)).toEqual({ done: 1, total: 1 });
   });
 });

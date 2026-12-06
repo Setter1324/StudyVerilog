@@ -1,0 +1,25 @@
+{
+  "id": "d07-c1",
+  "title": "같은 차수의 이항 트리 둘 잇기",
+  "draft": "강의자료(Lecture 7)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "`JoinMinTrees(a, b)`는 차수가 같은 두 최소 트리를 하나로 이어요. 루트가 **큰 쪽**이 작은 쪽 루트의 자식으로 들어가야 부모가 자식보다 크지 않아요. 그래서 먼저 a의 루트가 작도록 a와 b를 맞바꾸고, 결과는 강의처럼 첫 매개변수 a에 남겨요.",
+    "자식들은 link로 원형 리스트를 이루고 child는 그 가운데 하나를 가리켜요. 이 코드는 child가 **가장 나중에 붙은 자식**을 가리키게 해요. 그러면 `child->link`가 리스트의 처음이라, 새 자식 b를 child 바로 다음에 끼우고 child를 b로 옮기면 리스트 끝에 붙어요. b의 link를 먼저 정해야 원래 child 다음에 있던 자식을 잃지 않아요.",
+    "자식이 하나 늘었으니 a의 차수도 1 늘어요. 차수가 k인 Bk 두 개를 이으면 차수 k+1인 B(k+1)이 돼요. 1부 그림에서는 1의 child가 16이지만, 이 코드에서는 가장 나중에 붙은 12를 가리켜요. 리스트는 둘 다 16, 7, 12 순서로 돌아요."
+  ],
+  "see": ["d07-03", "d07-02"],
+  "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\n// child는 가장 나중에 붙은(차수가 가장 큰) 자식, link는 형제끼리(루트끼리) 잇는 원형 리스트\nstruct Node { int data, degree; Node *child, *link; };\nNode* make(int x) { Node* n = new Node{x, 0, nullptr, nullptr}; n->link = n; return n; }\nvoid show(Node* t);  // 트리를 한 줄로: 키(자식들). 자식은 차수가 큰 것부터(1부 그림의 왼쪽부터) 적는다\nvoid kids(Node* c, Node* last) {  // 자식 리스트의 c부터 last까지를 거꾸로 적는다\n  if (c != last) { kids(c->link, last); cout << ' '; }\n  show(c);\n}\nvoid show(Node* t) { cout << t->data; if (t->child) { cout << '('; kids(t->child->link, t->child); cout << ')'; } }\n\n// 차수가 같은 두 최소 트리를 잇는다. 합친 트리의 루트는 a에 남는다\nvoid JoinMinTrees(Node*& a, Node* b) {\n  if ({{b1}}) swap(a, b);  // 루트가 작은 쪽이 a\n  // b를 a의 자식 리스트 끝(child 다음)에 끼우고 child를 b로 옮긴다\n  if (a->child == nullptr) b->link = b;\n  else { b->link = {{b2}}; a->child->link = b; }\n  a->child = b;\n  {{b3}};\n}\nNode* J(Node* a, Node* b) { JoinMinTrees(a, b); return a; }  // 이은 트리의 루트\n\nvoid print(const char* name, Node* t) { cout << name << ' '; show(t); cout << \" degree \" << t->degree << '\\n'; }\n\nint main() {\n  // 1부 \"이항 트리 Bk\": Figure 9.6의 가장 큰 트리에 든 키 8개를 B0로 놓고 둘씩 잇는다\n  Node* b1[] = {J(make(1), make(16)), J(make(9), make(7)), J(make(30), make(12)), J(make(15), make(20))};\n  for (Node* t : b1) print(\"B1\", t);\n  Node* b2[] = {J(b1[0], b1[1]), J(b1[3], b1[2])};  // 1과 7, 15와 12\n  for (Node* t : b2) print(\"B2\", t);\n  print(\"B3\", J(b2[1], b2[0]));  // 12와 1\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: a와 b를 맞바꿔야 하는 때", "chars": 20 },
+    "b2": { "label": "빈칸 2: b 다음에 올 자식", "chars": 16 },
+    "b3": { "label": "빈칸 3: 자식이 하나 늘었을 때 할 일", "chars": 14 }
+  },
+  "solution": { "b1": "a->data > b->data", "b2": "a->child->link", "b3": "a->degree++" },
+  "hints": [
+    "두 루트 가운데 작은 쪽이 합친 트리의 루트가 되고, 큰 쪽은 그 자식이 돼요. 자식이 하나 늘면 차수도 바뀌어요.",
+    "빈칸 1은 a의 루트가 b의 루트보다 클 때예요. 빈칸 2는 원래 리스트에서 child 다음에 있던 자식, 곧 리스트의 처음이에요.",
+    "빈칸 1은 두 data를 견주는 식이고, 빈칸 2는 포인터를 두 번 따라가는 식이에요. 빈칸 3은 a의 degree를 1 늘리는 문장이에요."
+  ],
+  "explain": "빈칸 1은 `a->data > b->data`, 빈칸 2는 `a->child->link`, 빈칸 3은 `a->degree++`예요. 비교를 거꾸로 쓰면 9 아래에 7이 붙어 최소 트리가 깨져요. 빈칸 2에 `a->child`를 쓰면 a의 자식이 하나뿐일 때는 `child->link`가 child 자신이라 티가 안 나지만, B3 트리를 만들 때 12와 7만 도는 고리가 생겨 16을 잃어요. 결과 B3 트리는 1부 그림처럼 1(12(15(20) 30) 7(9) 16)이에요.",
+  "expect": "B1 1(16) degree 1\nB1 7(9) degree 1\nB1 12(30) degree 1\nB1 15(20) degree 1\nB2 1(7(9) 16) degree 2\nB2 12(15(20) 30) degree 2\nB3 1(12(15(20) 30) 7(9) 16) degree 3\n"
+}

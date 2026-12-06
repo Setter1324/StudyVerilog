@@ -14,3 +14,6 @@ engine/.out/
 
 # 엔진 wasm은 빌드 때 받는다 (engine/fetch-engine.mjs)
 public/engine/
+
+# C++ 컴파일러(wasm)도 빌드 때 node_modules에서 놓는다 (engine/cxx/prepare.mjs)
+public/cxx/

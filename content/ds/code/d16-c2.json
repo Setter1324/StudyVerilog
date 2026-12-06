@@ -1,0 +1,25 @@
+{
+  "id": "d16-c2",
+  "title": "깊이 제한과 평가 함수",
+  "draft": "강의자료(Lecture 16)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "깊이 제한 탐색은 정해 둔 깊이(LIMIT)에 닿으면 더 내려가지 않고, 그 판의 값을 평가 함수로 추정해 효용 대신 써요. 그 위로는 minimax 그대로 MAX는 최댓값, MIN은 최솟값을 올려요. 루트의 깊이를 0으로 세면 깊이 2의 노드는 백과 흑이 한 수씩 둔 뒤의 판이에요.",
+    "멈추는 조건은 자식이 있는지가 아니라 **지금의 깊이**예요. 깊이 2의 판도 끝난 판이 아니어서 그 아래로 게임이 이어져요(코드에서는 A22 아래에만 한 수를 적어 두었어요).",
+    "평가 함수는 강의의 체스 예를 그대로 써요. `e(n) = (w(n) − b(n)) / (w(n) + b(n))`에서 w(n)은 백에게 남은 말의 재료 값 합이에요. 말 종류마다 개수에 재료 값(폰 1, 나이트와 비숍 3, 룩 5, 퀸 9)을 곱해 더해요. e(n)은 -1과 1 사이라서 best의 처음 값으로 -2와 2를 써요."
+  ],
+  "see": ["d16-04", "d16-03"],
+  "code": "#include <array>\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\n// 말의 개수: 폰, 나이트, 비숍, 룩, 퀸 (킹은 값이 없어 세지 않는다)\nusing Count = array<int, 5>;\nconst Count WORTH = {1, 3, 3, 5, 9};  // 재료 값\n\n// 게임 트리의 노드 = 판 하나. 백(MAX)과 흑(MIN)에게 남은 말의 개수를 가진다\nstruct Node {\n  string name;\n  Count white, black;\n  vector<Node*> kids;\n  double value = 0;\n};\n\n// 남은 말의 재료 값 합\nint material(const Count& c) {\n  int sum = 0;\n  for (int i = 0; i < 5; i++) sum += {{b1}};\n  return sum;\n}\n\n// 평가 함수 e(n) = (w(n) - b(n)) / (w(n) + b(n))\ndouble eval(Node* n) {\n  double w = material(n->white), b = material(n->black);\n  double e = {{b2}};\n  cout << n->name << \": w \" << w << \", b \" << b << \", e \" << e << '\\n';\n  return e;\n}\n\nconst int LIMIT = 2;  // 루트의 깊이가 0. 깊이 2에서 탐색을 멈춘다\n\ndouble minimax(Node* n, int depth, bool isMax) {\n  if ({{b3}}) return eval(n);  // 멈춘 곳은 평가 함수로 추정한다\n  double best = isMax ? -2 : 2;  // e(n)은 -1과 1 사이다\n  for (Node* c : n->kids) {\n    double v = minimax(c, depth + 1, !isMax);\n    best = isMax ? max(best, v) : min(best, v);\n  }\n  n->value = best;\n  return best;\n}\n\nint main() {\n  Count FULL = {8, 2, 2, 2, 1}, NO_P = {7, 2, 2, 2, 1}, NO_R = {8, 2, 2, 1, 1}, NO_Q = {8, 2, 2, 2, 0};\n  Node* root = new Node{\"root\", FULL, FULL, {\n    new Node{\"A1\", FULL, FULL, {           // A1: 백이 아무것도 잡지 않는다\n      new Node{\"A11\", FULL, FULL},         //   흑도 아무것도 잡지 않는다\n      new Node{\"A12\", NO_P, FULL}}},       //   흑이 백의 폰을 잡는다\n    new Node{\"A2\", FULL, NO_R, {           // A2: 백이 흑의 룩을 잡는다\n      new Node{\"A21\", FULL, NO_R},         //   흑은 아무것도 잡지 않는다\n      new Node{\"A22\", NO_Q, NO_R, {        //   흑이 백의 퀸을 잡는다\n        new Node{\"A221\", NO_Q, NO_R}}}}}}};  //   (깊이 3) 게임이 이어진다\n  minimax(root, 0, true);\n  for (Node* c : root->kids) cout << c->name << ' ' << c->value << '\\n';\n  for (Node* c : root->kids)  // 루트의 값을 준 첫 자식이 고를 수다\n    if (c->value == root->value) { cout << \"root \" << root->value << \" move \" << c->name << '\\n'; break; }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 말 한 종류가 더하는 재료 값", "chars": 18 },
+    "b2": { "label": "빈칸 2: 평가 함수 e(n)의 식", "chars": 20 },
+    "b3": { "label": "빈칸 3: 탐색을 멈추고 평가할 조건", "chars": 18 }
+  },
+  "solution": { "b1": "c[i] * WORTH[i]", "b2": "(w - b) / (w + b)", "b3": "depth == LIMIT" },
+  "hints": [
+    "재료 값 합은 (개수 × 말의 값)을 모두 더한 것이에요. 평가 함수는 백과 흑의 재료 값 차이를 둘의 합으로 나눠요. 탐색은 정해 둔 깊이에 닿으면 멈춰요.",
+    "빈칸 1은 c와 WORTH의 i번째 칸을, 빈칸 2는 w와 b를 써요. 빈칸 3에는 depth와 LIMIT이 들어가요.",
+    "빈칸 2는 괄호 두 쌍이 필요해요(뺄셈과 덧셈을 나눗셈보다 먼저 해요). 빈칸 3은 자식이 있는지가 아니라 깊이를 견주는 식이에요."
+  ],
+  "explain": "빈칸 1은 c[i] * WORTH[i], 빈칸 2는 (w - b) / (w + b), 빈칸 3은 depth == LIMIT이에요. A12는 백의 폰이 하나 없어 w = 38, b = 39이고 e = -1/77 ≈ -0.013이에요. MIN은 A1 아래에서 -0.013을, A2 아래에서 -0.0625를 고르고, MAX는 더 큰 값을 주는 A1을 골라요. A2는 룩을 바로 잡아 한 수만 보면 좋아 보이지만 흑이 퀸을 잡는 응수까지 보면 나빠요. 빈칸 3을 n->kids.empty()로 쓰면 깊이 제한을 지나 A221까지 내려가요.",
+  "expect": "A11: w 39, b 39, e 0\nA12: w 38, b 39, e -0.012987\nA21: w 39, b 34, e 0.0684932\nA22: w 30, b 34, e -0.0625\nA1 -0.012987\nA2 -0.0625\nroot -0.012987 move A1\n"
+}
