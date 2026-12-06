@@ -40,6 +40,8 @@ const unit = (id) => JSON.parse(fs.readFileSync(path.join(root, 'code', `${id}.j
       await fill(u, u.solution);
       const t = Date.now();
       await page.keyboard.press('Control+Enter');
+      // 같은 단원을 다시 돌리면 앞 결과가 남아 있다. 실행을 누르면 먼저 지워지므로 사라지기를 기다린다
+      await result().waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined);
       await result().waitFor({ timeout: 60000 });
       const text = await result().innerText();
       if (!text.includes('맞았어요')) throw new Error(`${id}: 정답 예시인데 "${text}"`);
