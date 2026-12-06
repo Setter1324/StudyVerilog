@@ -1,0 +1,26 @@
+{
+  "id": "d06-c1",
+  "title": "배열 표현: 부모와 자식 번호, 최대 힙 검사",
+  "draft": "강의자료(Lecture 6)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "완전 이진 트리에 위 레벨부터, 같은 레벨은 왼쪽부터 번호를 매기면 1번부터 n번까지 빈칸 없이 차요. 그래서 노드를 그 번호의 배열 칸에 담고, 포인터 대신 **번호 계산**으로 부모와 자식을 찾아요. 0번 칸은 비워 둬요.",
+    "C++에서 양의 정수끼리 나누면 소수점 아래를 버려서 ⌊i/2⌋를 따로 내림할 필요가 없어요. 자식 번호가 n보다 크면 그 자식은 없어요. 번호를 1부터 매긴다는 것을 잊고 0번부터 담는 식을 쓰면 번호가 하나씩 어긋나요.",
+    "최대 힙인지 보려면 루트가 아닌 노드(2번부터 n번까지)를 하나씩 그 부모와 견줘요. 부모보다 큰 자식이 하나라도 있으면 최대 힙이 아니에요. 모양은 1번부터 n번까지 빈칸 없이 담았으니 이미 완전 이진 트리예요."
+  ],
+  "see": ["d06-03", "d06-01"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// 완전 이진 트리를 1번 칸부터 담는다. 0번 칸은 쓰지 않는다\nint parent(int i) { return {{b1}}; }\nint leftChild(int i) { return {{b2}}; }\nint rightChild(int i) { return {{b3}}; }\n\n// i번 노드의 부모와 두 자식을 적는다. 노드가 n개라 n보다 큰 번호는 없다(-)\nvoid family(const char tree[], int n, int i) {\n  cout << i << ' ' << tree[i] << \": parent \" << (i == 1 ? '-' : tree[parent(i)]);\n  cout << \", left \" << (leftChild(i) <= n ? tree[leftChild(i)] : '-');\n  cout << \", right \" << (rightChild(i) <= n ? tree[rightChild(i)] : '-') << '\\n';\n}\n\n// 루트가 아닌 모든 노드를 그 부모와 견준다\nbool isMaxHeap(const int heap[], int n) {\n  for (int i = 2; i <= n; i++)\n    if ({{b4}}) return false;\n  return true;\n}\n\nvoid check(const int heap[], int n) {\n  cout << '[';\n  for (int i = 1; i <= n; i++) cout << (i > 1 ? \",\" : \"\") << heap[i];\n  cout << \"] \" << (isMaxHeap(heap, n) ? \"max heap\" : \"not max heap\") << '\\n';\n}\n\nint main() {\n  // Figure 5.10 (b)의 트리 A~I. 0번 칸은 비워 둔다\n  const char tree[] = \" ABCDEFGHI\";\n  for (int i : {1, 3, 4, 5, 9}) family(tree, 9, i);\n\n  int a[] = {0, 14, 12, 7, 10, 8, 6};  // Figure 5.24의 최대 힙\n  int b[] = {0, 9, 6, 3, 5};           // Figure 5.24의 둘째 최대 힙\n  int c[] = {0, 2, 7, 4, 10, 8, 6};    // Figure 5.25의 최소 힙\n  int d[] = {0, 14, 12, 7, 10, 8, 9};  // 6번 칸의 9가 부모 7보다 크다\n  int e[] = {0, 8, 8, 5};              // 같은 값\n  check(a, 6);\n  check(b, 4);\n  check(c, 6);\n  check(d, 6);\n  check(e, 3);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: i번 노드의 부모 번호", "chars": 7 },
+    "b2": { "label": "빈칸 2: i번 노드의 왼쪽 자식 번호", "chars": 7 },
+    "b3": { "label": "빈칸 3: i번 노드의 오른쪽 자식 번호", "chars": 11 },
+    "b4": { "label": "빈칸 4: 최대 힙이 아니게 되는 조건", "chars": 28 }
+  },
+  "solution": { "b1": "i / 2", "b2": "2 * i", "b3": "2 * i + 1", "b4": "heap[parent(i)] < heap[i]" },
+  "hints": [
+    "번호를 1부터 매기면 한 레벨 내려갈 때마다 번호가 두 배쯤 커져요. 그래서 자식은 2를 곱해서, 부모는 2로 나눠서 찾아요.",
+    "빈칸 1~3은 Lemma 5.4의 식을 i로 옮겨요. 빈칸 4는 i번 칸의 값과 그 부모 칸의 값을 견주는 조건이고, 참이면 최대 힙이 아니에요.",
+    "빈칸 1은 나눗셈 하나, 빈칸 3은 빈칸 2에 1을 더한 식이에요. 빈칸 4는 heap[parent(i)]와 heap[i]의 비교예요. 정의(부모 ≥ 자식)가 깨지는 쪽으로, 등호를 넣을지도 따져 봐요."
+  ],
+  "explain": "부모는 `i / 2`, 왼쪽 자식은 `2 * i`, 오른쪽 자식은 `2 * i + 1`이에요. 0번부터 담는 식(`(i - 1) / 2`, `2 * i + 1`, `2 * i + 2`)을 쓰면 4번 D의 부모가 B가 아니라 A로, 자식이 H, I가 아니라 I, -로 나와요. 빈칸 4는 `heap[parent(i)] < heap[i]`예요. 등호를 넣으면 같은 값이 있는 [8,8,5]를 힙이 아니라고 하고, 루트하고만 견주면 9가 부모 7보다 큰 [14,12,7,10,8,9]를 놓쳐요.",
+  "expect": "1 A: parent -, left B, right C\n3 C: parent A, left F, right G\n4 D: parent B, left H, right I\n5 E: parent B, left -, right -\n9 I: parent D, left -, right -\n[14,12,7,10,8,6] max heap\n[9,6,3,5] max heap\n[2,7,4,10,8,6] not max heap\n[14,12,7,10,8,9] not max heap\n[8,8,5] max heap\n"
+}

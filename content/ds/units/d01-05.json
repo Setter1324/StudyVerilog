@@ -1,0 +1,170 @@
+{
+  "id": "d01-05",
+  "title": "큐: 먼저 넣은 것이 먼저 나온다",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**큐**(queue)도 순서 리스트의 특별한 경우인데, 삽입과 삭제가 **서로 반대쪽 끝**에서 일어나요. `Q = (a0, ..., a(n-1))`에서 맨 앞 원소(front element)는 `a0`, 맨 뒤 원소(rear element)는 `a(n-1)` 자리에 있어요. 새 원소는 맨 뒤에 붙고, 삭제는 맨 앞에서 해요.",
+    "넣는 곳과 빼는 곳이 다르니 **먼저 넣은 원소가 먼저 나와요.** 이것을 **선입선출**(FIFO, First-In-First-Out)이라고 해요. A, B, C, D, E 순서로 넣으면 나오는 순서도 A, B, C, D, E예요. 넣은 순서의 거꾸로 나오는 스택과 반대예요.",
+    "스택은 끝 하나(top)만 기억하면 됐지만, 큐는 양쪽 끝을 모두 써서 **front**와 **rear** 두 곳을 기억해요. 넣으면 rear가 옮겨 가고, 빼면 front가 옮겨 가요. 원소가 하나뿐이면 그 원소가 맨 앞이자 맨 뒤라서 둘이 같은 원소를 가리켜요.",
+    "강의의 큐 ADT는 연산이 여섯 가지예요. 빈 큐를 만드는 생성자(용량을 안 주면 10), 비었는지 묻는 **IsEmpty**, 맨 앞 원소를 돌려주는 **Front**, 맨 뒤 원소를 돌려주는 **Rear**, 맨 뒤에 넣는 **Push**, 맨 앞 원소를 지우는 **Pop**이에요."
+  ],
+  "viz": {
+    "title": "A~E를 넣고 한 번 빼기",
+    "unit": "원소 1개 = 1칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "빈 큐에 A를 넣어요. 원소가 하나라 A가 맨 앞이자 맨 뒤예요. front와 rear가 같은 원소를 가리켜요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:0" },
+          { "text": "rear", "to": "q:0" }
+        ],
+        "mem": { "struct": 1, "extra": 0, "note": "원소 1개" }
+      },
+      {
+        "say": "B는 rear 쪽 끝, A 뒤에 붙어요. rear가 B로 옮기고 front는 그대로 A예요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A" },
+              { "text": "B", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:0" },
+          { "text": "rear", "to": "q:1" }
+        ],
+        "mem": { "struct": 2, "extra": 0, "note": "원소 2개" }
+      },
+      {
+        "say": "C를 넣어요. 넣을 때는 rear만 움직여요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "C", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:0" },
+          { "text": "rear", "to": "q:2" }
+        ],
+        "mem": { "struct": 3, "extra": 0, "note": "원소 3개" }
+      },
+      {
+        "say": "D를 넣어요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "C" },
+              { "text": "D", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:0" },
+          { "text": "rear", "to": "q:3" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "원소 4개" }
+      },
+      {
+        "say": "E까지 넣었어요. front는 처음 넣은 A, rear는 마지막에 넣은 E예요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A" },
+              { "text": "B" },
+              { "text": "C" },
+              { "text": "D" },
+              { "text": "E", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:0" },
+          { "text": "rear", "to": "q:4" }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "원소 5개" }
+      },
+      {
+        "say": "삭제(delete)는 front 쪽에서 해요. 먼저 들어간 A가 나오고 front가 B로 옮겨요. rear는 그대로 E예요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "cells": [
+              { "text": "A", "mark": "gone" },
+              { "text": "B" },
+              { "text": "C" },
+              { "text": "D" },
+              { "text": "E" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:1" },
+          { "text": "rear", "to": "q:4" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "원소 4개" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "빈 큐에 A, B, C, D, E를 넣고 삭제를 한 번 하면 맨 앞(front) 원소는?",
+      "choices": ["A", "B", "D", "E"],
+      "answer": 1,
+      "why": "삭제는 맨 앞에서 해요. 먼저 들어간 A가 나가고 그다음에 들어간 B가 맨 앞이 돼요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "큐에서 삽입과 삭제는 같은 끝에서 일어난다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "큐는 삽입은 rear 쪽, 삭제는 front 쪽으로 서로 반대쪽 끝을 써요. 같은 끝을 쓰는 것은 스택이에요."
+    },
+    {
+      "kind": "order",
+      "prompt": "빈 큐에 A, B, C를 넣고, 삭제를 한 번 한 뒤, D와 E를 넣었어요. 이제 남은 원소를 모두 삭제할 때 나오는 순서대로 누르세요.",
+      "items": ["D", "B", "E", "C"],
+      "answer": ["B", "C", "D", "E"],
+      "why": "삭제 한 번에 A가 나가요. 남은 B, C 뒤에 D, E가 붙고, 넣은 순서대로 B, C, D, E가 나와요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "빈 스택과 빈 큐에 각각 1, 2, 3을 차례로 넣고 하나씩 뺐어요. 처음 나오는 원소는?",
+      "choices": ["둘 다 1", "스택 1, 큐 3", "스택 3, 큐 1", "둘 다 3"],
+      "answer": 2,
+      "why": "스택은 마지막에 넣은 3이, 큐는 처음 넣은 1이 먼저 나와요."
+    },
+    {
+      "kind": "number",
+      "prompt": "빈 큐에 넣기 4번, 빼기 1번, 넣기 2번을 했어요. 지금 맨 앞 원소는 몇 번째로 넣은 원소인가요?",
+      "answer": 2,
+      "why": "처음 넣은 원소가 빠져서 두 번째로 넣은 원소가 맨 앞이에요. 뒤에 넣은 두 개는 맨 뒤에 붙어서 맨 앞과 상관없어요."
+    }
+  ]
+}

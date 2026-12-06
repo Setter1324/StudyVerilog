@@ -1,0 +1,25 @@
+{
+  "id": "d04-c2",
+  "title": "삽입: 부모 pp를 따라 내려가 붙이기",
+  "draft": "강의자료(Lecture 4)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "삽입은 탐색과 같은 길로 내려가다가 빈자리(nullptr)에 닿으면 거기에 새 노드를 달아요. 그런데 p가 nullptr이 된 뒤에는 어느 노드에 달지 알 수 없어요. 그래서 p가 한 칸 내려가기 **전에** pp에 p를 적어 둬요. 반복이 끝나면 pp가 새 노드의 부모예요.",
+    "새 노드를 pp의 어느 쪽에 달지는 k와 **pp의 키**를 다시 비교해서 정해요. 트리가 비어 있었으면 부모가 없으니 새 노드가 루트가 돼요. root를 바꿀 수 있게 함수는 root를 참조(Node*&)로 받아요.",
+    "강의 코드는 키와 원소의 쌍을 담아서, 같은 키가 있으면 원소만 바꿔요. 여기서는 키만 담아서 같은 키면 아무것도 하지 않고 끝내요."
+  ],
+  "see": ["d04-04"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (t->left || t->right) { cout << '('; shape(t->left); cout << ','; shape(t->right); cout << ')'; }\n}\n\n// 중위 순회: 이진 탐색 트리면 키가 작은 것부터 나온다\nvoid inorder(Node* t) {\n  if (t) { inorder(t->left); cout << ' ' << t->key; inorder(t->right); }\n}\n\nvoid show(Node* t) {\n  cout << \"in:\"; inorder(t); cout << '\\n';\n  cout << \"tree: \"; shape(t); cout << '\\n';\n}\n\n// 키 k를 넣는다. root를 바꿀 수 있게 참조로 받는다\nvoid insert(Node*& root, int k) {\n  Node* p = root;\n  Node* pp = nullptr;  // 늘 p의 부모\n  while (p) {\n    {{b1}};\n    if (k < p->key) p = p->left;\n    else if (k > p->key) p = p->right;\n    else return;  // 같은 키가 있으면 새 노드를 만들지 않는다\n  }\n  p = make(k);\n  if ({{b2}}) root = p;\n  else if ({{b3}}) pp->left = p;\n  else pp->right = p;\n}\n\nint main() {\n  Node* root = nullptr;\n  // 이 순서로 넣으면 1부 탐색 예시의 트리가 된다\n  int keys[] = {50, 30, 70, 20, 40, 60, 80, 15, 25, 45, 85};\n  for (int k : keys) insert(root, k);\n  cout << \"start: \"; shape(root); cout << '\\n';\n  insert(root, 35);  // 1부 삽입 예시\n  cout << \"+35: \"; shape(root); cout << '\\n';\n  insert(root, 65);\n  cout << \"+65: \"; shape(root); cout << '\\n';\n  insert(root, 35);  // 이미 있는 키\n  cout << \"+35 again: \"; shape(root); cout << '\\n';\n  cout << \"in:\"; inorder(root); cout << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: p가 내려가기 전에 부모를 적어 두는 문장", "chars": 8 },
+    "b2": { "label": "빈칸 2: 트리가 비어 있었는지 알아보는 조건", "chars": 16 },
+    "b3": { "label": "빈칸 3: 새 노드가 pp의 왼쪽으로 가는 조건", "chars": 14 }
+  },
+  "solution": { "b1": "pp = p", "b2": "pp == nullptr", "b3": "k < pp->key" },
+  "hints": [
+    "pp는 늘 p의 부모예요. p가 nullptr이 되어 반복이 끝나도, pp는 마지막으로 본 노드를 가리키고 있어야 해요.",
+    "빈칸 1은 p를 왼쪽이나 오른쪽으로 옮기는 줄보다 앞에 있어요. 빈칸 3을 쓸 때 p는 이미 키가 k인 새 노드예요.",
+    "빈칸 1은 대입 한 번이에요. 빈칸 2는 부모가 없는지(pp나 root가 nullptr인지) 보고, 빈칸 3은 k를 부모의 키와 크기 비교해요."
+  ],
+  "explain": "빈칸 1은 pp = p, 빈칸 2는 pp == nullptr(root == nullptr도 같아요), 빈칸 3은 k < pp->key예요. 35는 50 → 30 → 40을 지나 40의 왼쪽 빈자리에 붙고, 65는 60의 오른쪽에 붙어요. 빈칸 3에 k < p->key를 쓰면 p가 이미 키 k인 새 노드라 늘 거짓이 되어, 왼쪽에 붙어야 할 노드도 오른쪽에 붙어요.",
+  "expect": "start: 50(30(20(15,25),40(-,45)),70(60,80(-,85)))\n+35: 50(30(20(15,25),40(35,45)),70(60,80(-,85)))\n+65: 50(30(20(15,25),40(35,45)),70(60(-,65),80(-,85)))\n+35 again: 50(30(20(15,25),40(35,45)),70(60(-,65),80(-,85)))\nin: 15 20 25 30 35 40 45 50 60 65 70 80 85\n"
+}

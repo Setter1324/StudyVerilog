@@ -8,6 +8,7 @@
 | Vite | MIT | https://github.com/vitejs/vite | 빌드 |
 | Zustand | MIT | https://github.com/pmndrs/zustand | 상태 |
 | Icarus Verilog (VeriSim의 wasm 빌드) | GPL-2.0-or-later / GPL-2.0 | https://github.com/steveicarus/iverilog, https://github.com/senolgulgonul/verisim | 엔진 검증(CI에서만 받는다). `engine/COPYING`, `engine/verisim.lock.json` |
+| @yowasp/clang 22.0.0-git20695-13 (Clang/LLD, libc++, wasi-libc를 wasm으로 빌드한 것) | 패키지 ISC, LLVM·Clang·LLD·libc++는 Apache-2.0 WITH LLVM-exception, wasi-libc는 Apache-2.0 WITH LLVM-exception·MIT 등 | https://github.com/YoWASP/clang, https://github.com/llvm/llvm-project, https://github.com/WebAssembly/wasi-libc | 데이터 구조 2부의 C++ 컴파일러(브라우저 워커). 빌드 때 `engine/cxx/prepare.mjs`가 node_modules에서 사이트의 `cxx/`로 놓는다. 버전은 package-lock.json으로 고정 |
 
 | Pretendard v1.3.9 | OFL-1.1 | https://github.com/orioncactus/pretendard | 본문 글꼴. 저작자가 배포한 KS X 1001 서브셋 woff2 4개를 그대로 둔다. `public/fonts/pretendard/LICENSE.txt` |
 | JetBrains Mono v2.304 | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono | 코드 글꼴. 배포 woff2 그대로. `public/fonts/jetbrains-mono/OFL.txt` |

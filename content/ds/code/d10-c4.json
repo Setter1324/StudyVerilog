@@ -1,0 +1,25 @@
+{
+  "id": "d10-c4",
+  "title": "2-3 트리 삭제: 회전과 결합",
+  "draft": "강의자료(Lecture 10)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "잎 p에서 키를 빼고 남은 키가 있으면 끝이에요. p가 비면 형제 q를 봐요. p가 맨 왼쪽 자식이면 오른쪽 형제를, 아니면 왼쪽 형제를 골라요. 부모 r에서 p와 q 사이를 가르는 키는 둘 가운데 왼쪽 노드의 번호 자리 `s`에 있어요.",
+    "q가 3-노드면 **회전**해요. 가르는 키가 p로 내려오고, q에서 p에 가까운 키가 그 자리로 올라가요. q가 2-노드면 **결합**해요. 왼쪽 노드에 가르는 키와 오른쪽 노드의 키를 모으고, 오른쪽 노드와 r의 그 키를 없애요. 그러다 루트가 비면 하나 남은 자식이 새 루트가 돼요.",
+    "강의 코드는 `dataL`, `dataR` 두 칸이라 p의 자리마다 회전과 결합을 따로 적어요. 여기서는 키를 배열 `key[]`에 두어 세 자리를 한 코드로 다뤄요. 그 대신 잎 바로 위가 루트인 2층 트리만 다뤄서, 결합 뒤에는 루트가 비었는지만 봐요."
+  ],
+  "see": ["d10-06", "d10-07"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// 키 n개(1~2), 자식 n+1개. 잎은 자식이 없다\nstruct Node {\n  int n;\n  int key[2];\n  Node* child[3];\n};\n\nNode* make(initializer_list<int> ks, initializer_list<Node*> cs = {}) {\n  Node* p = new Node{};\n  for (int k : ks) p->key[p->n++] = k;\n  int i = 0;\n  for (Node* c : cs) p->child[i++] = c;\n  return p;\n}\n\nvoid show(Node* p) {  // [키](자식들) 모양으로 적는다\n  cout << '[';\n  for (int i = 0; i < p->n; i++) cout << (i ? \" \" : \"\") << p->key[i];\n  cout << ']';\n  if (!p->child[0]) return;\n  cout << '(';\n  for (int i = 0; i <= p->n; i++) { cout << (i ? \" \" : \"\"); show(p->child[i]); }\n  cout << ')';\n}\n\n// 루트 바로 아래 잎에서 x를 지운다\nvoid Delete(Node*& root, int x) {\n  Node* r = root;\n  int j = 0;  // x가 든 잎 p는 r의 j번째 자식\n  while (j < r->n && r->key[j] < x) j++;\n  Node* p = r->child[j];\n  int i = p->key[0] == x ? 0 : 1;  // x의 자리\n  for (; i + 1 < p->n; i++) p->key[i] = p->key[i + 1];  // 뒤의 키를 당긴다\n  if (--p->n > 0) return;                                // 키가 남았으면 끝\n  int s = j == 0 ? 0 : j - 1;  // r에서 p와 형제 q를 가르는 키의 자리\n  Node* q = r->child[j == 0 ? 1 : j - 1];\n  if ({{b1}}) {  // 회전\n    p->key[0] = {{b2}};\n    r->key[s] = j == 0 ? q->key[0] : q->key[1];  // q에서 p에 가까운 키가 올라간다\n    if (j == 0) q->key[0] = q->key[1];\n    p->n = q->n = 1;\n    return;\n  }\n  // 결합: 왼쪽 노드 L에 가르는 키와 오른쪽 노드 R의 키를 모은다(둘 가운데 하나는 빈 p)\n  Node* L = r->child[s];\n  Node* R = r->child[s + 1];\n  L->key[L->n++] = r->key[s];\n  for (int k = 0; k < R->n; k++) L->key[L->n++] = R->key[k];\n  delete R;\n  for (int k = s; k + 1 < r->n; k++) { r->key[k] = r->key[k + 1]; r->child[k + 1] = r->child[k + 2]; }\n  if (--r->n == 0) { root = {{b3}}; delete r; }  // 루트가 비었다\n}\n\nvoid step(Node*& root, int x) {\n  Delete(root, x);\n  cout << \"delete \" << x << \": \";\n  show(root);\n  cout << '\\n';\n}\n\nint main() {\n  // 1부 Fig 10.17(a)의 트리에서 70, 90, 60, 95, 50, 10을 차례로 지운다\n  Node* root = make({50, 80}, {make({10, 20}), make({60, 70}), make({90, 95})});\n  for (int x : {70, 90, 60, 95, 50, 10}) step(root, x);\n  Node* t = make({30}, {make({10}), make({40, 50})});  // 빈 p의 오른쪽 형제가 3-노드\n  step(t, 10);\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 회전할 수 있는가", "chars": 12 },
+    "b2": { "label": "빈칸 2: 빈 p로 내려오는 키", "chars": 12 },
+    "b3": { "label": "빈칸 3: 새 루트가 될 노드", "chars": 14 }
+  },
+  "solution": { "b1": "q->n == 2", "b2": "r->key[s]", "b3": "r->child[0]" },
+  "hints": [
+    "형제에게 키가 둘 있으면 하나를 빌릴 수 있어요(회전). 하나뿐이면 빌릴 수 없어 합쳐요(결합).",
+    "회전에서 p가 받는 키는 q에서 바로 오지 않아요. p와 q 사이를 가르던 부모의 키가 내려와요. 결합 뒤 루트가 비었다면 루트에 남은 자식은 하나예요.",
+    "빈칸 1은 q의 키 수를 견주는 식, 빈칸 2는 `r->key[...]` 모양, 빈칸 3은 r의 자식 배열에서 남은 칸이에요."
+  ],
+  "explain": "빈칸 1은 `q->n == 2`, 빈칸 2는 `r->key[s]`, 빈칸 3은 `r->child[0]`이에요(같은 노드인 `L`도 돼요). 1부처럼 60을 지우면 형제 [10 20]이 3-노드라 회전해서 50이 내려오고 20이 올라가요. 95를 지우면 형제 [50]이 2-노드라 결합해 [50 80]이 되고, 10을 지우면 루트가 비어 [20 80]이 새 루트가 돼요. 빈칸 2에 q의 키를 바로 넣으면 [20 80] 아래가 [10] [20] [95]가 되어 탐색 트리의 순서가 깨져요.",
+  "expect": "delete 70: [50 80]([10 20] [60] [90 95])\ndelete 90: [50 80]([10 20] [60] [95])\ndelete 60: [20 80]([10] [50] [95])\ndelete 95: [20]([10] [50 80])\ndelete 50: [20]([10] [80])\ndelete 10: [20 80]\ndelete 10: [40]([30] [50])\n"
+}

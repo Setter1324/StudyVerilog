@@ -1,4 +1,4 @@
-// 데이터 구조 과목의 콘텐츠 형식. content/ds/lectures.json, content/ds/units/<id>.json (최종계획서 17.3)
+// 데이터 구조 과목의 콘텐츠 형식. content/ds/lectures.json, content/ds/units/<id>.json, content/ds/code/<id>.json (최종계획서 17.3, 17.5)
 // 단계(frame)는 미리 만들어 둔 그림 한 장이다. 화면은 계산하지 않고 그리기만 한다.
 
 export interface DsLecture {
@@ -11,6 +11,8 @@ export interface DsLecture {
   exam: 'mid' | 'final';
   /** 1부(개념) 단원 id. 이 순서로 푼다. 비어 있으면 "준비 중" */
   units: string[];
+  /** 2부(코드) 단원 id. 이 순서로 푼다. 없거나 비어 있으면 2부는 준비 중 */
+  code?: string[];
 }
 
 /**
@@ -23,6 +25,44 @@ export interface DsIndex {
   note: string;
   lectures: DsLecture[];
   unitTitles: Record<string, string>;
+  /** 2부 단원 id → 제목 */
+  codeTitles?: Record<string, string>;
+}
+
+/**
+ * 2부 단원 하나 = 개념 하나의 C++ 코드. 개념을 짧게 다시 보고, 코드의 빈칸을 채워 실행한다. (최종계획서 17.5)
+ * 채점은 결과로 한다: 빈칸을 채운 코드를 브라우저 안의 Clang으로 컴파일해 돌린 표준 출력이 expect와 같으면 맞다.
+ * 컴파일 옵션은 src/cxx/compile.ts(C++17, 예외 없음). 강의 코드를 그대로 옮기지 않고 같은 개념을 새 코드로 쓴다.
+ */
+export interface DsCodeUnit {
+  /** 'd09-c1' */
+  id: string;
+  title: string;
+  /** 초안이면 그 이유 */
+  draft?: string;
+  /** 짧게 다시 보는 개념(1~3문단). 꾸밈은 concept와 같다 */
+  recap: string[];
+  /** 함께 보면 좋은 1부 단원 id */
+  see?: string[];
+  /**
+   * main.cpp 전체(main 함수까지). {{b1}}처럼 적은 곳이 빈칸이다. 빈칸은 한 줄 안에 있고,
+   * 빈칸이 없는 줄은 잠겨서 고칠 수 없다. 컴파일 오류의 줄 번호는 이 코드의 줄 번호와 같다.
+   */
+  code: string;
+  /** 빈칸 id → 화면 읽기 프로그램용 이름과 칸 폭(글자 수) */
+  blanks: Record<string, { label: string; chars?: number }>;
+  /** 표준 입력(선택) */
+  stdin?: string;
+  /** 정답 예시를 돌린 표준 출력. 줄 끝 공백과 끝의 빈 줄은 보지 않는다(src/cxx/grade.ts) */
+  expect: string;
+  /** 정답 예시: 빈칸 id → 글 */
+  solution: Record<string, string>;
+  /** 도움 칸: 개념 → 위치 → 답의 모양 순서 */
+  hints: string[];
+  /** 맞힌 뒤와 정답 보기에 보여 주는 해설 */
+  explain: string;
+  /** 이 코드가 하는 일을 단계 그림으로(선택). 1부와 같은 형식 */
+  viz?: DsViz;
 }
 
 /** 단원 하나 = 개념 하나. 개념 글 → 그림 → 퀴즈 순서로 보여 준다 */

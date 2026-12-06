@@ -1,0 +1,232 @@
+{
+  "id": "d02-01",
+  "title": "리스트와 배열의 문제",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**리스트**(list)는 원소가 0개 이상 차례로 늘어선 것이에요. `(a1, a2, ..., an)`처럼 쓰고, n을 리스트의 **길이**(length)라고 해요. n = 0이면 **빈 리스트**(empty list)예요. 한 리스트의 원소는 모두 같은 타입(element type)이에요.",
+    "리스트를 배열에 담는 가장 쉬운 방법은 첫 원소를 첫 칸에, 둘째 원소를 둘째 칸에 차례로 넣는 거예요. 이때는 **리스트의 순서가 곧 칸의 순서**예요.",
+    "문제는 중간에 넣거나 뺄 때예요. (bat, cat, sat, vat)의 cat, sat 사이에 mat 하나를 넣으려면 그 자리를 비워야 해서 sat, vat 두 원소를 한 칸씩 오른쪽으로 밀어야 해요. 강의는 이것을 좋지 않다(Not good)고 해요.",
+    "빼는 것도 같아요. cat 하나를 빼면 빈칸을 남길 수 없으니 sat, vat 두 원소를 한 칸씩 왼쪽으로 당겨요. 칸의 순서가 리스트의 순서라서 빈칸이 있으면 안 되기 때문이에요. 넣고 빼는 자리 뒤에 원소가 많을수록 옮길 것도 많아요.",
+    "원소를 옮기지 않고 넣고 빼려면 순서를 칸의 자리가 아닌 다른 방법으로 적어 둬야 해요. 그것이 다음 단원의 **연결 리스트**예요."
+  ],
+  "viz": {
+    "title": "배열에 넣고 빼기",
+    "unit": "원소 1개 = 1칸. 배열은 칸 5개",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "원소 4개가 배열의 0~3번 칸에 차례로 들어 있어요. 리스트의 순서가 곧 칸의 순서예요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1" },
+              { "text": "sat", "idx": "2" },
+              { "text": "vat", "idx": "3" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "배열 칸 5개" }
+      },
+      {
+        "say": "mat 하나를 cat, sat 사이, 곧 2번 칸에 넣으려면 2번 칸을 비워야 해요. 2번, 3번 칸의 원소를 한 칸씩 밀어요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1" },
+              { "text": "sat", "idx": "2", "mark": "now" },
+              { "text": "vat", "idx": "3", "mark": "now" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "맨 뒤 3번 칸의 vat부터 4번 칸으로 옮겨요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1" },
+              { "text": "sat", "idx": "2" },
+              { "text": "vat", "idx": "3", "mark": "now" },
+              { "text": "vat", "idx": "4", "mark": "new" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "그다음 2번 칸의 sat도 3번 칸으로. 2번 칸부터 옮겼다면 3번 칸의 vat 값이 먼저 덮여 사라졌을 거예요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1" },
+              { "text": "sat", "idx": "2", "mark": "now" },
+              { "text": "sat", "idx": "3", "mark": "new" },
+              { "text": "vat", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "비운 2번 칸에 mat 값을 넣어요. 하나를 넣으려고 원소 2개를 옮겼어요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1" },
+              { "text": "mat", "idx": "2", "mark": "new" },
+              { "text": "sat", "idx": "3" },
+              { "text": "vat", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "배열 칸 5개" }
+      },
+      {
+        "say": "이번에는 처음 배열에서 cat 하나를 빼요. 1번 칸이 비면 안 되니 뒤의 원소를 당겨 채워요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1", "mark": "gone" },
+              { "text": "sat", "idx": "2" },
+              { "text": "vat", "idx": "3" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "2번 칸의 sat 값을 1번 칸으로 당겨요. 뺄 때는 앞에서부터 옮겨야 값을 잃지 않아요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "sat", "idx": "1", "mark": "new" },
+              { "text": "sat", "idx": "2", "mark": "now" },
+              { "text": "vat", "idx": "3" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "3번 칸의 vat 값을 2번 칸으로 당겨요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "sat", "idx": "1" },
+              { "text": "vat", "idx": "2", "mark": "new" },
+              { "text": "vat", "idx": "3", "mark": "now" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "배열 칸 5개. 추가 1칸은 옮길 칸의 번호" }
+      },
+      {
+        "say": "길이를 3으로 줄이면 끝이에요. 이번에도 원소 2개를 옮겼어요. 넣고 빼는 자리 뒤의 원소가 많을수록 많이 옮겨요.",
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "sat", "idx": "1" },
+              { "text": "vat", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "배열 칸 5개" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "배열 (bat, cat, sat, vat)의 cat, sat 사이에 mat 하나를 넣으려면 원소 몇 개를 옮겨야 하나요?",
+      "answer": 2,
+      "why": "mat 값이 들어갈 2번 칸을 비우려고 sat, vat 두 원소를 한 칸씩 오른쪽으로 밀어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "그 두 원소는 어느 것부터 옮기나요?",
+      "choices": ["어느 쪽부터 옮겨도 결과가 같다", "넣을 자리에 가까운 sat부터", "맨 뒤의 vat부터"],
+      "answer": 2,
+      "why": "sat부터 3번 칸으로 옮기면 그 칸에 있던 vat 값이 덮여 사라져요. 넣을 때는 뒤에서부터 옮겨요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 배열에서 cat 하나를 뺀 뒤 0~2번 칸에 든 것은?",
+      "choices": ["bat, (빈칸), sat", "bat, sat, vat", "bat, vat, sat", "sat, vat, (빈칸)"],
+      "answer": 1,
+      "why": "칸의 순서가 리스트의 순서라 빈칸을 남기지 않아요. sat, vat 두 원소를 한 칸씩 왼쪽으로 당겨요.",
+      "show": {
+        "strips": [
+          {
+            "id": "arr",
+            "at": [3, 1],
+            "label": "배열",
+            "cells": [
+              { "text": "bat", "idx": "0" },
+              { "text": "cat", "idx": "1", "mark": "gone" },
+              { "text": "sat", "idx": "2" },
+              { "text": "vat", "idx": "3" },
+              { "text": "", "idx": "4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "원소 100개가 0~99번 칸에 든 배열의 맨 앞(0번 칸)에 원소 하나를 넣으려면 원소 몇 개를 옮기나요?",
+      "answer": 100,
+      "why": "0번 칸을 비우려면 0~99번 칸의 원소 100개를 모두 한 칸씩 밀어야 해요. 맨 앞에 넣을 때 가장 많이 옮겨요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "리스트 `(a1, a2, ..., an)`의 원소들은 타입이 서로 달라도 된다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "한 리스트의 원소는 모두 같은 타입(element type)이에요."
+    }
+  ]
+}

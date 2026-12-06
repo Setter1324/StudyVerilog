@@ -1,0 +1,25 @@
+{
+  "id": "d01-c4",
+  "title": "원형 큐 용량 두 배: 맨 앞 원소부터 옮기기",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "원형 큐를 늘릴 때는 스택처럼 같은 번호 칸으로 옮기면 안 돼요. 원소가 배열 끝을 넘어 0번 칸 쪽으로 감겨 있으면 새 배열에서 순서가 끊기기 때문이에요. 그래서 맨 앞 원소(`front`의 다음 칸)부터 원을 따라 차례로 `newQueue`의 0번 칸부터 옮겨 적어요. 꽉 찬 큐에는 원소가 capacity − 1개 있어요.",
+    "강의 코드(Program 3.11)는 감겼는지(start가 2 이상인지)를 보고 `copy`를 한 번 또는 두 번 불러요. 여기서는 반복문 하나에서 옛 칸 번호를 나머지 연산으로 돌려 두 경우를 함께 다뤄요.",
+    "다 옮기면 원소는 `newQueue`의 0번부터 capacity − 2번 칸에 놓여요. 그러니 새 `front`는 0번의 한 칸 앞, 곧 새 배열의 마지막 칸이고, 새 `rear`는 마지막 원소가 놓인 칸이에요. 두 값은 `capacity`를 두 배로 바꾸기 **전에** 구해요."
+  ],
+  "see": ["d01-07"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\n// 원형 배열로 만든 큐. 꽉 차면 두 배로 늘린다\nclass Queue {\n  char* queue;\n  int capacity;\n\npublic:\n  int front;  // 맨 앞 원소가 있는 칸의 한 칸 앞\n  int rear;   // 맨 뒤 원소가 있는 칸\n  Queue(int queueCapacity) : capacity(queueCapacity) {\n    queue = new char[capacity];\n    front = rear = 0;\n  }\n  ~Queue() { delete[] queue; }\n\n  void Push(char x) {\n    if ((rear + 1) % capacity == front) {  // 꽉 찼다: 배열부터 늘린다\n      char* newQueue = new char[2 * capacity];\n      // 맨 앞 원소부터 차례로 newQueue의 0번 칸부터. 원소는 capacity - 1개\n      for (int i = 0; i < capacity - 1; i++) newQueue[i] = queue[{{b1}}];\n      front = {{b2}};\n      rear = {{b3}};\n      capacity *= 2;\n      delete[] queue;\n      queue = newQueue;\n      cout << \"grow to \" << capacity << \": front \" << front << \", rear \" << rear << '\\n';\n    }\n    rear = (rear + 1) % capacity;\n    queue[rear] = x;\n  }\n\n  bool Pop(char& x) {\n    if (front == rear) return false;\n    front = (front + 1) % capacity;\n    x = queue[front];\n    return true;\n  }\n};\n\nint main() {\n  // 1부 그림: 용량 4에 C, D, E가 3, 0, 1번 칸에 감겨 있다\n  Queue q(4);\n  char x;\n  q.Push('A'); q.Push('B'); q.Push('C'); q.Pop(x);\n  q.Push('D'); q.Pop(x); q.Push('E');\n  cout << \"full: front \" << q.front << \", rear \" << q.rear << '\\n';\n  for (char c : string(\"FGHIJ\")) {\n    q.Push(c);\n    cout << \"push \" << c << \": front \" << q.front << \", rear \" << q.rear << '\\n';\n  }\n  cout << \"pop\";\n  while (q.Pop(x)) cout << ' ' << x;\n  cout << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: i번째로 옮길 원소가 있는 옛 칸", "chars": 28 },
+    "b2": { "label": "빈칸 2: 늘린 뒤의 front", "chars": 18 },
+    "b3": { "label": "빈칸 3: 늘린 뒤의 rear", "chars": 14 }
+  },
+  "solution": { "b1": "(front + 1 + i) % capacity", "b2": "2 * capacity - 1", "b3": "capacity - 2" },
+  "hints": [
+    "맨 앞 원소는 `front`의 다음 칸에 있고, 그 뒤 원소들은 원을 따라 이어져요. 배열 끝을 넘으면 0번 칸으로 돌아가요.",
+    "빈칸 1은 맨 앞 원소의 칸에서 i칸 더 간 칸이에요. 빈칸 2와 3은 `capacity *= 2`보다 앞에 있어서 그때의 `capacity`는 옛 용량이에요.",
+    "빈칸 1은 앞 단원의 \"다음 칸\" 식에 i를 더한 모양이에요. 빈칸 2는 새 배열의 마지막 칸 번호, 빈칸 3은 원소 capacity − 1개 가운데 마지막 것이 놓인 칸 번호예요."
+  ],
+  "explain": "빈칸 1은 `(front + 1 + i) % capacity`예요. 1부 그림에서는 front가 2라서 3번의 C, 0번의 D, 1번의 E가 차례로 새 배열의 0, 1, 2번 칸에 놓여요. 늘린 뒤 front는 `2 * capacity - 1`로 7, rear는 `capacity - 2`로 2예요. `+ 1`을 빼면 빈 칸(front)부터 옮겨 순서가 한 칸 밀리고, `i`만 쓰면 같은 번호로 옮겨 순서가 끊겨요. 두 번째로 늘릴 때(8 → 16)는 감기지 않은 경우인데 같은 식으로 돼요.",
+  "expect": "full: front 2, rear 1\ngrow to 8: front 7, rear 2\npush F: front 7, rear 3\npush G: front 7, rear 4\npush H: front 7, rear 5\npush I: front 7, rear 6\ngrow to 16: front 15, rear 6\npush J: front 15, rear 7\npop C D E F G H I J\n"
+}

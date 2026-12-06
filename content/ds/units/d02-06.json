@@ -1,0 +1,235 @@
+{
+  "id": "d02-06",
+  "title": "x 뒤에 넣기와 노드 지우기",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "앞 단원에서 만든 리스트 10 → 20을 포인터로 고쳐 볼게요. **x 노드 뒤에 50을 넣을 때**는 50이 든 새 노드를 만들면서 그 link에 x의 link(x의 다음 노드)를 넣고, 그다음 x의 link가 새 노드를 가리키게 해요. GAT 노드를 넣을 때와 같은 순서라서 x 다음 노드의 주소를 잃지 않아요.",
+    "리스트가 비어 있으면(first = 0) x로 가리킬 노드가 없어요. 이때는 새 노드를 만들어 first가 가리키게 해요. 새 노드가 처음이자 마지막 노드라 link는 0이에요.",
+    "노드 x를 지울 때는 x의 앞 노드 y가 필요해요. 보통은 y의 link에 x의 link를 넣어 x를 건너뛰어요. x가 맨 앞 노드라서 y가 널이면 앞 노드가 없으니 first를 x의 다음 노드로 옮겨요.",
+    "링크를 고친 **다음에** x 노드를 돌려줘요. x의 link를 읽어야 다음 노드를 알 수 있기 때문이에요. 넣으면 노드가 하나(2칸) 늘고 지우면 하나 줄어요. 연산 중에 더 쓰는 것은 포인터 x, y뿐이에요."
+  ],
+  "viz": {
+    "title": "x 뒤에 넣기, x 지우기",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n). 넣고 지우는 동안 더 쓰는 칸은 O(1)",
+    "frames": [
+      {
+        "say": "리스트 10 → 20에서 x가 가리키는 10 노드 뒤에 50을 넣어요. 리스트가 비어 있지 않으니 x 뒤에 끼워요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n10" }
+        ],
+        "mem": { "struct": 5, "extra": 1, "note": "노드 2개 × 2칸 + first. 추가 1칸은 x" }
+      },
+      {
+        "say": "50이 든 새 노드를 만들면서 link에 x의 link, 곧 20 노드의 주소를 넣어요. 리스트는 아직 10 → 20이에요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n50", "at": [2.5, 2.3], "text": "50", "mark": "new" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n50", "to": "n20", "arrow": true, "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n10" }
+        ],
+        "mem": { "struct": 7, "extra": 1, "note": "노드 3개 × 2칸 + first. 추가 1칸은 x" }
+      },
+      {
+        "say": "x의 link가 새 노드를 가리키게 해요. 리스트는 10 → 50 → 20이 됐어요. GAT 노드를 넣을 때와 같은 순서예요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n50", "at": [2.5, 2.3], "text": "50" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n50", "arrow": true, "mark": "new" },
+          { "from": "n50", "to": "n20", "arrow": true },
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n10" }
+        ],
+        "mem": { "struct": 7, "extra": 1, "note": "노드 3개 × 2칸 + first. 추가 1칸은 x" }
+      },
+      {
+        "say": "이제 50 노드를 지워요. 지울 노드가 x, 그 앞 노드가 y예요. x가 맨 앞이 아니니 y가 있어요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n50", "at": [2.5, 2.3], "text": "50", "mark": "now" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n50", "arrow": true },
+          { "from": "n50", "to": "n20", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n50" },
+          { "text": "y", "to": "n10" }
+        ],
+        "mem": { "struct": 7, "extra": 2, "note": "노드 3개 × 2칸 + first. 추가 2칸은 x, y" }
+      },
+      {
+        "say": "y의 link에 x의 link, 곧 20 노드의 주소를 넣어요. 10 노드가 50 노드를 건너뛰어요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n50", "at": [2.5, 2.3], "text": "50", "mark": "now" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "new" },
+          { "from": "n50", "to": "n20", "arrow": true },
+          { "from": "n10", "to": "n50", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n50" },
+          { "text": "y", "to": "n10" }
+        ],
+        "mem": { "struct": 7, "extra": 2, "note": "노드 3개 × 2칸 + first. 추가 2칸은 x, y" }
+      },
+      {
+        "say": "링크를 고친 뒤에 x 노드를 돌려줘요. x의 link를 다 읽었으니 이제 돌려줘도 돼요. 리스트는 다시 10 → 20이에요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n50", "at": [2.5, 2.3], "text": "50", "mark": "gone" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n50", "to": "n20", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n50" },
+          { "text": "y", "to": "n10" }
+        ],
+        "mem": { "struct": 5, "extra": 2, "note": "노드 2개 × 2칸 + first. 추가 2칸은 x, y" }
+      },
+      {
+        "say": "맨 앞 10 노드를 지울 때는 앞 노드가 없어요(y는 널). x가 first와 같아요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "now" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "x", "to": "n10" }
+        ],
+        "mem": { "struct": 5, "extra": 2, "note": "노드 2개 × 2칸 + first. 추가 2칸은 x, y" }
+      },
+      {
+        "say": "그래서 first가 x의 다음인 20 노드를 가리키게 하고 x 노드를 돌려줘요. 리스트에는 20 하나가 남아요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "gone" },
+          { "id": "n20", "at": [4, 1], "text": "20" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n20" },
+          { "text": "x", "to": "n10" }
+        ],
+        "mem": { "struct": 3, "extra": 2, "note": "노드 1개 × 2칸 + first. 추가 2칸은 x, y" }
+      },
+      {
+        "say": "이번에는 리스트가 비어 있을 때(first = 0) 50을 넣어요. x로 가리킬 노드가 없어요.",
+        "mem": { "struct": 1, "extra": 0, "note": "first 1칸(값 0)" }
+      },
+      {
+        "say": "이때는 새 노드를 만들어 first가 가리키게 해요. 처음이자 마지막 노드라 link는 0이에요.",
+        "nodes": [
+          { "id": "m50", "at": [1, 1], "text": "50", "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "m50" }
+        ],
+        "mem": { "struct": 3, "extra": 0, "note": "노드 1개 × 2칸 + first" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "이 리스트에서 x가 가리키는 노드 뒤에 50을 넣으면 리스트는?",
+      "choices": ["10, 50, 20, 30", "10, 20, 50, 30", "10, 20, 30, 50", "50, 10, 20, 30"],
+      "answer": 1,
+      "why": "새 노드의 link는 x의 다음인 30 노드를 가리키고, x(20 노드)의 link가 새 노드를 가리켜요.",
+      "show": {
+        "nodes": [
+          { "id": "q10", "at": [1, 1], "text": "10" },
+          { "id": "q20", "at": [2.5, 1], "text": "20" },
+          { "id": "q30", "at": [4, 1], "text": "30" }
+        ],
+        "edges": [
+          { "from": "q10", "to": "q20", "arrow": true },
+          { "from": "q20", "to": "q30", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "q10" },
+          { "text": "x", "to": "q20" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 리스트에서 노드 x를 지우면(y는 x의 앞 노드) 리스트는?",
+      "choices": ["10, 30", "10, 20", "20, 30", "10"],
+      "answer": 1,
+      "why": "x는 30 노드예요. y(20 노드)의 link에 x의 link 0을 넣으니 20 노드가 마지막 노드가 돼요.",
+      "show": {
+        "nodes": [
+          { "id": "q10", "at": [1, 1], "text": "10" },
+          { "id": "q20", "at": [2.5, 1], "text": "20" },
+          { "id": "q30", "at": [4, 1], "text": "30" }
+        ],
+        "edges": [
+          { "from": "q10", "to": "q20", "arrow": true },
+          { "from": "q20", "to": "q30", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "q10" },
+          { "text": "y", "to": "q20" },
+          { "text": "x", "to": "q30" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "x가 맨 앞 노드(first가 가리키는 노드)일 때 x를 지우는 방법은?",
+      "choices": ["x의 data를 0으로 만든다", "y의 link에 x의 link를 넣는다", "first를 x의 다음 노드로 옮긴다", "x의 link를 0으로 만든다"],
+      "answer": 2,
+      "why": "맨 앞 노드는 앞 노드 y가 없어요(널). 그래서 y의 link 대신 first를 바꿔요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "빈 리스트(first = 0)에 50을 넣으면?",
+      "choices": ["새 노드의 link가 first를 가리킨다", "x의 link가 새 노드를 가리킨다", "리스트가 비어 있어 넣을 수 없다", "first가 새 노드 50을 가리키고 그 link는 0이다"],
+      "answer": 3,
+      "why": "비어 있으면 x로 가리킬 노드가 없어요. 새 노드가 처음이자 마지막 노드라 first가 가리키고 link는 0이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "x 노드를 돌려주는 일은 y의 link를 고치기 전에 해도 된다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "y의 link에 넣을 값은 x의 link예요. x를 먼저 돌려주면 그 값을 읽을 수 없어요."
+    }
+  ]
+}

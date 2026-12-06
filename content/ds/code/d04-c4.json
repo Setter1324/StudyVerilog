@@ -1,0 +1,26 @@
+{
+  "id": "d04-c4",
+  "title": "삭제 2: 자식이 둘인 노드",
+  "draft": "강의자료(Lecture 4)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "자식이 둘인 p는 오른쪽 부분 트리에서 가장 작은 노드 r을 p 자리에 끼워요. r은 p의 오른쪽 자식에서 출발해 **왼쪽 자식이 없을 때까지** 왼쪽으로만 내려가면 나와요. t는 늘 r의 부모를 따라가요. 강의 코드는 r의 왼쪽 자식을 s에 따로 두지만, 여기서는 r->left를 바로 봐요.",
+    "r이 떠날 자리부터 메워요. r에는 왼쪽 자식이 없으니 r의 오른쪽 부분 트리를 t의 왼쪽에 붙이고, r의 오른쪽에 p의 오른쪽 부분 트리를 붙여요. r이 p의 바로 오른쪽 자식이면(t가 p에서 움직이지 않았으면) 이 두 연결은 건너뛰어요. 그다음 r의 왼쪽에 p의 왼쪽 부분 트리를 붙여요.",
+    "마지막에 q의 포인터(루트였으면 root)를 r로 바꾸고 p를 delete하는 부분은 앞 단원과 같아요."
+  ],
+  "see": ["d04-06"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (t->left || t->right) { cout << '('; shape(t->left); cout << ','; shape(t->right); cout << ')'; }\n}\n\n// 중위 순회: 이진 탐색 트리면 키가 작은 것부터 나온다\nvoid inorder(Node* t) {\n  if (t) { inorder(t->left); cout << ' ' << t->key; inorder(t->right); }\n}\n\nvoid show(Node* t) {\n  cout << \"in:\"; inorder(t); cout << '\\n';\n  cout << \"tree: \"; shape(t); cout << '\\n';\n}\n\n// 키 key를 지운다. 자식이 둘이면 오른쪽 부분 트리의 가장 작은 노드 r을 p 자리에 끼운다\nvoid deleteNode(Node*& root, int key) {\n  Node* p = root;\n  Node* q = nullptr;  // 늘 p의 부모\n  while (p && p->key != key) {\n    q = p;\n    p = key < p->key ? p->left : p->right;\n  }\n  if (!p) return;  // 지울 키가 없다\n  Node* r;  // p 자리에 올릴 노드\n  if (p->left == nullptr) r = p->right;\n  else if (p->right == nullptr) r = p->left;\n  else {\n    Node* t = p;  // 늘 r의 부모\n    r = p->right;\n    while ({{b1}}) { t = r; r = r->left; }\n    if ({{b2}}) {  // r이 떠날 자리를 메운다\n      t->left = {{b3}};\n      r->right = p->right;\n    }\n    r->left = {{b4}};\n  }\n  if (q == nullptr) root = r;\n  else if (p == q->left) q->left = r;\n  else q->right = r;\n  delete p;\n}\n\nint main() {\n  // 1부 삭제 예시의 트리\n  Node* root = make(50, make(30, make(20, make(15), make(25)), make(40, make(35))),\n                    make(70, make(60, nullptr, make(65)), make(80)));\n  int keys[] = {50, 70, 60};  // 루트 50(1부 예시), 그다음 70, 새 루트 60\n  for (int k : keys) {\n    deleteNode(root, k);\n    cout << \"del \" << k << '\\n';\n    show(root);\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: r이 왼쪽으로 더 내려갈 수 있는 동안", "chars": 20 },
+    "b2": { "label": "빈칸 2: r이 p의 바로 오른쪽 자식이 아닌지", "chars": 8 },
+    "b3": { "label": "빈칸 3: t의 새 왼쪽 자식", "chars": 10 },
+    "b4": { "label": "빈칸 4: r의 새 왼쪽 자식", "chars": 10 }
+  },
+  "solution": { "b1": "r->left != nullptr", "b2": "t != p", "b3": "r->right", "b4": "p->left" },
+  "hints": [
+    "오른쪽 부분 트리에서 가장 작은 키는 가장 왼쪽 노드예요. 그 노드에는 왼쪽 자식이 없고, 오른쪽 자식은 있을 수 있어요.",
+    "빈칸 1은 r 자신이 아니라 r의 왼쪽을 봐요. 빈칸 2는 t가 p에서 한 번이라도 움직였는지예요. 빈칸 3은 r이 떠나며 남기는 것, 빈칸 4는 p가 떠나며 남기는 것이에요.",
+    "빈칸 1은 자식 포인터를 nullptr과 견주는 식, 빈칸 2는 두 포인터가 다른지 보는 식이에요. 빈칸 3과 4는 각각 r과 p의 자식 포인터 하나예요."
+  ],
+  "explain": "빈칸 1은 r->left != nullptr(r->left만 써도 돼요), 빈칸 2는 t != p, 빈칸 3은 r->right, 빈칸 4는 p->left예요. 50을 지우면 r = 60, t = 70이라 70의 왼쪽이 65, 60의 오른쪽이 70, 60의 왼쪽이 30이 되어 1부와 같은 트리가 나와요. 70을 지울 때는 r = 80이 p의 바로 오른쪽 자식이라 빈칸 2가 거짓이어야 해요. 그 블록을 하면 80의 오른쪽이 자기 자신이 돼요. 빈칸 1에 r != nullptr을 쓰면 r이 nullptr까지 내려가 버려요.",
+  "expect": "del 50\nin: 15 20 25 30 35 40 60 65 70 80\ntree: 60(30(20(15,25),40(35,-)),70(65,80))\ndel 70\nin: 15 20 25 30 35 40 60 65 80\ntree: 60(30(20(15,25),40(35,-)),80(65,-))\ndel 60\nin: 15 20 25 30 35 40 65 80\ntree: 65(30(20(15,25),40(35,-)),80)\n"
+}

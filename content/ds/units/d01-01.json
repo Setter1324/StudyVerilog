@@ -1,0 +1,428 @@
+{
+  "id": "d01-01",
+  "title": "스택: 한쪽 끝에서만 넣고 빼기",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**스택**(stack)은 순서가 있는 리스트(ordered list)의 특별한 경우예요. 원소를 넣는 삽입과 꺼내는 삭제가 모두 **한쪽 끝**에서만 일어나요. 그 끝을 **top**이라고 해요.",
+    "`s = (a0, ..., a(n-1))`에서 맨 처음 넣은 원소(`a0`)가 바닥 원소(bottom element), 맨 나중에 넣은 원소(`a(n-1)`)가 top 원소(top element)예요. 새 원소는 top 원소 위에 올라가 새 top이 되고, 삭제하면 top 원소가 빠지고 그 바로 아래 원소가 top이 돼요.",
+    "넣는 곳과 빼는 곳이 같으니 **가장 나중에 넣은 원소가 가장 먼저 나와요.** 그래서 스택을 **후입선출**(LIFO, Last-In-First-Out) 리스트라고 해요. A, B, C, D, E 순서로 넣으면 E, D, C, B, A 순서로 나와요.",
+    "중간에 있는 원소는 바로 꺼낼 수 없어요. C를 꺼내려면 그 위의 E와 D를 먼저 꺼내야 해요. 그래서 스택은 가장 최근에 넣은 것부터 거꾸로 되돌아가야 하는 일에 맞아요. 다음 단원의 함수 호출이 그런 예예요."
+  ],
+  "viz": {
+    "title": "A~E를 넣고 다시 모두 빼기",
+    "unit": "원소 1개 = 1칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "빈 스택에 A를 넣어요. 원소가 하나뿐이라 A가 바닥 원소이자 top 원소예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "A:0" }
+        ],
+        "mem": { "struct": 1, "extra": 0, "note": "원소 1개" }
+      },
+      {
+        "say": "B를 넣으면 A 위에 쌓이고 top이 B로 올라가요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "B:0" }
+        ],
+        "mem": { "struct": 2, "extra": 0, "note": "원소 2개" }
+      },
+      {
+        "say": "C를 넣어요. 넣을 때마다 맨 위에 쌓이니 top은 늘 방금 넣은 원소예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "C:0" }
+        ],
+        "mem": { "struct": 3, "extra": 0, "note": "원소 3개" }
+      },
+      {
+        "say": "D를 넣어요. 바닥의 A는 그대로예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C" }
+            ]
+          },
+          {
+            "id": "D",
+            "at": [4, 5],
+            "vertical": true,
+            "cells": [
+              { "text": "D", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "D:0" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "원소 4개" }
+      },
+      {
+        "say": "E까지 넣었어요. 바닥은 처음 넣은 A, top은 마지막에 넣은 E예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C" }
+            ]
+          },
+          {
+            "id": "D",
+            "at": [4, 5],
+            "vertical": true,
+            "cells": [
+              { "text": "D" }
+            ]
+          },
+          {
+            "id": "E",
+            "at": [4, 4],
+            "vertical": true,
+            "cells": [
+              { "text": "E", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "E:0" }
+        ],
+        "mem": { "struct": 5, "extra": 0, "note": "원소 5개" }
+      },
+      {
+        "say": "삭제(del)도 top에서 해요. 마지막에 넣은 E가 먼저 나오고 top은 D로 내려가요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C" }
+            ]
+          },
+          {
+            "id": "D",
+            "at": [4, 5],
+            "vertical": true,
+            "cells": [
+              { "text": "D" }
+            ]
+          },
+          {
+            "id": "E",
+            "at": [4, 4],
+            "vertical": true,
+            "cells": [
+              { "text": "E", "mark": "gone" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "D:0" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "원소 4개" }
+      },
+      {
+        "say": "다시 삭제하면 D가 나오고 top은 C예요. 아래 원소는 그 위 원소가 다 나가야 꺼낼 수 있어요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C" }
+            ]
+          },
+          {
+            "id": "D",
+            "at": [4, 5],
+            "vertical": true,
+            "cells": [
+              { "text": "D", "mark": "gone" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "C:0" }
+        ],
+        "mem": { "struct": 3, "extra": 0, "note": "원소 3개" }
+      },
+      {
+        "say": "C가 나오고 top은 B예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C", "mark": "gone" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "B:0" }
+        ],
+        "mem": { "struct": 2, "extra": 0, "note": "원소 2개" }
+      },
+      {
+        "say": "B가 나오고 top은 A예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B", "mark": "gone" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "A:0" }
+        ],
+        "mem": { "struct": 1, "extra": 0, "note": "원소 1개" }
+      },
+      {
+        "say": "마지막으로 A가 나오고 스택이 비어요. 나온 순서 E, D, C, B, A는 넣은 순서의 거꾸로예요.",
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A", "mark": "gone" }
+            ]
+          }
+        ],
+        "mem": { "struct": 0, "extra": 0, "note": "빈 스택" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "A, B, C, D, E를 이 순서로 빈 스택에 넣은 뒤 삭제를 한 번 하면 나오는 원소는?",
+      "choices": ["A", "B", "D", "E"],
+      "answer": 3,
+      "why": "삭제는 top에서 해요. top은 마지막에 넣은 E예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "스택에서는 삽입은 한쪽 끝, 삭제는 반대쪽 끝에서 한다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "스택은 삽입과 삭제가 모두 top 한쪽에서 일어나요. 반대쪽 끝에서 삭제하는 것은 큐예요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 스택에서 C가 나올 때까지 삭제를 몇 번 해야 하나요?",
+      "answer": 3,
+      "why": "top부터만 꺼낼 수 있어요. E, D를 먼저 꺼내고 세 번째 삭제에서 C가 나와요.",
+      "show": {
+        "strips": [
+          {
+            "id": "A",
+            "at": [4, 8],
+            "vertical": true,
+            "cells": [
+              { "text": "A" }
+            ]
+          },
+          {
+            "id": "B",
+            "at": [4, 7],
+            "vertical": true,
+            "cells": [
+              { "text": "B" }
+            ]
+          },
+          {
+            "id": "C",
+            "at": [4, 6],
+            "vertical": true,
+            "cells": [
+              { "text": "C" }
+            ]
+          },
+          {
+            "id": "D",
+            "at": [4, 5],
+            "vertical": true,
+            "cells": [
+              { "text": "D" }
+            ]
+          },
+          {
+            "id": "E",
+            "at": [4, 4],
+            "vertical": true,
+            "cells": [
+              { "text": "E" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "top", "to": "E:0" }
+        ]
+      }
+    },
+    {
+      "kind": "order",
+      "prompt": "빈 스택에 A, B, C를 넣고, 삭제를 한 번 한 뒤, D와 E를 넣었어요. 이제 남은 원소를 모두 삭제할 때 나오는 순서대로 누르세요.",
+      "items": ["B", "E", "A", "D"],
+      "answer": ["E", "D", "B", "A"],
+      "why": "삭제 한 번에 C가 빠지고 A, B 위에 D, E가 쌓여요. 위에서부터 E, D, B, A 순서로 나와요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "스택을 LIFO라고 부르는 까닭은?",
+      "choices": ["어느 자리의 원소든 바로 꺼낼 수 있어서", "가장 먼저 넣은 원소가 가장 먼저 나와서", "원소를 크기 순서로 꺼내서", "가장 나중에 넣은 원소가 가장 먼저 나와서"],
+      "answer": 3,
+      "why": "Last-In-First-Out, 곧 마지막에 들어간 것이 먼저 나온다는 뜻이에요. 먼저 넣은 것이 먼저 나오는 것은 큐(FIFO)예요."
+    }
+  ]
+}

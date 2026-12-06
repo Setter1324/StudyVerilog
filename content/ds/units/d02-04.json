@@ -1,0 +1,545 @@
+{
+  "id": "d02-04",
+  "title": "노드 삭제: GAT 빼기",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이번에는 GAT 노드를 리스트에서 **빼요**(node deletion). 할 일은 **GAT 바로 앞 노드의 link가 GAT 다음 노드를 가리키게** 하는 것 하나예요. 그러면 first부터 따라갈 때 FAT 노드 다음에 바로 HAT 노드가 나와요.",
+    "지울 노드를 x, 그 앞 노드를 y라고 불러요. y를 먼저 찾아야 하는데, 단일 연결 리스트의 link는 다음 쪽으로만 나 있어서 x에서 거꾸로 갈 수 없어요. 그래서 first부터 link를 따라가며 link가 x(5번 칸)를 가리키는 노드를 찾아요.",
+    "y가 9번 칸으로 정해지면 `link[9]`에 `link[5]`, 곧 1을 넣어요. 리스트에서 빠진 GAT 노드는 돌려줘서 다시 쓰지 않는 칸이 돼요. 노드 하나, 곧 2칸이 줄어요.",
+    "맨 앞 노드를 뺄 때는 앞 노드 y가 없어요. 이때는 first를 x의 link로 바꿔요. 예를 들어 표에서 BAT 노드를 빼면 first가 8에서 3이 돼요."
+  ],
+  "viz": {
+    "title": "GAT 빼기",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n). 빼는 동안 더 쓰는 칸은 O(1)",
+    "frames": [
+      {
+        "say": "GAT 노드(5번 칸)를 빼요. 지울 노드를 x라고 해요. 그 앞 노드 y를 알아야 하는데 link는 다음 쪽으로만 나 있어요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "GAT", "idx": "5", "mark": "now" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "5" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n5", "at": [6.25, 5.3], "text": "GAT", "sub": "5번", "mark": "now" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n5", "arrow": true },
+          { "from": "n5", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" },
+          { "text": "x", "to": "data:4" },
+          { "text": "x", "to": "n5" }
+        ],
+        "mem": { "struct": 17, "extra": 1, "note": "표에 보이는 노드 8개 × 2칸 + first 1칸. 추가 1칸은 포인터 x" }
+      },
+      {
+        "say": "first부터 y를 옮겨 가며 link가 5인 노드를 찾아요. 8번(link 3), 3번(link 4), 4번(link 9)은 아니에요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "EAT", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "GAT", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4", "mark": "done" },
+              { "text": "9", "mark": "done" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "5" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "done" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번", "mark": "done" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n5", "at": [6.25, 5.3], "text": "GAT", "sub": "5번", "mark": "now" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n5", "arrow": true },
+          { "from": "n5", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" },
+          { "text": "x", "to": "data:4" },
+          { "text": "x", "to": "n5" },
+          { "text": "y", "to": "data:3" },
+          { "text": "y", "to": "n4" }
+        ],
+        "mem": { "struct": 17, "extra": 2, "note": "표에 보이는 노드 8개 × 2칸 + first 1칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "9번 칸의 link가 5예요. FAT 노드가 GAT 노드의 앞 노드이니 y = 9예요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3", "mark": "done", "order": 2 },
+              { "text": "EAT", "idx": "4", "mark": "done", "order": 3 },
+              { "text": "GAT", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8", "mark": "done", "order": 1 },
+              { "text": "FAT", "idx": "9", "mark": "now", "order": 4 },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4", "mark": "done" },
+              { "text": "9", "mark": "done" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3", "mark": "done" },
+              { "text": "5", "mark": "now" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번", "mark": "done" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번", "mark": "done" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번", "mark": "done" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번", "mark": "now" },
+          { "id": "n5", "at": [6.25, 5.3], "text": "GAT", "sub": "5번", "mark": "now" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n5", "arrow": true },
+          { "from": "n5", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" },
+          { "text": "x", "to": "data:4" },
+          { "text": "x", "to": "n5" },
+          { "text": "y", "to": "data:8" },
+          { "text": "y", "to": "n9" }
+        ],
+        "mem": { "struct": 17, "extra": 2, "note": "표에 보이는 노드 8개 × 2칸 + first 1칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "`link[9] = link[5]`, 곧 1. FAT 노드가 GAT 노드를 건너뛰고 HAT 노드를 가리켜요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "GAT", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1", "mark": "new" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n5", "at": [6.25, 5.3], "text": "GAT", "sub": "5번" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true, "mark": "new" },
+          { "from": "n5", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true },
+          { "from": "n9", "to": "n5", "arrow": true, "mark": "gone" }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" },
+          { "text": "x", "to": "data:4" },
+          { "text": "x", "to": "n5" },
+          { "text": "y", "to": "data:8" },
+          { "text": "y", "to": "n9" }
+        ],
+        "mem": { "struct": 17, "extra": 2, "note": "표에 보이는 노드 8개 × 2칸 + first 1칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "이제 first부터 따라가면 GAT 노드를 만나지 않아요. 리스트에서 빠진 5번 칸 노드는 돌려줘요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "GAT", "idx": "5", "mark": "gone" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "1", "mark": "gone" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n5", "at": [6.25, 5.3], "text": "GAT", "sub": "5번", "mark": "gone" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true },
+          { "from": "n5", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" },
+          { "text": "x", "to": "data:4" },
+          { "text": "x", "to": "n5" },
+          { "text": "y", "to": "data:8" },
+          { "text": "y", "to": "n9" }
+        ],
+        "mem": { "struct": 17, "extra": 2, "note": "표에 보이는 노드 8개 × 2칸 + first 1칸. 추가 2칸은 포인터 x, y" }
+      },
+      {
+        "say": "5번 칸이 다시 빈칸이 되어 표가 GAT 노드를 넣기 전과 같아졌어요. 노드가 하나 줄어 2칸이 줄었어요.",
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "nodes": [
+          { "id": "n8", "at": [1, 4], "text": "BAT", "sub": "8번" },
+          { "id": "n3", "at": [2.5, 4], "text": "CAT", "sub": "3번" },
+          { "id": "n4", "at": [4, 4], "text": "EAT", "sub": "4번" },
+          { "id": "n9", "at": [5.5, 4], "text": "FAT", "sub": "9번" },
+          { "id": "n1", "at": [7, 4], "text": "HAT", "sub": "1번" },
+          { "id": "dots", "at": [8.5, 4], "text": "…", "sub": "15번부터" },
+          { "id": "n7", "at": [10, 4], "text": "WAT", "sub": "7번" }
+        ],
+        "edges": [
+          { "from": "n8", "to": "n3", "arrow": true },
+          { "from": "n3", "to": "n4", "arrow": true },
+          { "from": "n4", "to": "n9", "arrow": true },
+          { "from": "n9", "to": "n1", "arrow": true },
+          { "from": "n1", "to": "dots", "arrow": true },
+          { "from": "dots", "to": "n7", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" },
+          { "text": "first", "to": "n8" }
+        ],
+        "mem": { "struct": 15, "extra": 0, "note": "표에 보이는 노드 7개 × 2칸 + first 1칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "GAT 노드를 빼려면 어느 노드의 link를 바꾸나요?",
+      "choices": ["BAT 노드(first)", "GAT 노드", "HAT 노드", "FAT 노드"],
+      "answer": 3,
+      "why": "GAT 바로 앞의 FAT 노드가 GAT 다음의 HAT 노드를 가리키게 하면 GAT 노드를 건너뛰어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "이 표에서 GAT 노드(5번 칸)를 빼면 `link[9]`는 얼마가 되나요?",
+      "answer": 1,
+      "why": "앞 노드 FAT(9번 칸)의 link에 GAT 노드의 link 값 1을 넣어요. HAT 노드가 1번 칸에 있어요.",
+      "show": {
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "GAT", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "5" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "이 표에서 맨 앞 노드(BAT)를 빼면 first는 얼마가 되나요?",
+      "answer": 3,
+      "why": "맨 앞 노드는 앞 노드가 없어서 first를 바꿔요. first에 BAT 노드의 link 값 3을 넣어요.",
+      "show": {
+        "strips": [
+          {
+            "id": "data",
+            "at": [1, 1],
+            "label": "data",
+            "cells": [
+              { "text": "HAT", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "CAT", "idx": "3" },
+              { "text": "EAT", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "WAT", "idx": "7" },
+              { "text": "BAT", "idx": "8" },
+              { "text": "FAT", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "VAT", "idx": "11" }
+            ]
+          },
+          {
+            "id": "link",
+            "at": [1, 2],
+            "label": "link",
+            "cells": [
+              { "text": "15" },
+              { "text": "" },
+              { "text": "4" },
+              { "text": "9" },
+              { "text": "" },
+              { "text": "" },
+              { "text": "0" },
+              { "text": "3" },
+              { "text": "1" },
+              { "text": "" },
+              { "text": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "first", "to": "data:7" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "지울 노드의 앞 노드를 first부터 찾는 까닭은?",
+      "choices": ["앞 노드도 함께 지워야 한다", "앞 노드의 data를 고쳐야 한다", "link가 다음 노드 쪽으로만 있어서 거꾸로 갈 수 없다", "칸 번호가 작은 노드부터 지워야 한다"],
+      "answer": 2,
+      "why": "단일 연결 리스트의 노드는 다음 노드만 알아요. 앞 노드는 처음부터 따라가며 찾을 수밖에 없어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "GAT 노드의 앞 노드를 찾을 때 first부터 차례로 보는 노드는 FAT 노드까지 포함해 몇 개인가요?",
+      "answer": 4,
+      "why": "BAT(8번), CAT(3번), EAT(4번), FAT(9번) 차례로 4개를 봐요. FAT 노드의 link가 5라서 멈춰요."
+    }
+  ]
+}

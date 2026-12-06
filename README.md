@@ -101,7 +101,7 @@
 | 과목 | 들어간 것 | 준비 중 |
 | --- | --- | --- |
 | Verilog | 구역 1 "게이트 마을"(1-2주차) 스테이지 15개 **초안**과 해설 15개 | 구역 2~6(3~8주차). 1-12는 강의자료의 회로도가 있어야 원래 문제가 되어 지금은 같은 형식의 대신 문제다 |
-| 데이터 구조 | 기말 범위 9~17강의 1부 **75단원 초안**, 퀴즈 370개(객관식 221, 숫자 112, 순서 37) | 1~8강의 1부, 2부(C++ 코드와 빈칸) |
+| 데이터 구조 | 1~17강의 1부 **133단원 초안**, 퀴즈 658개(객관식 388, 숫자 201, 순서 69). 2부 **63단원 초안**(C++ 코드, 빈칸 209개, 브라우저 안의 Clang으로 실행해 채점) | 주찬의 강의자료 확인 |
 
 초안은 강의자료로 문구와 정답을 확인하기 전이라는 뜻이다. 스테이지는 JSON의 `draft`가 표시이고, 데이터 구조에서 강의자료와 계산이 달랐던 곳은 [계획서 17.6](docs/KW-STUDY-SITE-최종계획서.md#176-주찬이-확인할-곳-기말-범위-1부-초안)에 적었다. 로드맵으로는 1단계(세로 한 줄)가 끝났고 2단계(구역 1 완성)가 진행 중이다.
 
@@ -127,8 +127,9 @@
 
 - [x] 과목 고르기, 강의 목록, 단원 화면(그림, 재생 바, 메모리 칸, 퀴즈)
 - [x] 9~17강 1부 75단원 초안, e2e가 모든 단원을 열어 퀴즈를 푼다
-- [ ] 1~8강 1부
-- [ ] 2부: C++ 코드와 빈칸, 브라우저에서 실제로 실행해 채점(엔진은 그때 조사하고 검증한다)
+- [x] 1~8강 1부 58단원 초안
+- [x] 2부: C++ 코드와 빈칸 63단원 초안. 브라우저 안의 Clang(wasm)으로 실제로 컴파일해 채점하고, CI가 g++와 견준다
+- [ ] 1부·2부 초안을 강의자료로 확인(계획서 17.6, 17.7)
 
 **공통**
 
@@ -153,6 +154,12 @@ Verilog 코드를 로컬에서 실행하려면 엔진 wasm을 먼저 받는다. 
 node engine/fetch-engine.mjs public/engine
 ```
 
+데이터 구조 2부(C++ 코드)를 로컬에서 실행하려면 C++ 컴파일러(Clang/LLD를 wasm으로 빌드한 `@yowasp/clang`, `npm ci`로 설치된다)를 사이트 폴더에 놓는다. 큰 파일은 gzip으로 줄여 둔다(받는 양 27MB). `public/cxx/`는 `.gitignore`에 있다.
+
+```bash
+node engine/cxx/prepare.mjs public/cxx
+```
+
 개발용 주소:
 
 | 주소 | 보여 주는 것 |
@@ -171,12 +178,13 @@ src/
 ├─ runner/     엔진 경계(Runner): ivlpp → ivl → vvp 호출, Web Worker
 ├─ sim/        타임라인, VCD 읽기, 채점, 순차 재생 대본, 불 함수 계산
 ├─ ds/         데이터 구조 형식(types.ts), 검사기, 자리 계산, 재생 시계(clock.ts), 퀴즈, 메모리
+├─ cxx/        2부 C++ 실행기: 컴파일 워커(Clang wasm), 실행 워커, 작은 WASI, 채점
 ├─ state/      콘텐츠 읽기, 진행도 저장
 └─ audio/      Web Audio 효과음
 content/
 ├─ verilog/    zones.json, stages.json, stages/<id>.json, examples.json(자유 Verilog 예제)
-└─ ds/         lectures.json, units/<id>.json
-engine/        Icarus Verilog wasm 빌드 스크립트와 패치(GPL), 엔진 고정(lock), 골든 테스트
+└─ ds/         lectures.json, units/<id>.json(1부), code/<id>.json(2부)
+engine/        Icarus Verilog wasm 빌드 스크립트와 패치(GPL), 엔진 고정(lock), 골든 테스트, cxx/(C++ 컴파일러 놓기, C++ 골든, 2부 단원 검증)
 tests/         Vitest 단위 테스트, e2e/(Playwright 스크립트, 임시)
 docs/          기준 문서(최종 계획서), readme/(이 문서의 그림)
 public/fonts/  Pretendard, JetBrains Mono, D2Coding
@@ -188,10 +196,10 @@ public/fonts/  Pretendard, JetBrains Mono, D2Coding
 
 | | Verilog 스테이지 | 데이터 구조 단원 |
 | --- | --- | --- |
-| 파일 | `content/verilog/stages/<id>.json`, 목록은 `stages.json` | `content/ds/units/<id>.json`, 목록은 `lectures.json` |
+| 파일 | `content/verilog/stages/<id>.json`, 목록은 `stages.json` | `content/ds/units/<id>.json`(1부), `content/ds/code/<id>.json`(2부), 목록은 `lectures.json` |
 | 형식 | 계획서 9.4(장면 `SceneSpec`, 문제 칸, 검사) | [`src/ds/types.ts`](src/ds/types.ts) |
-| 꼭 둘 것 | `solution`(정답 예시). CI가 정답 예시는 통과, 시작 코드는 실패하는지 엔진으로 본다 | 단계(`frame`)는 미리 만든 그림 한 장. 그림은 노드, 간선, 띠, 이름표만 쓴다 |
-| 검사 | `engine/golden/stages.mjs`, `tests/doors.test.ts`(입력 길은 문 칸에서 끝난다) | `src/ds/check.ts`, `tests/ds-content.test.ts` |
+| 꼭 둘 것 | `solution`(정답 예시). CI가 정답 예시는 통과, 시작 코드는 실패하는지 엔진으로 본다 | 1부: 단계(`frame`)는 미리 만든 그림 한 장. 그림은 노드, 간선, 띠, 이름표만 쓴다. 2부: `solution`과 `expect`(정답 예시의 출력). CI가 정답 예시는 통과, 빈칸을 비운 코드는 실패하는지 Clang으로 본다 |
+| 검사 | `engine/golden/stages.mjs`, `tests/doors.test.ts`(입력 길은 문 칸에서 끝난다) | `src/ds/check.ts`, `tests/ds-content.test.ts`, `engine/cxx/units.mjs` |
 
 - 데이터 구조 콘텐츠는 강의자료가 있는 PC 세션이 쓴다. 형식을 바꾸고 싶으면 `types.ts`를 바로 고치지 않고 PR 설명에 적는다(계획서 17.3).
 - 스테이지 문구와 정답, 잠금 정책, 범위 변경은 저장소 주인이 정한다. 작업 규칙은 [`CLAUDE.md`](CLAUDE.md)에 있다.
@@ -204,8 +212,9 @@ public/fonts/  Pretendard, JetBrains Mono, D2Coding
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | `check` | `npm ci` → typecheck → lint → test → 엔진 받기 → build |
 | | `golden` | 네이티브 iverilog(apt)와 브라우저 엔진(wasm)으로 골든 프로그램을 돌려 로그와 VCD 신호 변화를 비교한다. 스테이지마다 정답 예시는 통과, 시작 코드는 실패하는지 본다 |
+| | `cxx` | 데이터 구조 2부: 골든 C++ 프로그램을 브라우저와 같은 Clang(wasm)과 네이티브 g++로 돌려 비교한다. 2부 단원마다 정답 예시는 통과, 빈칸을 비운 코드는 실패, g++와 같은 출력인지 본다 |
 | [`shots.yml`](.github/workflows/shots.yml) | `shots` | 빌드를 미리보기로 띄워 스크린샷을 찍고(로그에도 남긴다), Playwright로 스테이지 몇 개를 실제로 푼다. 키보드만으로 도움 칸과 퀴즈, 폭 390px의 가로 스크롤, 그리고 데이터 구조 **모든 단원**을 열어 그림을 끝까지 넘기고 퀴즈를 모두 푼다 |
-| [`deploy.yml`](.github/workflows/deploy.yml) | `build`, `deploy` | main에 push 하면 엔진을 받아 빌드하고 GitHub Pages에 올린다 |
+| [`deploy.yml`](.github/workflows/deploy.yml) | `build`, `deploy` | main에 push 하면 엔진을 받고 C++ 컴파일러를 놓아 빌드하고 GitHub Pages에 올린다 |
 | [`engine.yml`](.github/workflows/engine.yml) | `build`, `release` | Icarus Verilog를 WebAssembly로 빌드하고 골든 비교. 태그를 주면 Release로 올린다 |
 
 ## 설계 원칙
@@ -229,6 +238,7 @@ public/fonts/  Pretendard, JetBrains Mono, D2Coding
 ## 라이선스
 
 - 앱 코드: [MIT](LICENSE), Copyright (c) 2026 김주찬
+- 데이터 구조 2부의 C++ 컴파일러 `@yowasp/clang`: 패키지 ISC, LLVM·Clang·LLD·libc++는 Apache-2.0 WITH LLVM-exception. 브라우저 워커에서 별도로 돈다.
 - 실행 엔진 Icarus Verilog: GPL-2.0-or-later. 고정 커밋, 패치, 빌드 스크립트와 GPL 전문은 [`engine/`](engine/)에 있다([`engine/COPYING`](engine/COPYING)). 엔진은 워커에서 별도 프로그램으로 돌고 화면 코드는 불러 쓰기만 한다.
 - 글꼴(Pretendard, JetBrains Mono, D2Coding, OFL-1.1)과 의존성: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 - 강의자료 PDF와 캡처는 저장소와 사이트에 싣지 않는다(`lecture/`는 `.gitignore`에 있다). 그림은 코드로 직접 그리고, 다른 게임의 그림과 소리를 쓰지 않는다.

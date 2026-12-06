@@ -1,0 +1,281 @@
+/* 2부(코드) 단원. 페이지 틀과 머리, 절 제목은 Unit.module.css를 같이 쓴다 */
+
+.see {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.see a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* 코드: 줄 번호 + 글. 빈칸이 있는 줄은 옅게 칠해 눈에 띄게 한다 */
+.listing {
+  display: grid;
+  /* 줄이 상자보다 길면 상자 안에서 옆으로 넘긴다. 칠한 줄이 넘긴 곳까지 이어지게 가장 긴 줄의 폭을 쓴다 */
+  grid-template-columns: minmax(100%, max-content);
+  padding: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  /* ->를 →로 잇는 글꼴 합자를 끈다. 학생은 -> 두 글자를 쳐야 한다 */
+  font-variant-ligatures: none;
+}
+
+.listing input,
+.answerCode,
+.out,
+.log {
+  font-variant-ligatures: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 12px 0 0;
+}
+
+.blankRow {
+  /* 코드 바탕은 어두운색이라 밝은 accent-soft 대신 바탕에 accent를 조금 섞는다 */
+  background: color-mix(in srgb, var(--accent) 24%, var(--code-bg));
+}
+
+.errRow {
+  box-shadow: inset 3px 0 0 var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.no {
+  flex: none;
+  width: 4ch;
+  padding-right: 1.5ch;
+  color: var(--muted);
+  opacity: 0.75;
+  text-align: right;
+  user-select: none;
+}
+
+.code {
+  font: inherit;
+  white-space: pre;
+}
+
+.tComment {
+  color: color-mix(in srgb, var(--code-text) 60%, var(--code-bg));
+  font-style: italic;
+}
+
+.tString {
+  color: color-mix(in srgb, var(--success) 60%, var(--code-text));
+}
+
+.tKeyword {
+  /* 코드 바탕이 어두워서 밝은 글자색과 섞어 읽히게 한다 */
+  color: color-mix(in srgb, var(--accent) 55%, var(--code-text));
+  font-weight: 700;
+}
+
+.tNumber {
+  color: color-mix(in srgb, var(--ds-new) 65%, var(--code-text));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.kbd {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status {
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loadBar {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+  margin-top: 10px;
+}
+
+.note {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.expect,
+.resultWrap {
+  margin-top: 14px;
+}
+
+.resultWrap:focus {
+  outline: none;
+}
+
+.out,
+.log {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--radius-inner);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.log {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.result {
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-left-width: 4px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.good {
+  border-left-color: var(--success);
+}
+
+.bad {
+  border-left-color: var(--danger);
+}
+
+.resultTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.good .resultTitle::before {
+  content: '✓ ';
+  color: var(--success);
+}
+
+.bad .resultTitle::before {
+  content: '✗ ';
+  color: var(--danger);
+}
+
+.diff {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.diff th {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-align: left;
+}
+
+.diff td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--hairline);
+  white-space: pre;
+  vertical-align: top;
+}
+
+.diff td:first-child {
+  width: 3ch;
+  color: var(--muted);
+  text-align: right;
+}
+
+.diffBad td {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.mark {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.none {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.help {
+  display: grid;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.hintNo {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.answer {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-inner);
+}
+
+.answerList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answerLabel {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.answerCode {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.helpActions {
+  display: flex;
+  gap: 8px;
+}

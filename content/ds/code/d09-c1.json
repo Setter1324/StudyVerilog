@@ -1,0 +1,24 @@
+{
+  "id": "d09-c1",
+  "title": "높이와 균형 인수 구하기",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "높이는 빈 트리가 0, 노드 하나짜리가 1이에요. 노드가 있으면 왼쪽과 오른쪽 부분 트리 가운데 **더 높은 쪽에 1을 더한** 값이에요. 그래서 높이는 재귀로 바로 쓸 수 있어요.",
+    "균형 인수(BF)는 `왼쪽 높이 − 오른쪽 높이`예요. 모든 노드의 BF가 -1, 0, +1이면 AVL 트리예요."
+  ],
+  "see": ["d09-02"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Node {\n  string key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(string k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (!t->left && !t->right) return;\n  cout << '(';\n  shape(t->left);\n  cout << ',';\n  shape(t->right);\n  cout << ')';\n}\n\n// 빈 트리의 높이는 0이다\nint height(Node* t) {\n  if (t == nullptr) return {{b1}};\n  return 1 + max({{b2}});\n}\n\n// 균형 인수 = 왼쪽 부분 트리의 높이 - 오른쪽 부분 트리의 높이\nint bf(Node* t) { return {{b3}}; }\n\n// 중위 순서로 키와 BF를 적는다\nvoid show(Node* t) {\n  if (!t) return;\n  show(t->left);\n  cout << t->key << \" BF \" << bf(t) << '\\n';\n  show(t->right);\n}\n\nint main() {\n  // 1부 \"높이 균형과 균형 인수\"의 트리(JULY까지 넣은 AVL 트리)\n  Node* t = make(\"MARCH\",\n                 make(\"AUGUST\", make(\"APRIL\"), make(\"JANUARY\", make(\"DECEMBER\"), make(\"JULY\"))),\n                 make(\"MAY\", nullptr, make(\"NOVEMBER\")));\n  show(t);\n  cout << \"height \" << height(t) << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 빈 트리의 높이", "chars": 3 },
+    "b2": { "label": "빈칸 2: 두 부분 트리의 높이", "chars": 34 },
+    "b3": { "label": "빈칸 3: 균형 인수를 구하는 식", "chars": 34 }
+  },
+  "solution": { "b1": "0", "b2": "height(t->left), height(t->right)", "b3": "height(t->left) - height(t->right)" },
+  "hints": [
+    "높이는 \"더 높은 쪽 + 1\"이에요. 빈 트리는 노드가 하나도 없어요.",
+    "빈칸 2에는 max에 넘길 두 값, 곧 왼쪽과 오른쪽 부분 트리의 높이가 들어가요.",
+    "빈칸 3은 height를 두 번 불러 빼요. 순서는 왼쪽에서 오른쪽을 빼요."
+  ],
+  "explain": "빈 트리가 0이라야 잎의 높이가 1 + max(0, 0) = 1이 돼요. BF는 왼쪽 높이에서 오른쪽 높이를 빼서, MARCH는 3 − 2 = +1, AUGUST는 1 − 2 = -1이 나와요. 모두 -1, 0, +1이라 AVL 트리예요.",
+  "expect": "APRIL BF 0\nAUGUST BF -1\nDECEMBER BF 0\nJANUARY BF 0\nJULY BF 0\nMARCH BF 1\nMAY BF -1\nNOVEMBER BF 0\nheight 4\n"
+}

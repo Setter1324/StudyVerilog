@@ -1,0 +1,26 @@
+{
+  "id": "d13-c2",
+  "title": "Kruskal: 싼 간선부터, 같은 집합이면 버리기",
+  "draft": "강의자료(Lecture 13)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "강의의 Kruskal 알고리즘은 최소 힙에서 가장 싼 간선을 하나씩 꺼내요. 여기서는 간선을 처음에 한 번 **비용 순으로 정렬**해 두고 앞에서부터 꺼내요. 꺼내는 순서는 같아요. 정렬은 `std::sort`에 비교 함수를 넘겨서 해요.",
+    "반복을 계속할 조건은 둘이에요. T의 간선이 n-1개보다 적어야 하고, 꺼낼 간선이 남아 있어야 해요. 꺼낸 간선 (u, v)는 두 끝의 뿌리를 find로 찾아 견줘요. 뿌리가 다르면 T에 넣고 두 집합을 합치고, 같으면 사이클이 생기니 버려요.",
+    "반복이 끝났을 때 T의 간선이 n-1개보다 적으면 신장 트리가 없어요. find와 합치기는 1번 단원의 것을 그대로 썼어요."
+  ],
+  "see": ["d13-04", "d13-05"],
+  "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct Edge { int u, v, w; };\n\nint parent[10];\nint find(int x) {  // 1번 단원의 find\n  while (parent[x] != x) x = parent[x];\n  return x;\n}\n\nvoid kruskal(int n, vector<Edge> E) {\n  for (int i = 0; i < n; i++) parent[i] = i;\n  // 최소 힙 대신 비용 순으로 한 번 정렬해 두고 앞에서부터 꺼낸다\n  sort(E.begin(), E.end(), [](const Edge& x, const Edge& y) { return {{b1}}; });\n  int cnt = 0, total = 0;  // T의 간선 수와 비용 합\n  size_t i = 0;            // E에서 다음에 꺼낼 간선\n  while ({{b2}}) {\n    Edge e = E[i++];\n    int ru = find(e.u), rv = find(e.v);\n    if ({{b3}}) {\n      parent[rv] = ru;  // 두 집합을 합친다\n      cnt++;\n      total += e.w;\n      cout << \"take (\";\n    } else {\n      cout << \"skip (\";  // 같은 집합: 넣으면 사이클\n    }\n    cout << e.u << ',' << e.v << \") \" << e.w << '\\n';\n  }\n  if ({{b4}}) cout << \"no spanning tree\\n\";\n  else cout << \"total \" << total << '\\n';\n}\n\nint main() {\n  cout << \"Fig 6.22\\n\";\n  kruskal(7, {{0, 1, 28}, {0, 5, 10}, {1, 2, 16}, {1, 6, 14}, {2, 3, 12},\n              {3, 4, 22}, {3, 6, 18}, {4, 5, 25}, {4, 6, 24}});\n  cout << \"two pieces\\n\";  // 0-1과 2-3이 떨어져 있다\n  kruskal(4, {{2, 3, 1}, {0, 1, 2}});\n  cout << \"path\\n\";        // 0-1-2: 마지막 간선을 넣으며 T가 다 찬다\n  kruskal(3, {{0, 1, 2}, {1, 2, 1}});\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: x가 y보다 앞에 올 조건", "chars": 12 },
+    "b2": { "label": "빈칸 2: 간선을 더 꺼낼 조건", "chars": 30 },
+    "b3": { "label": "빈칸 3: 넣어도 사이클이 생기지 않는가", "chars": 10 },
+    "b4": { "label": "빈칸 4: 신장 트리가 없는가", "chars": 14 }
+  },
+  "solution": { "b1": "x.w < y.w", "b2": "cnt < n - 1 && i < E.size()", "b3": "ru != rv", "b4": "cnt < n - 1" },
+  "hints": [
+    "Kruskal은 비용이 가장 작은 간선부터 봐요. 두 끝이 같은 집합이면 사이클이 생기고, T의 간선이 n-1개가 되면 끝나요.",
+    "빈칸 1은 정렬의 비교 함수, 빈칸 2는 while의 조건, 빈칸 3은 두 뿌리 ru와 rv를 견주는 식, 빈칸 4는 반복이 끝난 뒤 T가 다 찼는지 보는 식이에요.",
+    "빈칸 2는 조건 두 개를 &&로 이어요. 하나는 cnt를, 하나는 i를 봐요. 빈칸 4는 cnt만 보면 돼요."
+  ],
+  "explain": "빈칸 1은 `x.w < y.w`, 빈칸 3은 `ru != rv`라서 싼 간선부터 보고 (3,6)과 (4,6)처럼 두 끝의 뿌리가 같은 간선은 버려요. 빈칸 2는 `cnt < n - 1 && i < E.size()`인데, cnt 조건이 빠지면 트리가 다 찬 뒤에도 (0,1) 28을 꺼내고, i 조건이 빠지면 two pieces에서 없는 간선을 읽어요. 빈칸 4는 `cnt < n - 1`이에요. 간선을 다 썼는지(`i == E.size()`)로 보면 path처럼 마지막 간선으로 T가 다 찬 경우를 틀리게 판단해요.",
+  "expect": "Fig 6.22\ntake (0,5) 10\ntake (2,3) 12\ntake (1,6) 14\ntake (1,2) 16\nskip (3,6) 18\ntake (3,4) 22\nskip (4,6) 24\ntake (4,5) 25\ntotal 99\ntwo pieces\ntake (2,3) 1\ntake (0,1) 2\nno spanning tree\npath\ntake (1,2) 1\ntake (0,1) 2\ntotal 3\n"
+}

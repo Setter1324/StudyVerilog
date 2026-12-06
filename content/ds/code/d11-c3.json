@@ -1,0 +1,25 @@
+{
+  "id": "d11-c3",
+  "title": "깊이 우선 탐색: 재귀로 리스트 따라가기",
+  "draft": "강의자료(Lecture 11)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "DFS(v)는 세 가지를 해요. v를 방문했다고 표시하고, v의 리스트를 앞에서부터 끝까지 보며, 아직 방문하지 않은 이웃 w가 있으면 DFS(w)를 불러요. 리스트를 다 보면 함수가 끝나고 v를 부른 곳으로 돌아가요. 이것이 \"물러나기\"예요.",
+    "표시는 **들어가자마자** 해야 해요. 표시가 늦으면 사이클을 따라 다시 v로 들어와 재귀가 끝나지 않아요. 리스트의 끝은 `link`가 빈 곳이고, 반복문은 노드가 남아 있는 동안 돌아요.",
+    "강의처럼 재귀로 썼어요. 강의는 visited를 Graph의 멤버로 두고 반복자로 이웃을 돌지만, 여기서는 앞 단원의 연결 리스트를 직접 따라가요."
+  ],
+  "see": ["d11-07"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int data;    // 이웃 정점의 번호\n  Node* link;  // 리스트의 다음 노드. 끝이면 nullptr\n};\n\nconst int N = 8;\n\n// 정점 u의 리스트 맨 앞에 v를 붙인다\nvoid pushFront(Node* first[], int u, int v) {\n  first[u] = new Node{v, first[u]};\n}\n\n// 정점 u의 리스트 맨 뒤에 v를 붙인다\nvoid pushBack(Node* first[], int u, int v) {\n  Node* p = new Node{v, nullptr};\n  if (first[u] == nullptr) { first[u] = p; return; }\n  Node* q = first[u];\n  while (q->link != nullptr) q = q->link;  // q가 마지막 노드에서 멈춰야 한다\n  q->link = p;\n}\n\nbool visited[N];\n\n// v에서 닿을 수 있는 정점을 모두 방문한다\nvoid DFS(Node* first[], int v) {\n  {{b1}};\n  cout << ' ' << v;\n  for (Node* p = first[v]; {{b2}}; p = p->link)\n    if ({{b3}}) DFS(first, p->data);\n}\n\n// 드라이버: visited를 모두 false로 하고 start에서 시작한다\nvoid dfsFrom(const char* name, Node* first[], int start) {\n  for (bool& b : visited) b = false;\n  cout << name << \" dfs(\" << start << \")\";\n  DFS(first, start);\n  cout << '\\n';\n}\n\nvoid clear(Node* first[]) {\n  for (int u = 0; u < N; u++)\n    while (first[u]) { Node* p = first[u]; first[u] = p->link; delete p; }\n}\n\nint main() {\n  // 앞 단원과 같이 G(Fig 6.16)의 리스트를 두 가지로 만든다\n  int e[10][2] = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}, {3, 7}, {4, 7}, {5, 7}, {6, 7}};\n  Node* atBack[N] = {};   // 머리 노드 배열: 뒤에 붙여 만든 리스트\n  Node* atFront[N] = {};  // 앞에 붙여 만든 리스트\n  for (auto& x : e) {     // 무방향: 간선 하나를 두 정점의 리스트에 한 번씩\n    pushBack(atBack, x[0], x[1]);\n    pushBack(atBack, x[1], x[0]);\n    pushFront(atFront, x[0], x[1]);\n    pushFront(atFront, x[1], x[0]);\n  }\n  dfsFrom(\"back\", atBack, 0);   // 1부 그림과 같은 리스트\n  dfsFrom(\"back\", atBack, 7);\n  dfsFrom(\"front\", atFront, 0); // 순서가 거꾸로인 리스트\n  clear(atBack);\n  clear(atFront);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 들어오자마자 하는 일", "chars": 18 },
+    "b2": { "label": "빈칸 2: 리스트를 계속 볼 조건", "chars": 14 },
+    "b3": { "label": "빈칸 3: 이웃으로 들어갈 조건", "chars": 18 }
+  },
+  "solution": { "b1": "visited[v] = true", "b2": "p != nullptr", "b3": "!visited[p->data]" },
+  "hints": [
+    "DFS는 정점에 들어가면 먼저 방문 표시를 하고, 리스트의 이웃 가운데 표시가 없는 것으로만 들어가요.",
+    "빈칸 1은 visited 배열의 v번 칸이에요. 빈칸 2는 p가 노드를 가리키는 동안이에요. 빈칸 3은 p가 가리키는 노드의 이웃 정점이 아직 방문되지 않았는지 물어요.",
+    "빈칸 3에는 `p->data`가 들어가요. v가 아니라 지금 보는 이웃의 칸을 봐야 해요."
+  ],
+  "explain": "빈칸 1은 visited[v] = true, 빈칸 2는 p != nullptr, 빈칸 3은 !visited[p->data]예요. 빈칸 3에 !visited[v]를 쓰면 v는 방금 표시했으니 늘 거짓이라 줄마다 시작 정점만 나와요. 빈칸 2를 p->link != nullptr로 쓰면 리스트의 마지막 이웃을 건너뛰어요. 1부 그림의 리스트로 0에서 시작하면 0 1 3 7 4 5 2 6이고, 순서가 거꾸로인 리스트로는 0 2 6 7 5 4 1 3이 나와요. 같은 그래프여도 리스트 순서가 방문 순서를 정해요.",
+  "expect": "back dfs(0) 0 1 3 7 4 5 2 6\nback dfs(7) 7 3 1 0 2 5 6 4\nfront dfs(0) 0 2 6 7 5 4 1 3\n"
+}

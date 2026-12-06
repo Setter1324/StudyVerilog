@@ -1,0 +1,25 @@
+{
+  "id": "d14-c2",
+  "title": "삽입 정렬: 보초 칸과 한 칸씩 밀기",
+  "draft": "강의자료(Lecture 14)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "`insert(e, a, i)`는 정렬된 `a[1..i]`에 `e`를 끼워 넣어요. `i`를 뒤에서 앞으로 옮기며 `e`보다 큰 원소를 한 칸 오른쪽으로 밀고, 멈춘 곳 바로 오른쪽 칸에 `e`를 넣어요. 빈 칸은 늘 `a[i+1]`에 있어서 `a[i]`를 그리로 옮겨도 잃어버리는 원소가 없어요.",
+    "`a[0]`에 `e`를 넣어 두는 것이 보초예요. `i`가 0까지 가면 `e < a[0]`이 거짓이라 반복이 저절로 멈추니, `i`가 1 이상인지 따로 검사하지 않아요.",
+    "비교는 1부처럼 원소끼리 한 것만 세요. 원소를 하나 밀 때마다 1번, 멈추게 한 비교 1번이고, 보초 칸에서 멈춘 비교는 세지 않아요."
+  ],
+  "see": ["d14-03", "d14-04"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// e를 정렬된 a[1..i]에 끼워 넣는다. 원소끼리 비교한 횟수를 돌려준다\nint insert(int e, int a[], int i) {\n  int cmp = 0;\n  a[0] = e;  // 보초: i가 0까지 오면 반복이 멈춘다\n  while ({{b1}}) {\n    cmp++;\n    {{b2}};\n    i--;\n  }\n  if (i > 0) cmp++;  // 멈추게 한 비교. 보초 칸과의 비교는 세지 않는다\n  {{b3}};\n  return cmp;\n}\n\n// a[1..n]을 정렬하고 비교 횟수를 돌려준다. trace면 끼워 넣을 때마다 배열을 출력한다\nint insertionSort(int a[], int n, bool trace) {\n  int total = 0;\n  for (int j = 2; j <= n; j++) {\n    int c = insert(a[j], a, j - 1);\n    total += c;\n    if (trace) {\n      cout << \"j=\" << j << ':';\n      for (int k = 1; k <= n; k++) cout << ' ' << a[k];\n      cout << \" (cmp \" << c << \")\\n\";\n    }\n  }\n  return total;\n}\n\nint main() {\n  int a[] = {0, 10, 7, 9, 21, 8, 12};  // a[1..6]. a[0]은 보초 칸\n  int total = insertionSort(a, 6, true);\n  cout << \"total cmp \" << total << '\\n';\n  int w[] = {0, 21, 12, 10, 9, 8, 7};  // 큰 것부터\n  cout << \"worst cmp \" << insertionSort(w, 6, false) << '\\n';\n  int b[] = {0, 7, 8, 9, 10, 12, 21};  // 이미 정렬됨\n  cout << \"best cmp \" << insertionSort(b, 6, false) << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 계속 밀어야 하는 조건", "chars": 10 },
+    "b2": { "label": "빈칸 2: 원소를 한 칸 오른쪽으로", "chars": 17 },
+    "b3": { "label": "빈칸 3: 빈 칸에 e 넣기", "chars": 14 }
+  },
+  "solution": { "b1": "e < a[i]", "b2": "a[i + 1] = a[i]", "b3": "a[i + 1] = e" },
+  "hints": [
+    "정렬된 부분을 뒤에서 앞으로 보며 `e`보다 큰 원소만 밀어요. 멈추면 그 바로 오른쪽이 빈 칸이에요.",
+    "빈칸 1은 while의 조건, 빈칸 2는 반복 안에서 원소를 옮기는 줄, 빈칸 3은 반복이 끝난 뒤 `e`를 내려놓는 줄이에요.",
+    "빈칸 1은 `e`와 `a[i]`를 견줘요. 빈칸 2와 3은 둘 다 `a[i + 1]`에 무언가를 넣어요."
+  ],
+  "explain": "빈칸 1은 e < a[i], 빈칸 2는 a[i + 1] = a[i], 빈칸 3은 a[i + 1] = e예요. 끼워 넣을 때마다 비교가 1, 2, 1, 4, 2번이라 모두 10번으로 1부와 같아요. 조건을 e > a[i]로 뒤집으면 작은 원소를 밀어 큰 것부터 늘어서고, 빈칸 3을 a[i] = e로 쓰면 멈추게 한 원소를 덮어써요. 큰 것부터 늘어선 입력은 n(n−1)/2 = 15번, 이미 정렬된 입력은 5번이에요.",
+  "expect": "j=2: 7 10 9 21 8 12 (cmp 1)\nj=3: 7 9 10 21 8 12 (cmp 2)\nj=4: 7 9 10 21 8 12 (cmp 1)\nj=5: 7 8 9 10 21 12 (cmp 4)\nj=6: 7 8 9 10 12 21 (cmp 2)\ntotal cmp 10\nworst cmp 15\nbest cmp 5\n"
+}

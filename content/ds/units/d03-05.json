@@ -1,0 +1,295 @@
+{
+  "id": "d03-05",
+  "title": "연결 표현",
+  "draft": "강의자료(Lecture 3)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**연결 표현**(linked representation)에서는 노드 하나를 칸 셋으로 만들어요(Figure 5.13). 가운데에 `data`, 양쪽에 왼쪽 자식을 가리키는 `leftChild`와 오른쪽 자식을 가리키는 `rightChild` 포인터가 있어요. 가리킬 자식이 없는 칸에는 0(null)을 넣어요. 트리 전체는 루트 노드를 가리키는 포인터 `root` 하나로 붙잡아요.",
+    "자식으로 가려면 포인터를 한 번 따라가면 돼요. 모양과 상관없이 노드 하나에 3칸이라 노드가 n개면 3n칸(과 root 1칸)이에요. 그래서 배열 표현이 빈 칸을 많이 남기는 편향 트리 같은 모양에서는 연결 표현이 낭비가 적어요. 반대로 완전 이진 트리는 배열이 노드 하나에 1칸이라 더 적게 써요.",
+    "대신 부모를 가리키는 칸은 없어요. 배열 표현은 `i/2`로 부모 칸을 계산하지만, 연결 표현에서는 부모로 바로 올라갈 수 없어요. 그래서 순회처럼 내려갔다가 위로 돌아와야 하는 일은 재귀 호출의 스택이 지나온 길을 기억해 줘요.",
+    "0인 포인터 칸을 세어 보면 늘 노드 수보다 하나 많아요. 노드가 n개면 포인터 칸은 2n개인데, 루트를 뺀 n − 1개 노드를 포인터가 한 칸씩 가리키니 나머지 2n − (n − 1) = n + 1칸이 0이에요. 편향 트리 (a)는 6칸, 완전 트리 (b)는 10칸이에요."
+  ],
+  "viz": {
+    "title": "Figure 5.14: 노드를 포인터로 잇기",
+    "unit": "노드 1개 = 3칸(leftChild, data, rightChild). 트리 객체의 root 포인터 1칸",
+    "space": "O(n)",
+    "frames": [
+      {
+        "say": "노드 하나는 칸 셋이에요. 가운데 data, 왼쪽에 leftChild, 오른쪽에 rightChild. 자식이 없으면 0(null)이에요. root가 이 노드를 가리켜요.",
+        "strips": [
+          {
+            "id": "nA",
+            "at": [8, 0],
+            "cells": [
+              { "text": "0", "idx": "leftChild" },
+              { "text": "A", "idx": "data" },
+              { "text": "0", "idx": "rightChild" }
+            ]
+          }
+        ],
+        "edges": [],
+        "tags": [
+          { "text": "root", "to": "nA:1" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "노드 1개 × 3칸 + root 1칸" }
+      },
+      {
+        "say": "B를 A의 왼쪽 자식으로 이으면 A의 leftChild 칸이 0에서 B를 가리키는 포인터로 바뀌어요.",
+        "strips": [
+          {
+            "id": "nA",
+            "at": [8, 0],
+            "cells": [
+              { "text": "•", "mark": "now" },
+              { "text": "A" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "nB",
+            "at": [6, 1.5],
+            "cells": [
+              { "text": "0", "mark": "new" },
+              { "text": "B", "mark": "new" },
+              { "text": "0", "mark": "new" }
+            ]
+          }
+        ],
+        "edges": [
+          { "from": "nA:0", "to": "nB", "arrow": true }
+        ],
+        "tags": [
+          { "text": "root", "to": "nA:1" }
+        ],
+        "mem": { "struct": 7, "extra": 0, "note": "노드 2개 × 3칸 + root 1칸" }
+      },
+      {
+        "say": "편향 트리 (a)를 다 이었어요. 노드 5개에 15칸, root까지 16칸이에요. 배열 표현도 16칸이었어요.",
+        "strips": [
+          {
+            "id": "nA",
+            "at": [8, 0],
+            "cells": [
+              { "text": "•" },
+              { "text": "A" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "nB",
+            "at": [6, 1.5],
+            "cells": [
+              { "text": "•" },
+              { "text": "B" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "nC",
+            "at": [4, 3],
+            "cells": [
+              { "text": "•" },
+              { "text": "C" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "nD",
+            "at": [2, 4.5],
+            "cells": [
+              { "text": "•" },
+              { "text": "D" },
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "nE",
+            "at": [0, 6],
+            "cells": [
+              { "text": "0" },
+              { "text": "E" },
+              { "text": "0" }
+            ]
+          }
+        ],
+        "edges": [
+          { "from": "nA:0", "to": "nB", "arrow": true },
+          { "from": "nB:0", "to": "nC", "arrow": true },
+          { "from": "nC:0", "to": "nD", "arrow": true },
+          { "from": "nD:0", "to": "nE", "arrow": true }
+        ],
+        "tags": [
+          { "text": "root", "to": "nA:1" }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "노드 5개 × 3칸 + root 1칸" }
+      },
+      {
+        "say": "0인 칸은 오른쪽 칸 5개와 E의 왼쪽 칸, 모두 6개예요. 노드 5개보다 하나 많아요.",
+        "strips": [
+          {
+            "id": "nA",
+            "at": [8, 0],
+            "cells": [
+              { "text": "•" },
+              { "text": "A" },
+              { "text": "0", "mark": "now" }
+            ]
+          },
+          {
+            "id": "nB",
+            "at": [6, 1.5],
+            "cells": [
+              { "text": "•" },
+              { "text": "B" },
+              { "text": "0", "mark": "now" }
+            ]
+          },
+          {
+            "id": "nC",
+            "at": [4, 3],
+            "cells": [
+              { "text": "•" },
+              { "text": "C" },
+              { "text": "0", "mark": "now" }
+            ]
+          },
+          {
+            "id": "nD",
+            "at": [2, 4.5],
+            "cells": [
+              { "text": "•" },
+              { "text": "D" },
+              { "text": "0", "mark": "now" }
+            ]
+          },
+          {
+            "id": "nE",
+            "at": [0, 6],
+            "cells": [
+              { "text": "0", "mark": "now" },
+              { "text": "E" },
+              { "text": "0", "mark": "now" }
+            ]
+          }
+        ],
+        "edges": [
+          { "from": "nA:0", "to": "nB", "arrow": true },
+          { "from": "nB:0", "to": "nC", "arrow": true },
+          { "from": "nC:0", "to": "nD", "arrow": true },
+          { "from": "nD:0", "to": "nE", "arrow": true }
+        ],
+        "tags": [
+          { "text": "root", "to": "nA:1" }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "노드 5개 × 3칸 + root 1칸" }
+      },
+      {
+        "say": "완전 트리 (b)도 같은 노드로 이어요. 여기서는 노드를 [leftChild | data | rightChild] 상자 하나로 줄여 그렸어요. •는 포인터, 0은 null이에요.",
+        "nodes": [
+          { "id": "H", "at": [0, 4.8], "text": "0 | H | 0", "w": 2 },
+          { "id": "I", "at": [2.5, 4.8], "text": "0 | I | 0", "w": 2 },
+          { "id": "D", "at": [1.25, 3.2], "text": "• | D | •", "w": 2 },
+          { "id": "E", "at": [3.75, 3.2], "text": "0 | E | 0", "w": 2 },
+          { "id": "B", "at": [2.5, 1.6], "text": "• | B | •", "w": 2 },
+          { "id": "F", "at": [6.25, 3.2], "text": "0 | F | 0", "w": 2 },
+          { "id": "G", "at": [8.75, 3.2], "text": "0 | G | 0", "w": 2 },
+          { "id": "C", "at": [7.5, 1.6], "text": "• | C | •", "w": 2 },
+          { "id": "A", "at": [5, 0], "text": "• | A | •", "w": 2 }
+        ],
+        "edges": [
+          { "from": "D", "to": "H", "arrow": true },
+          { "from": "D", "to": "I", "arrow": true },
+          { "from": "B", "to": "D", "arrow": true },
+          { "from": "B", "to": "E", "arrow": true },
+          { "from": "C", "to": "F", "arrow": true },
+          { "from": "C", "to": "G", "arrow": true },
+          { "from": "A", "to": "B", "arrow": true },
+          { "from": "A", "to": "C", "arrow": true }
+        ],
+        "tags": [
+          { "text": "root", "to": "A" }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "노드 9개 × 3칸 + root 1칸" }
+      },
+      {
+        "say": "0인 칸은 잎 E, F, G, H, I에 두 칸씩 10개예요. 노드 9개에 27칸, root까지 28칸이라 배열 표현(9칸)보다 많이 써요.",
+        "nodes": [
+          { "id": "H", "at": [0, 4.8], "text": "0 | H | 0", "w": 2, "mark": "now" },
+          { "id": "I", "at": [2.5, 4.8], "text": "0 | I | 0", "w": 2, "mark": "now" },
+          { "id": "D", "at": [1.25, 3.2], "text": "• | D | •", "w": 2 },
+          { "id": "E", "at": [3.75, 3.2], "text": "0 | E | 0", "w": 2, "mark": "now" },
+          { "id": "B", "at": [2.5, 1.6], "text": "• | B | •", "w": 2 },
+          { "id": "F", "at": [6.25, 3.2], "text": "0 | F | 0", "w": 2, "mark": "now" },
+          { "id": "G", "at": [8.75, 3.2], "text": "0 | G | 0", "w": 2, "mark": "now" },
+          { "id": "C", "at": [7.5, 1.6], "text": "• | C | •", "w": 2 },
+          { "id": "A", "at": [5, 0], "text": "• | A | •", "w": 2 }
+        ],
+        "edges": [
+          { "from": "D", "to": "H", "arrow": true },
+          { "from": "D", "to": "I", "arrow": true },
+          { "from": "B", "to": "D", "arrow": true },
+          { "from": "B", "to": "E", "arrow": true },
+          { "from": "C", "to": "F", "arrow": true },
+          { "from": "C", "to": "G", "arrow": true },
+          { "from": "A", "to": "B", "arrow": true },
+          { "from": "A", "to": "C", "arrow": true }
+        ],
+        "tags": [
+          { "text": "root", "to": "A" }
+        ],
+        "mem": { "struct": 28, "extra": 0, "note": "노드 9개 × 3칸 + root 1칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "연결 표현에서 노드 하나가 가지는 칸은?",
+      "choices": ["data와 부모 포인터", "data, leftChild, rightChild", "data, leftChild, rightChild, 부모 포인터", "data와 자식의 수"],
+      "answer": 1,
+      "why": "Figure 5.13의 노드는 [leftChild | data | rightChild] 세 칸이에요. 부모를 가리키는 칸은 없어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "그림의 이진 트리를 연결 표현으로 담으면 0(null)인 포인터 칸은 몇 개인가요?",
+      "answer": 7,
+      "why": "노드 6개의 포인터 12칸 가운데 루트 P를 뺀 5개 노드를 가리키는 5칸만 0이 아니에요. 12 − 5 = 7 = 6 + 1이에요.",
+      "show": {
+        "nodes": [
+          { "id": "S", "at": [2, 2], "text": "S" },
+          { "id": "Q", "at": [3, 1], "text": "Q" },
+          { "id": "P", "at": [4, 0], "text": "P" },
+          { "id": "U", "at": [5, 2], "text": "U" },
+          { "id": "R", "at": [6, 1], "text": "R" },
+          { "id": "V", "at": [7, 2], "text": "V" }
+        ],
+        "edges": [
+          { "from": "Q", "to": "S" },
+          { "from": "P", "to": "Q" },
+          { "from": "R", "to": "U" },
+          { "from": "P", "to": "R" },
+          { "from": "R", "to": "V" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "편향 트리 (a)(노드 5개)를 배열로 담으면 16칸이 들어요. 연결 표현으로 담으면 노드에 드는 칸은 모두 몇 칸인가요? (root 포인터는 빼요)",
+      "answer": 15,
+      "why": "노드 하나에 3칸이라 5 × 3 = 15칸이에요. 모양과 상관없이 노드 수에만 비례해요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "연결 표현에서는 노드의 부모를 포인터 하나로 바로 찾을 수 있다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "노드에는 leftChild와 rightChild만 있어요. 부모로 가는 칸이 없어서, 배열 표현처럼 i/2로 바로 찾을 수 없어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "완전 이진 트리 (b)(노드 9개)를 담을 때 칸을 덜 쓰는 표현은? (root 포인터와 배열의 0번 칸은 빼요)",
+      "choices": ["연결 표현", "배열 표현", "둘이 같다"],
+      "answer": 1,
+      "why": "배열은 1~9번 칸 9칸이고, 연결은 9 × 3 = 27칸이에요. 빈 칸이 없는 완전 트리에서는 배열이 유리해요."
+    }
+  ]
+}

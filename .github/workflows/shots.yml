@@ -17,6 +17,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node engine/fetch-engine.mjs public/engine
+      - run: node engine/cxx/prepare.mjs public/cxx
       - run: npm run build
       - name: 미리보기 서버
         run: |
@@ -39,6 +40,8 @@ jobs:
           shot ds-unit-390 390,3500 '#/ds/d09-06?step=12'
           shot ds-unit-12-1366 1366,2900 '#/ds/d12-05?step=5'
           shot ds-unit-15-1366 1366,2900 '#/ds/d15-01?step=4'
+          shot ds-code-1366 1366,2600 '#/ds/d09-c2'
+          shot ds-code-390 390,3600 '#/ds/d09-c2'
           shot ui-1366 1366,3900 '#/ui'
           shot play-1366 1366,1000 '#/play/v1-01'
           shot play-390 390,1800 '#/play/v1-01'
@@ -47,6 +50,7 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i --silent playwright@1 && npx playwright install --with-deps chromium > /dev/null
           cd "$GITHUB_WORKSPACE" && PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/play-1-1.cjs
+          PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/ds-code.cjs
       - name: 스크린샷을 로그에 남기기
         if: always()
         run: |

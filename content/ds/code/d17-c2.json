@@ -1,0 +1,24 @@
+{
+  "id": "d17-c2",
+  "title": "깊이 제한 DFS와 반복 심화",
+  "draft": "강의자료(Lecture 17)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "깊이 제한 DFS는 DFS와 같지만, 깊이가 제한에 닿은 노드는 꺼내서 목표인지만 보고 **펼치지 않아요**. 그래서 노드마다 깊이(루트에서 내려온 동작 수)를 들고 다녀요. 자식의 깊이는 부모의 깊이로 정해져요.",
+    "반복 심화는 제한을 1부터 하나씩 늘리며 깊이 제한 DFS를 **처음부터 다시** 돌리고, 해가 나온 판에서 멈춰요. 판마다 프린지를 비우고 시작 노드 하나로 시작해요. 프린지는 1단원의 배열에서 스택 쪽(`top`)만 남겼어요."
+  ],
+  "see": ["d17-07"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\n// 1부의 예시 그래프. 한 상태에서 나가는 간선은 적은 순서가 곧 자식 순서(왼쪽부터)다\nstruct Edge { char from, to; int cost; };\nconst Edge EDGES[] = {\n  {'S', 'd', 3}, {'S', 'e', 9}, {'S', 'p', 1}, {'d', 'b', 1}, {'d', 'c', 8}, {'d', 'e', 2},\n  {'b', 'a', 2}, {'c', 'a', 2}, {'e', 'h', 8}, {'e', 'r', 2}, {'h', 'p', 4}, {'h', 'q', 4},\n  {'p', 'q', 15}, {'r', 'f', 1}, {'f', 'c', 3}, {'f', 'G', 2},\n};\n\n// 후속 함수: s의 자식 상태들(왼쪽부터). 비용은 3단원 UCS에서 쓴다\nstring succ(char s) {\n  string kids;\n  for (const Edge& e : EDGES)\n    if (e.from == s) kids += e.to;\n  return kids;\n}\n\nstruct Node {\n  char s;\n  int depth;    // 루트에서 내려온 동작 수\n  string path;\n};\n\nNode fringe[64];  // 스택. 맨 위는 fringe[top - 1]\nint top;\n\n// 깊이 제한 DFS. 깊이가 limit인 노드는 꺼내서 목표인지 보기만 하고 펼치지 않는다.\n// 해를 찾으면 그 경로를, 못 찾으면 빈 문자열을 돌려준다\nstring depthLimited(int limit) {\n  top = 0;\n  fringe[top++] = Node{'S', 0, \"S\"};\n  cout << \"limit \" << limit << ':';\n  while (top > 0) {\n    Node n = fringe[--top];\n    cout << ' ' << n.s;\n    if (n.s == 'G') {\n      cout << '\\n';\n      return n.path;\n    }\n    if ({{b1}}) continue;         // 더 내려가지 않는다\n    string kids = succ(n.s);\n    kids = string(kids.rbegin(), kids.rend());  // 왼쪽 자식이 맨 위에 오게 거꾸로 넣는다\n    for (char k : kids) fringe[top++] = Node{k, {{b2}}, n.path + ' ' + k};\n  }\n  cout << '\\n';\n  return \"\";\n}\n\nint main() {\n  // 반복 심화: 제한을 1부터 늘리며 처음부터 다시 한다\n  string path;\n  for (int limit = 1; {{b3}}; limit++) path = depthLimited(limit);\n  cout << \"path \" << path << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 이 노드를 펼치지 않는 조건", "chars": 18 },
+    "b2": { "label": "빈칸 2: 자식의 깊이", "chars": 13 },
+    "b3": { "label": "빈칸 3: 다음 판을 돌릴 조건", "chars": 14 }
+  },
+  "solution": { "b1": "n.depth == limit", "b2": "n.depth + 1", "b3": "path.empty()" },
+  "hints": [
+    "깊이 제한이 L이면 깊이 L인 노드까지 꺼내 보고, 그보다 깊은 노드는 만들지 않아요. 해가 없으면 제한을 늘려 다시 해요.",
+    "빈칸 1은 지금 꺼낸 노드 n의 깊이를 limit과 견줘요. 빈칸 2는 부모 n에서 한 층 내려간 깊이예요. 빈칸 3은 depthLimited가 돌려준 path를 봐요.",
+    "빈칸 1은 깊이가 limit에 닿았는지 묻는 비교식이에요(넘었는지가 아니에요). 빈칸 3은 path가 아직 비어 있는지 묻는 식이에요."
+  ],
+  "explain": "빈칸 1은 n.depth == limit(>=도 돼요), 빈칸 2는 n.depth + 1, 빈칸 3은 path.empty()예요. n.depth > limit으로 쓰면 한 층 더 내려가서 limit 1에서 벌써 b, c, e까지 꺼내요. 제한 1~3에는 해가 없고 제한 4에서 S e r f G(동작 4개)를 찾아요. DFS가 내놓은 동작 5개짜리가 아니라 BFS와 같은 가장 얕은 해예요.",
+  "expect": "limit 1: S d e p\nlimit 2: S d b c e e h r p q\nlimit 3: S d b a c a e h r e h p q r f p q\nlimit 4: S d b a c a e h p q r f e h p q q r f c G\npath S e r f G\n"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "d04-c3",
+  "title": "삭제 1: 잎과 자식이 하나인 노드",
+  "draft": "강의자료(Lecture 4)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "삭제는 먼저 지울 노드 p를 찾아요. 노드에는 부모 포인터가 없어서, 내려가는 동안 q에 p의 부모를 적어 둬요. 삽입의 pp와 같은 역할이에요.",
+    "자식이 하나 이하면 그 자식(잎이면 nullptr)을 r로 정하고, p를 가리키던 포인터 **하나만** r로 바꾸면 돼요. 어느 포인터인지는 p가 q의 왼쪽 자식이었는지로 정하고, q가 없으면 p가 루트라서 root를 바꿔요. 포인터를 다 바꾼 **뒤에** p를 delete해요.",
+    "이 단원의 함수는 자식이 둘인 노드를 만나면 아무것도 하지 않아요. 그 경우는 다음 단원에서 채워요. 강의 코드는 루트를 바꾸려고 포인터의 포인터를 받지만, 여기서는 참조(Node*&)로 받아요."
+  ],
+  "see": ["d04-05"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(int k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (t->left || t->right) { cout << '('; shape(t->left); cout << ','; shape(t->right); cout << ')'; }\n}\n\n// 중위 순회: 이진 탐색 트리면 키가 작은 것부터 나온다\nvoid inorder(Node* t) {\n  if (t) { inorder(t->left); cout << ' ' << t->key; inorder(t->right); }\n}\n\nvoid show(Node* t) {\n  cout << \"in:\"; inorder(t); cout << '\\n';\n  cout << \"tree: \"; shape(t); cout << '\\n';\n}\n\n// 키 key를 지운다. 이 단원에서는 자식이 하나 이하인 노드만 지운다\nvoid deleteNode(Node*& root, int key) {\n  Node* p = root;\n  Node* q = nullptr;  // 늘 p의 부모\n  while (p && p->key != key) {\n    q = p;\n    p = key < p->key ? p->left : p->right;\n  }\n  if (!p) return;  // 지울 키가 없다\n  if (p->left && p->right) return;  // 자식이 둘이면 다음 단원에서\n  Node* r;                          // p 자리에 올릴 노드\n  if (p->left == nullptr) r = {{b1}};\n  else r = p->left;\n  if ({{b2}}) root = r;\n  else if ({{b3}}) q->left = r;\n  else q->right = r;\n  delete p;\n}\n\nint main() {\n  // 1부 삭제 예시의 트리\n  Node* root = make(50, make(30, make(20, make(15), make(25)), make(40, make(35))),\n                    make(70, make(60, nullptr, make(65)), make(80)));\n  int keys[] = {25, 40, 60};  // 잎, 왼쪽 자식만, 오른쪽 자식만\n  for (int k : keys) {\n    deleteNode(root, k);\n    cout << \"del \" << k << '\\n';\n    show(root);\n  }\n  // 1부 정의 단원의 그림 (c): 루트 60은 오른쪽 자식만 있다\n  Node* c = make(60, nullptr, make(70, make(65), make(80)));\n  deleteNode(c, 60);\n  cout << \"(c) del 60\\n\";\n  show(c);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 왼쪽 자식이 없을 때 p 자리에 올릴 노드", "chars": 10 },
+    "b2": { "label": "빈칸 2: p가 루트였는지 알아보는 조건", "chars": 14 },
+    "b3": { "label": "빈칸 3: p가 q의 왼쪽 자식인지 알아보는 조건", "chars": 14 }
+  },
+  "solution": { "b1": "p->right", "b2": "q == nullptr", "b3": "p == q->left" },
+  "hints": [
+    "잎은 왼쪽도 오른쪽도 비어 있어서, 잎을 지우면 그 자리가 nullptr이 돼요. 자식이 하나면 그 자식의 부분 트리가 통째로 올라가요.",
+    "빈칸 1은 왼쪽이 비어 있을 때라서 남은 쪽을 올려요. 빈칸 2와 3은 q를 보고 정해요.",
+    "빈칸 2는 q가 가리키는 노드가 없는지, 빈칸 3은 q의 왼쪽 포인터가 p와 같은 노드를 가리키는지 묻는 식이에요."
+  ],
+  "explain": "빈칸 1은 p->right, 빈칸 2는 q == nullptr, 빈칸 3은 p == q->left예요(key < q->key도 같은 뜻이에요). 25는 잎이라 r이 nullptr이 되고, 40 자리에는 35가, 60 자리에는 65가 올라가요. 그림 (c)의 60은 루트라 q가 nullptr이고, root가 70으로 바뀌어요. 빈칸 1에 p->left를 쓰면 그쪽은 비어 있어서 60을 지울 때 65까지 잃어버려요.",
+  "expect": "del 25\nin: 15 20 30 35 40 50 60 65 70 80\ntree: 50(30(20(15,-),40(35,-)),70(60(-,65),80))\ndel 40\nin: 15 20 30 35 50 60 65 70 80\ntree: 50(30(20(15,-),35),70(60(-,65),80))\ndel 60\nin: 15 20 30 35 50 65 70 80\ntree: 50(30(20(15,-),35),70(65,80))\n(c) del 60\nin: 65 70 80\ntree: 70(65,80)\n"
+}

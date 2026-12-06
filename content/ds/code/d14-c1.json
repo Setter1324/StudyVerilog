@@ -1,0 +1,25 @@
+{
+  "id": "d14-c1",
+  "title": "순차 탐색: 비교 횟수 세기",
+  "draft": "강의자료(Lecture 14)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "순차 탐색은 `i`를 1에서 출발시켜 `a[i]`와 `k`를 견주며 한 칸씩 나아가요. 칸 번호를 1부터 쓰니 `i`가 `n`일 때까지 가야 마지막 칸을 봐요. 끝까지 못 찾으면 0을 돌려줘요.",
+    "기본 연산인 \"`k`와 `a[i]` 견주기\"를 할 때마다 `cmp`를 1씩 늘려요. 강의 프로그램은 for의 조건 안에서 견주지만, 여기서는 횟수를 세기 쉽게 반복문 안으로 꺼내 썼어요.",
+    "정렬된 배열에서는 `k`보다 큰 원소를 만나면 바로 멈출 수 있어요. 그 뒤에는 더 큰 원소뿐이니까요."
+  ],
+  "see": ["d14-01", "d14-02"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// a[1..n]에서 k를 왼쪽부터 찾는다. 찾은 번호, 없으면 0. cmp에 비교 횟수를 더한다\nint seqSearch(const int a[], int n, int k, int& cmp) {\n  int i = 1;\n  while ({{b1}}) {\n    cmp++;  // 기본 연산: k와 a[i]의 비교\n    if ({{b2}}) return i;\n    i++;\n  }\n  return 0;\n}\n\n// 정렬된 a[1..n]: k보다 큰 원소를 만나면 그 뒤에는 k가 없다\nint sortedSearch(const int a[], int n, int k, int& cmp) {\n  for (int i = 1; i <= n; i++) {\n    cmp++;\n    if (a[i] == k) return i;\n    if ({{b3}}) return 0;\n  }\n  return 0;\n}\n\nint main() {\n  int a[] = {0, 10, 7, 9, 21, 8, 12};  // a[1..6]. a[0]은 쓰지 않는다\n  int n = 6;\n  for (int k : {21, 12, 5}) {\n    int cmp = 0;\n    int at = seqSearch(a, n, k, cmp);\n    cout << \"find \" << k << \": at \" << at << \", cmp \" << cmp << '\\n';\n  }\n  // k가 반드시 a에 있고 어느 칸이든 같은 확률일 때의 평균\n  int sum = 0;\n  for (int i = 1; i <= n; i++) seqSearch(a, n, a[i], sum);\n  cout << \"average \" << sum / double(n) << '\\n';\n  int s[] = {0, 7, 8, 9, 10, 12, 21};  // 정렬된 a[1..6]\n  for (int k : {10, 11}) {\n    int cmp = 0;\n    int at = sortedSearch(s, n, k, cmp);\n    cout << \"sorted find \" << k << \": at \" << at << \", cmp \" << cmp << '\\n';\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 아직 볼 칸이 남았는가", "chars": 8 },
+    "b2": { "label": "빈칸 2: 찾았는가", "chars": 11 },
+    "b3": { "label": "빈칸 3: 더 볼 필요가 없는가", "chars": 10 }
+  },
+  "solution": { "b1": "i <= n", "b2": "a[i] == k", "b3": "a[i] > k" },
+  "hints": [
+    "칸 번호는 1부터 `n`까지예요. 찾으면 그 번호를 돌려주고, 정렬된 배열에서 `k`보다 큰 원소를 만나면 \"없다\"를 돌려줘요.",
+    "빈칸 1은 `i`와 `n`을 견주는 반복 조건이고, 빈칸 2와 3은 `a[i]`와 `k`를 견주는 식이에요.",
+    "빈칸 1은 마지막 칸 `n`도 봐야 해요. 빈칸 3은 `a[i]`가 이미 `k`를 지나쳤는지 묻는 식이에요."
+  ],
+  "explain": "빈칸 1은 i <= n, 빈칸 2는 a[i] == k, 빈칸 3은 a[i] > k예요. 빈칸 1을 i < n으로 쓰면 마지막 칸 a[6]을 보지 않아 12를 못 찾아요. 21은 4번, 없는 5는 n = 6번 견주고, 반드시 있을 때의 평균은 (n+1)/2 = 3.5번이에요. 정렬된 배열에서 11은 12를 만나는 5번째 비교에서 멈춰요.",
+  "expect": "find 21: at 4, cmp 4\nfind 12: at 6, cmp 6\nfind 5: at 0, cmp 6\naverage 3.5\nsorted find 10: at 4, cmp 4\nsorted find 11: at 0, cmp 5\n"
+}

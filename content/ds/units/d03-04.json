@@ -1,0 +1,568 @@
+{
+  "id": "d03-04",
+  "title": "배열 표현",
+  "draft": "강의자료(Lecture 3)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "이진 트리를 배열 하나에 담는 방법이에요. 완전 이진 트리의 노드에 위 레벨부터, 같은 레벨에서는 왼쪽부터 1, 2, 3, ... 번호를 매기고, i번 노드를 배열 `tree`의 i번 칸에 넣어요. 0번 칸은 쓰지 않아요.",
+    "이렇게 넣으면 부모와 자식이 있는 칸을 계산으로 바로 알 수 있어요(Lemma 5.4). 노드가 n개이고 1 ≤ i ≤ n일 때, i번 노드의 부모는 `i/2`번 칸이에요(몫만 쓰고 나머지는 버려요). i가 1이면 루트라서 부모가 없어요. 왼쪽 자식은 `2i`번, 오른쪽 자식은 `2i+1`번 칸이에요. 계산한 번호가 n보다 크면 그 자식은 없어요.",
+    "왜 그럴까요? 레벨 L의 번호는 2^(L−1)부터 시작하고, 한 레벨의 노드들이 왼쪽부터 자식을 둘씩 다음 레벨에 내려놓아요. i번 노드가 자기 레벨에서 j번째(0부터)이면 i = 2^(L−1) + j이고, 그 왼쪽 자식은 다음 레벨에서 2j번째라 번호가 2^L + 2j = 2i예요. 오른쪽 자식은 바로 다음 칸인 2i+1이에요.",
+    "배열 표현에는 포인터 칸이 없어서, 완전 이진 트리라면 노드 n개를 칸 n개에 담아요. 하지만 완전하지 않은 트리도 같은 번호 규칙을 따라야 해서 빈 칸이 생겨요. 편향 트리 (a)는 왼쪽 자식만 따라가니 번호가 1, 2, 4, 8, 16으로 두 배씩 커지고, 노드 5개에 16칸이 들어요. 깊이가 k이면 2^k − 1칸까지 필요할 수 있어요."
+  ],
+  "viz": {
+    "title": "완전 트리와 편향 트리를 배열에 담기",
+    "unit": "배열 칸 1개 = 1칸(노드의 data 하나). 부모와 자식은 칸 번호로 계산해서 포인터 칸이 없다",
+    "space": "완전 이진 트리는 O(n). 깊이가 k이면 최악 2^k − 1칸",
+    "frames": [
+      {
+        "say": "완전 이진 트리 (b)를 배열 tree에 담아요. 루트 A가 1번 칸이에요. 0번 칸은 쓰지 않아요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H" },
+          { "id": "D", "at": [2.5, 2], "text": "D" },
+          { "id": "I", "at": [3.5, 3], "text": "I" },
+          { "id": "B", "at": [4.5, 1], "text": "B" },
+          { "id": "E", "at": [5.5, 2], "text": "E" },
+          { "id": "A", "at": [6.5, 0], "text": "A", "mark": "new" },
+          { "id": "F", "at": [7.5, 2], "text": "F" },
+          { "id": "C", "at": [8.5, 1], "text": "C" },
+          { "id": "G", "at": [9.5, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "new" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 1, "extra": 0, "note": "노드 1개를 담는 데 1번 칸 1칸이 든다" }
+      },
+      {
+        "say": "레벨 2의 B, C는 왼쪽부터 2번, 3번 칸에 들어가요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H" },
+          { "id": "D", "at": [2.5, 2], "text": "D" },
+          { "id": "I", "at": [3.5, 3], "text": "I" },
+          { "id": "B", "at": [4.5, 1], "text": "B", "mark": "new" },
+          { "id": "E", "at": [5.5, 2], "text": "E" },
+          { "id": "A", "at": [6.5, 0], "text": "A", "mark": "done" },
+          { "id": "F", "at": [7.5, 2], "text": "F" },
+          { "id": "C", "at": [8.5, 1], "text": "C", "mark": "new" },
+          { "id": "G", "at": [9.5, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "done" },
+              { "text": "B", "idx": "2", "mark": "new" },
+              { "text": "C", "idx": "3", "mark": "new" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 3, "extra": 0, "note": "노드 3개를 담는 데 1~3번 칸 3칸이 든다" }
+      },
+      {
+        "say": "레벨 3의 D, E, F, G는 4~7번 칸이에요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H" },
+          { "id": "D", "at": [2.5, 2], "text": "D", "mark": "new" },
+          { "id": "I", "at": [3.5, 3], "text": "I" },
+          { "id": "B", "at": [4.5, 1], "text": "B", "mark": "done" },
+          { "id": "E", "at": [5.5, 2], "text": "E", "mark": "new" },
+          { "id": "A", "at": [6.5, 0], "text": "A", "mark": "done" },
+          { "id": "F", "at": [7.5, 2], "text": "F", "mark": "new" },
+          { "id": "C", "at": [8.5, 1], "text": "C", "mark": "done" },
+          { "id": "G", "at": [9.5, 2], "text": "G", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "done" },
+              { "text": "B", "idx": "2", "mark": "done" },
+              { "text": "C", "idx": "3", "mark": "done" },
+              { "text": "D", "idx": "4", "mark": "new" },
+              { "text": "E", "idx": "5", "mark": "new" },
+              { "text": "F", "idx": "6", "mark": "new" },
+              { "text": "G", "idx": "7", "mark": "new" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 7, "extra": 0, "note": "노드 7개를 담는 데 1~7번 칸 7칸이 든다" }
+      },
+      {
+        "say": "레벨 4의 H, I는 8번, 9번 칸. 노드 9개가 1~9번 칸에 빈칸 없이 들어갔어요. 10번부터는 쓰지 않아요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H", "mark": "new" },
+          { "id": "D", "at": [2.5, 2], "text": "D", "mark": "done" },
+          { "id": "I", "at": [3.5, 3], "text": "I", "mark": "new" },
+          { "id": "B", "at": [4.5, 1], "text": "B", "mark": "done" },
+          { "id": "E", "at": [5.5, 2], "text": "E", "mark": "done" },
+          { "id": "A", "at": [6.5, 0], "text": "A", "mark": "done" },
+          { "id": "F", "at": [7.5, 2], "text": "F", "mark": "done" },
+          { "id": "C", "at": [8.5, 1], "text": "C", "mark": "done" },
+          { "id": "G", "at": [9.5, 2], "text": "G", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "done" },
+              { "text": "B", "idx": "2", "mark": "done" },
+              { "text": "C", "idx": "3", "mark": "done" },
+              { "text": "D", "idx": "4", "mark": "done" },
+              { "text": "E", "idx": "5", "mark": "done" },
+              { "text": "F", "idx": "6", "mark": "done" },
+              { "text": "G", "idx": "7", "mark": "done" },
+              { "text": "H", "idx": "8", "mark": "new" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "I", "idx": "9", "mark": "new" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "노드 9개를 담는 데 1~9번 칸 9칸이 든다" }
+      },
+      {
+        "say": "D는 4번 칸이에요. 부모는 4/2 = 2번 칸의 B예요. 트리에서도 B가 D의 부모예요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H" },
+          { "id": "D", "at": [2.5, 2], "text": "D", "mark": "now" },
+          { "id": "I", "at": [3.5, 3], "text": "I" },
+          { "id": "B", "at": [4.5, 1], "text": "B", "mark": "done" },
+          { "id": "E", "at": [5.5, 2], "text": "E" },
+          { "id": "A", "at": [6.5, 0], "text": "A" },
+          { "id": "F", "at": [7.5, 2], "text": "F" },
+          { "id": "C", "at": [8.5, 1], "text": "C" },
+          { "id": "G", "at": [9.5, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1" },
+              { "text": "B", "idx": "2", "mark": "done" },
+              { "text": "C", "idx": "3" },
+              { "text": "D", "idx": "4", "mark": "now" },
+              { "text": "E", "idx": "5" },
+              { "text": "F", "idx": "6" },
+              { "text": "G", "idx": "7" },
+              { "text": "H", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "I", "idx": "9" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "r1:3" },
+          { "text": "i/2", "to": "r1:1" }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "노드 9개를 담는 데 1~9번 칸 9칸이 든다" }
+      },
+      {
+        "say": "D의 왼쪽 자식은 2×4 = 8번 칸의 H, 오른쪽 자식은 2×4+1 = 9번 칸의 I예요. 둘 다 n = 9 이하라 있어요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H", "mark": "done" },
+          { "id": "D", "at": [2.5, 2], "text": "D", "mark": "now" },
+          { "id": "I", "at": [3.5, 3], "text": "I", "mark": "done" },
+          { "id": "B", "at": [4.5, 1], "text": "B" },
+          { "id": "E", "at": [5.5, 2], "text": "E" },
+          { "id": "A", "at": [6.5, 0], "text": "A" },
+          { "id": "F", "at": [7.5, 2], "text": "F" },
+          { "id": "C", "at": [8.5, 1], "text": "C" },
+          { "id": "G", "at": [9.5, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1" },
+              { "text": "B", "idx": "2" },
+              { "text": "C", "idx": "3" },
+              { "text": "D", "idx": "4", "mark": "now" },
+              { "text": "E", "idx": "5" },
+              { "text": "F", "idx": "6" },
+              { "text": "G", "idx": "7" },
+              { "text": "H", "idx": "8", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "I", "idx": "9", "mark": "done" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "r1:3" },
+          { "text": "2i", "to": "r1:7" },
+          { "text": "2i+1", "to": "r2:0" }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "노드 9개를 담는 데 1~9번 칸 9칸이 든다" }
+      },
+      {
+        "say": "E는 5번 칸이에요. 왼쪽 자식 자리 2×5 = 10이 n = 9보다 커서 E는 자식이 없어요. 트리에서도 E는 잎이에요.",
+        "nodes": [
+          { "id": "H", "at": [1.5, 3], "text": "H" },
+          { "id": "D", "at": [2.5, 2], "text": "D" },
+          { "id": "I", "at": [3.5, 3], "text": "I" },
+          { "id": "B", "at": [4.5, 1], "text": "B" },
+          { "id": "E", "at": [5.5, 2], "text": "E", "mark": "now" },
+          { "id": "A", "at": [6.5, 0], "text": "A" },
+          { "id": "F", "at": [7.5, 2], "text": "F" },
+          { "id": "C", "at": [8.5, 1], "text": "C" },
+          { "id": "G", "at": [9.5, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1" },
+              { "text": "B", "idx": "2" },
+              { "text": "C", "idx": "3" },
+              { "text": "D", "idx": "4" },
+              { "text": "E", "idx": "5", "mark": "now" },
+              { "text": "F", "idx": "6" },
+              { "text": "G", "idx": "7" },
+              { "text": "H", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "I", "idx": "9" },
+              { "text": "", "idx": "10", "mark": "dim" },
+              { "text": "", "idx": "11", "mark": "dim" },
+              { "text": "", "idx": "12", "mark": "dim" },
+              { "text": "", "idx": "13", "mark": "dim" },
+              { "text": "", "idx": "14", "mark": "dim" },
+              { "text": "", "idx": "15", "mark": "dim" },
+              { "text": "", "idx": "16", "mark": "dim" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "i", "to": "r1:4" },
+          { "text": "2i", "to": "r2:1" }
+        ],
+        "mem": { "struct": 9, "extra": 0, "note": "노드 9개를 담는 데 1~9번 칸 9칸이 든다" }
+      },
+      {
+        "say": "편향 트리 (a)를 담아요. 왼쪽 자식은 2i번이라 A는 1번, B는 2번, C는 4번으로 칸 번호가 두 배씩 커져요.",
+        "nodes": [
+          { "id": "sE", "at": [3.5, 4], "text": "E" },
+          { "id": "sD", "at": [4.5, 3], "text": "D" },
+          { "id": "sC", "at": [5.5, 2], "text": "C", "mark": "done" },
+          { "id": "sB", "at": [6.5, 1], "text": "B", "mark": "done" },
+          { "id": "sA", "at": [7.5, 0], "text": "A", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "sD", "to": "sE" },
+          { "from": "sC", "to": "sD" },
+          { "from": "sB", "to": "sC" },
+          { "from": "sA", "to": "sB" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "done" },
+              { "text": "B", "idx": "2", "mark": "done" },
+              { "text": "", "idx": "3" },
+              { "text": "C", "idx": "4", "mark": "done" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "", "idx": "8" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "", "idx": "16" }
+            ]
+          }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "노드 3개를 담는 데 1~4번 칸 4칸이 든다" }
+      },
+      {
+        "say": "D는 8번, E는 16번 칸이에요. 노드 5개를 담으려고 16칸을 쓰고, 그 가운데 11칸이 비어요.",
+        "nodes": [
+          { "id": "sE", "at": [3.5, 4], "text": "E", "mark": "done" },
+          { "id": "sD", "at": [4.5, 3], "text": "D", "mark": "done" },
+          { "id": "sC", "at": [5.5, 2], "text": "C", "mark": "done" },
+          { "id": "sB", "at": [6.5, 1], "text": "B", "mark": "done" },
+          { "id": "sA", "at": [7.5, 0], "text": "A", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "sD", "to": "sE" },
+          { "from": "sC", "to": "sD" },
+          { "from": "sB", "to": "sC" },
+          { "from": "sA", "to": "sB" }
+        ],
+        "strips": [
+          {
+            "id": "r1",
+            "at": [2, 5.5],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1", "mark": "done" },
+              { "text": "B", "idx": "2", "mark": "done" },
+              { "text": "", "idx": "3" },
+              { "text": "C", "idx": "4", "mark": "done" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" },
+              { "text": "D", "idx": "8", "mark": "done" }
+            ]
+          },
+          {
+            "id": "r2",
+            "at": [2, 7],
+            "cells": [
+              { "text": "", "idx": "9" },
+              { "text": "", "idx": "10" },
+              { "text": "", "idx": "11" },
+              { "text": "", "idx": "12" },
+              { "text": "", "idx": "13" },
+              { "text": "", "idx": "14" },
+              { "text": "", "idx": "15" },
+              { "text": "E", "idx": "16", "mark": "done" }
+            ]
+          }
+        ],
+        "mem": { "struct": 16, "extra": 0, "note": "노드 5개를 담는 데 1~16번 칸 16칸이 든다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "완전 이진 트리 (b)를 담은 배열이에요. C의 오른쪽 자식은?",
+      "choices": ["E", "F", "G", "없다"],
+      "answer": 2,
+      "why": "C는 3번 칸이에요. 오른쪽 자식은 2×3+1 = 7번 칸의 G예요.",
+      "show": {
+        "strips": [
+          {
+            "id": "t",
+            "at": [2, 0],
+            "label": "tree",
+            "cells": [
+              { "text": "A", "idx": "1" },
+              { "text": "B", "idx": "2" },
+              { "text": "C", "idx": "3" },
+              { "text": "D", "idx": "4" },
+              { "text": "E", "idx": "5" },
+              { "text": "F", "idx": "6" },
+              { "text": "G", "idx": "7" },
+              { "text": "H", "idx": "8" },
+              { "text": "I", "idx": "9" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "노드가 20개인 완전 이진 트리를 배열에 담았어요. 13번 칸에 있는 노드의 부모는 몇 번 칸에 있나요?",
+      "answer": 6,
+      "why": "13/2의 몫은 6이에요. 6번 노드의 자식은 12번과 13번이라, 13번은 6번의 오른쪽 자식이에요."
+    },
+    {
+      "kind": "number",
+      "prompt": "노드 4개가 모두 오른쪽 자식으로만 이어진 편향 트리를 배열에 담아요. 맨 아래 노드는 몇 번 칸에 들어가나요?",
+      "answer": 15,
+      "why": "오른쪽 자식은 2i+1번이라 1 → 3 → 7 → 15로 커져요. 깊이 4인 트리가 2^4 − 1 = 15칸까지 쓰는 경우예요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "노드가 9개인 완전 이진 트리에서 5번 노드는 왼쪽 자식이 있다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "왼쪽 자식 자리는 2×5 = 10번인데 10 > 9라서 없어요. 5번 노드는 잎이에요."
+    },
+    { "kind": "number", "prompt": "편향 트리 (a)를 배열의 1~16번 칸에 담으면 빈 칸은 몇 개인가요?", "answer": 11, "why": "노드는 1, 2, 4, 8, 16번의 5칸에만 들어가요. 16 − 5 = 11칸이 비어요." }
+  ]
+}

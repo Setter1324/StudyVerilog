@@ -1,0 +1,26 @@
+{
+  "id": "d01-c3",
+  "title": "원형 큐: front와 rear를 원으로 옮기기",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "원형 큐는 Push할 때 `rear`를, Pop할 때 `front`를 한 칸씩 옮겨요. 마지막 칸(`capacity - 1`) 다음이 0번 칸이 되도록 나머지 연산(`%`)으로 옮겨요. 다른 원소는 움직이지 않아요.",
+    "`rear`는 맨 뒤 원소가 있는 칸이고, `front`는 맨 앞 원소가 있는 칸의 **한 칸 앞**이에요. 그래서 Push는 `rear`를 옮긴 칸에 넣고, Pop은 `front`를 **먼저** 옮긴 다음 그 칸에서 꺼내요. 처음에는 `front = rear = 0`이고, 넣은 만큼 빼면 둘이 다시 같아져요.",
+    "배열을 다 채우면 `rear`가 한 바퀴 돌아 `front`와 같아져 빈 큐와 구별할 수 없어요. 그래서 **rear의 다음 칸이 front**이면 꽉 찬 것으로 보고 한 칸을 늘 비워 둬요. 여기서는 꽉 차면 넣지 않고 `false`를 돌려줘요. 늘리는 것은 다음 단원에서 해요."
+  ],
+  "see": ["d01-06"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// 원형 배열로 만든 큐\nclass Queue {\n  char* queue;\n  int capacity;\n\npublic:\n  int front;  // 맨 앞 원소가 있는 칸의 한 칸 앞\n  int rear;   // 맨 뒤 원소가 있는 칸\n  Queue(int queueCapacity) : capacity(queueCapacity) {\n    queue = new char[capacity];\n    front = rear = 0;\n  }\n  ~Queue() { delete[] queue; }\n\n  bool IsEmpty() const { return {{b1}}; }\n  bool IsFull() const { return {{b2}}; }\n\n  // 꽉 찼으면 넣지 않고 false를 돌려준다\n  bool Push(char x) {\n    if (IsFull()) return false;\n    rear = {{b3}};\n    queue[rear] = x;\n    return true;\n  }\n\n  // 비었으면 false. 아니면 맨 앞 원소를 x에 담고 지운다\n  bool Pop(char& x) {\n    if (IsEmpty()) return false;\n    front = {{b4}};\n    x = queue[front];\n    return true;\n  }\n};\n\nQueue q(4);  // 1부 그림처럼 용량 4\n\nvoid push(char c) {\n  cout << \"push \" << c;\n  if (q.Push(c)) cout << \": front \" << q.front << \", rear \" << q.rear << '\\n';\n  else cout << \": full\\n\";\n}\n\nvoid pop() {\n  char x;\n  if (q.Pop(x)) cout << \"pop \" << x << \": front \" << q.front << \", rear \" << q.rear << '\\n';\n  else cout << \"pop: empty\\n\";\n}\n\nint main() {\n  pop();\n  push('A'); push('B'); push('C'); push('D');\n  pop(); push('D');\n  pop(); push('E'); push('F');\n  pop(); pop(); pop(); pop();\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 비었는지 보는 조건", "chars": 15 },
+    "b2": { "label": "빈칸 2: 꽉 찼는지 보는 조건", "chars": 32 },
+    "b3": { "label": "빈칸 3: rear의 다음 칸", "chars": 23 },
+    "b4": { "label": "빈칸 4: front의 다음 칸", "chars": 24 }
+  },
+  "solution": { "b1": "front == rear", "b2": "(rear + 1) % capacity == front", "b3": "(rear + 1) % capacity", "b4": "(front + 1) % capacity" },
+  "hints": [
+    "원형 배열에서는 마지막 칸 다음이 0번 칸이에요. 칸 번호에 1을 더한 뒤 capacity로 나눈 나머지를 쓰면 그렇게 돼요.",
+    "빈칸 3과 4는 모양이 같고 옮기는 변수만 달라요. 빈칸 2는 빈칸 3에서 구할 rear의 다음 칸이 front와 같은지 봐요.",
+    "빈칸 1은 두 변수를 견주는 짧은 식이에요. 빈칸 2와 3에서 나머지 연산을 빠뜨리면 rear가 마지막 칸(3)에 있을 때 틀려요."
+  ],
+  "explain": "빈 큐는 `front == rear`, 꽉 참은 `(rear + 1) % capacity == front`예요. Push는 `rear = (rear + 1) % capacity`, Pop은 `front = (front + 1) % capacity`로 옮겨요. D를 넣을 때 rear가 3에서 0으로(1부 그림과 같아요), D를 뺄 때 front가 3에서 0으로 돌아와요. `% capacity`를 빼면 이때 배열 밖 4번 칸을 쓰고, 꽉 참을 `rear + 1 == front`로 보면 처음 D를 넣을 때 막지 못해 rear가 front를 따라잡아요.",
+  "expect": "pop: empty\npush A: front 0, rear 1\npush B: front 0, rear 2\npush C: front 0, rear 3\npush D: full\npop A: front 1, rear 3\npush D: front 1, rear 0\npop B: front 2, rear 0\npush E: front 2, rear 1\npush F: full\npop C: front 3, rear 1\npop D: front 0, rear 1\npop E: front 1, rear 1\npop: empty\n"
+}

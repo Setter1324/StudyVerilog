@@ -1,0 +1,25 @@
+{
+  "id": "d16-c3",
+  "title": "α-β 가지치기: MAX-VALUE와 MIN-VALUE",
+  "draft": "강의자료(Lecture 16)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "알고리즘 5.8처럼 두 함수가 서로를 불러요. MAX-VALUE는 자식마다 MIN-VALUE를 불러 α를 올리고, MIN-VALUE는 자식마다 MAX-VALUE를 불러 β를 내려요. 자식을 부를 때는 **지금의 α와 β**를 그대로 넘겨요. 루트에서는 아직 아무것도 확보하지 못했으니 α = -∞, β = ∞로 시작해요.",
+    "MIN-VALUE에서 `β ≤ α`가 되면 남은 자식을 버리고 α를 돌려줘요. 이 노드의 값은 β 이하인데 MAX는 다른 길에서 이미 α를 확보했으니 이 노드로 오지 않아요. 값이 같을 때도 이 노드가 MAX에게 나을 것이 없어서 잘라요. MAX-VALUE의 `α ≥ β`는 그 대칭인데, 이 2-ply 트리에서는 루트의 β가 늘 ∞라 일어나지 않아요.",
+    "main은 그림 5.6의 트리와, 거기서 잎 A21만 3으로 바꾼 트리를 풀어요. 평가한 잎을 차례로 적고, 그 수와 루트의 값을 적어요."
+  ],
+  "see": ["d16-05", "d16-06"],
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nconst int INF = 1000000;  // 어떤 효용보다 큰 수를 무한대로 쓴다\n\n// 게임 트리의 노드. 이름은 그 노드로 가는 수(A1, A11)이고, 잎의 value는 MAX가 얻는 효용이다\nstruct Node {\n  string name;\n  int value;\n  vector<Node*> kids;\n};\n\n// 그림 5.2 모양: 루트 아래 A1~A3, 그 아래 잎 3개씩. leaf는 잎 값 9개(왼쪽부터)\nNode* build(const int leaf[9]) {\n  Node* root = new Node{\"root\", 0, {}};\n  for (int i = 0; i < 3; i++) {\n    Node* a = new Node{\"A\" + to_string(i + 1), 0, {}};\n    for (int j = 0; j < 3; j++) a->kids.push_back(new Node{a->name + to_string(j + 1), leaf[i * 3 + j], {}});\n    root->kids.push_back(a);\n  }\n  return root;\n}\n\nint evaluated = 0;  // 평가한 잎의 수\n\nint leafValue(Node* n) {\n  cout << ' ' << n->name << '=' << n->value;\n  evaluated++;\n  return n->value;\n}\n\nint minValue(Node* n, int alpha, int beta);\n\n// alpha: 길 위에서 MAX가 확보한 최선, beta: 길 위에서 MIN이 확보한 최선\nint maxValue(Node* n, int alpha, int beta) {\n  if (n->kids.empty()) return leafValue(n);\n  for (Node* s : n->kids) {\n    alpha = max(alpha, {{b1}});\n    if (alpha >= beta) return beta;  // MIN이 이 노드로 오지 않는다\n  }\n  return alpha;\n}\n\nint minValue(Node* n, int alpha, int beta) {\n  if (n->kids.empty()) return leafValue(n);\n  for (Node* s : n->kids) {\n    beta = min(beta, maxValue(s, alpha, beta));\n    if ({{b2}}) return alpha;  // MAX가 이 노드로 오지 않는다: 남은 자식을 버린다\n  }\n  return beta;\n}\n\nvoid run(const int leaf[9]) {\n  evaluated = 0;\n  cout << \"leaves\";\n  int v = maxValue(build(leaf), {{b3}});\n  cout << \"\\nevaluated \" << evaluated << \", root \" << v << '\\n';\n}\n\nint main() {\n  const int fig[9] = {3, 12, 8, 2, 4, 6, 14, 5, 2};  // 그림 5.6(그림 5.2와 같은 트리)\n  run(fig);\n  const int same[9] = {3, 12, 8, 3, 4, 6, 14, 5, 2};  // A21만 3으로 바꾼 트리\n  run(same);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 자식 s(MIN 노드)의 값", "chars": 28 },
+    "b2": { "label": "빈칸 2: 남은 자식을 버리는 조건", "chars": 16 },
+    "b3": { "label": "빈칸 3: 루트에서 처음 넘기는 α와 β", "chars": 12 }
+  },
+  "solution": { "b1": "minValue(s, alpha, beta)", "b2": "beta <= alpha", "b3": "-INF, INF" },
+  "hints": [
+    "MAX 노드의 자식에서는 MIN이 둘 차례예요. α는 MAX가, β는 MIN이 확보한 점수이고, 루트에서는 아직 아무것도 확보하지 못했어요.",
+    "빈칸 1은 함수 호출 하나, 빈칸 2는 방금 고친 beta를 alpha와 견주는 식, 빈칸 3은 maxValue에 넘길 두 값이에요.",
+    "빈칸 1은 minValue를 부르는 식이고 인자는 maxValue 안의 지금 값을 그대로 써요. 빈칸 2는 등호가 들어간 비교이고, 빈칸 3은 INF로 -∞와 ∞를 나타내요."
+  ],
+  "explain": "빈칸은 minValue(s, alpha, beta), beta <= alpha, -INF, INF예요. A1 노드에서 α가 3이 된 뒤 A2 노드의 첫 잎 2에서 β = 2 ≤ 3이 되어 A22, A23을 보지 않아요. A21이 3인 두 번째 트리에서도 β = 3 ≤ 3이라 잘라요. 등호를 빼면(beta < alpha) 두 번째 트리에서 잎 9개를 다 봐요. 자식에게 alpha, beta 대신 -INF, INF를 넘겨도 루트의 값은 3이지만 아무것도 자르지 못해요.",
+  "expect": "leaves A11=3 A12=12 A13=8 A21=2 A31=14 A32=5 A33=2\nevaluated 7, root 3\nleaves A11=3 A12=12 A13=8 A21=3 A31=14 A32=5 A33=2\nevaluated 7, root 3\n"
+}

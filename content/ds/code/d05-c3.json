@@ -1,0 +1,24 @@
+{
+  "id": "d05-c3",
+  "title": "증가율: 반복이 실제로 몇 번 도는지 세기",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "반복문의 모양을 보면 차수가 보여요. 반복 변수가 1씩 늘어 n까지 가면 n번, 그 안에 n번 도는 반복이 또 있으면 n²번이에요. 반복 변수를 **반으로 나누며** 1까지 가면 log n번이라, n을 두 배로 키워도 한 번만 더 돌아요.",
+    "n log n은 n번 도는 반복이 한 바퀴마다 log n번 도는 일을 하는 모양이에요. 2ⁿ은 한 번 부를 때마다 크기를 하나 줄여 두 번 부르는 재귀에서 나와요. 출력이 1부 증가율 표의 행(n = 1, 2, 4, 8, 16)과 같은지 맞춰 보세요."
+  ],
+  "see": ["d05-05"],
+  "code": "#include <iostream>\nusing namespace std;\n\n// 함수마다 반복(또는 재귀)이 실제로 몇 번 도는지 센다\nlong long logLoop(int n) {      // log n\n  long long c = 0;\n  for (int i = n; i > 1; {{b1}}) c++;\n  return c;\n}\n\nlong long linear(int n) {       // n\n  long long c = 0;\n  for (int i = 0; i < n; i++) c++;\n  return c;\n}\n\nlong long nLogN(int n) {        // n log n\n  long long c = 0;\n  for (int i = 0; i < n; i++) c += {{b2}};\n  return c;\n}\n\nlong long square(int n) {       // n²\n  long long c = 0;\n  for (int i = 0; i < n; i++)\n    for (int j = 0; {{b3}}; j++) c++;\n  return c;\n}\n\nlong long expo(int n) {         // 2ⁿ: 맨 아래(n = 0)에 닿는 횟수\n  if (n == 0) return 1;\n  return expo(n - 1) + expo(n - 1);\n}\n\nint main() {\n  for (int n = 1; n <= 16; n *= 2) {\n    cout << \"n \" << n << \": log n \" << logLoop(n) << \", n \" << linear(n) << \", n log n \" << nLogN(n)\n         << \", n^2 \" << square(n) << \", 2^n \" << expo(n) << '\\n';\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: log n 반복에서 i를 바꾸는 식", "chars": 8 },
+    "b2": { "label": "빈칸 2: 바깥 반복 한 바퀴에 더하는 횟수", "chars": 12 },
+    "b3": { "label": "빈칸 3: 안쪽 반복의 조건", "chars": 8 }
+  },
+  "solution": { "b1": "i /= 2", "b2": "logLoop(n)", "b3": "j < n" },
+  "hints": [
+    "log n은 n을 몇 번 반으로 나눠야 1이 되는지예요. n log n은 그 일을 n번, n²은 n번 도는 반복을 n번 되풀이한 것이에요.",
+    "빈칸 1은 for의 세 번째 칸(바뀌는 식), 빈칸 3은 for의 가운데 칸(조건)이에요. 빈칸 2는 바깥 반복 한 바퀴마다 c에 더할 값이에요.",
+    "빈칸 1은 i를 2로 나눠 i에 다시 넣는 식이에요. 빈칸 2는 위에 있는 함수 하나를 불러요. 빈칸 3은 i와 상관없이 늘 n번 돌게 해요."
+  ],
+  "explain": "빈칸 1은 `i /= 2`, 빈칸 2는 `logLoop(n)`, 빈칸 3은 `j < n`이에요. n = 16이면 16을 반으로 4번 나눠 1이 되니 log n은 4, n log n은 16 × 4 = 64, n²은 256이고 2ⁿ은 65,536이에요. 빈칸 1에 `i--`를 쓰면 n − 1번 돌아 n과 같은 차수가 돼요. 빈칸 3에 `j < i`를 쓰면 n(n−1)/2번이라 차수는 n²이어도 횟수가 달라요.",
+  "expect": "n 1: log n 0, n 1, n log n 0, n^2 1, 2^n 2\nn 2: log n 1, n 2, n log n 2, n^2 4, 2^n 4\nn 4: log n 2, n 4, n log n 8, n^2 16, 2^n 16\nn 8: log n 3, n 8, n log n 24, n^2 64, 2^n 256\nn 16: log n 4, n 16, n log n 64, n^2 256, 2^n 65536\n"
+}

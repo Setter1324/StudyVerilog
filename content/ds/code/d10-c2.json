@@ -1,0 +1,25 @@
+{
+  "id": "d10-c2",
+  "title": "2-3 트리 탐색: compare로 네 갈래 가르기",
+  "draft": "강의자료(Lecture 10)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "2-3 트리의 노드는 키 칸 `dataL`, `dataR`와 자식 칸 셋으로 2-노드와 3-노드를 같은 모양에 담아요. 2-노드는 `dataR` 자리에 `MAXKEY`(어떤 키보다 큰 값)를 넣어 빈 칸임을 나타내고, 두 자식은 `LeftChild`와 `MiddleChild`에 달아요.",
+    "`compare`는 x를 노드의 키와 견줘 1~4를 돌려줘요. 키 가운데 하나와 같으면 4, 첫째 키보다 작으면 1, 두 키 사이면 2, 둘째 키보다 크면 3이에요. 2-노드에서는 `dataR`이 MAXKEY라서 첫째 키보다 큰 x는 언제나 2가 되고 가운데 자식으로 내려가요. 그래서 2-노드를 따로 가르는 코드가 없어도 돼요.",
+    "출력의 `A2`는 노드 A에서 compare가 2였다는 뜻이에요. 1부 그림의 노드 이름(A, B, C, D)을 그대로 붙였어요."
+  ],
+  "see": ["d10-04"],
+  "code": "#include <iostream>\n#include <climits>\nusing namespace std;\n\nconst int MAXKEY = INT_MAX;  // 어떤 키보다도 큰 값\n\nstruct Two3Node {\n  char name;  // 출력용 이름\n  int dataL, dataR;\n  Two3Node *LeftChild, *MiddleChild, *RightChild;\n};\n\n// 2-노드: 키 하나, 자식은 LeftChild와 MiddleChild\nTwo3Node* node2(char name, int a, Two3Node* l = nullptr, Two3Node* m = nullptr) {\n  return new Two3Node{name, a, {{b1}}, l, m, nullptr};\n}\n// 3-노드: 키 둘, 자식 셋\nTwo3Node* node3(char name, int a, int b, Two3Node* l = nullptr, Two3Node* m = nullptr, Two3Node* r = nullptr) {\n  return new Two3Node{name, a, b, l, m, r};\n}\n\n// 1: 첫째 키보다 작다 2: 두 키 사이 3: 둘째 키보다 크다 4: 키 가운데 하나와 같다\nint compare(Two3Node* p, int x) {\n  if ({{b2}}) return 4;\n  if (x < p->dataL) return 1;\n  if ({{b3}}) return 2;\n  return 3;\n}\n\n// 지나간 노드와 compare 값을 적고, x가 든 노드를 돌려준다. 없으면 nullptr\nTwo3Node* search(Two3Node* root, int x) {\n  for (Two3Node* p = root; p != nullptr;) {\n    int c = compare(p, x);\n    cout << ' ' << p->name << c;\n    switch (c) {\n      case 1: p = p->LeftChild; break;\n      case 2: p = p->MiddleChild; break;\n      case 3: p = p->RightChild; break;\n      case 4: return p;\n    }\n  }\n  return nullptr;\n}\n\nint main() {\n  // 1부의 두 트리: 루트가 2-노드(Fig 10.14), 3-노드(Fig 10.17)\n  Two3Node* a = node2('A', 40, node3('B', 10, 20), node2('C', 80));\n  Two3Node* b = node3('A', 50, 80, node3('B', 10, 20), node3('C', 60, 70), node3('D', 90, 95));\n  for (int x : {80, 15, 70}) {\n    cout << \"a \" << x << ':';\n    cout << (search(a, x) ? \" found\" : \" none\") << '\\n';\n  }\n  for (int x : {95, 65, 20}) {\n    cout << \"b \" << x << ':';\n    cout << (search(b, x) ? \" found\" : \" none\") << '\\n';\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 2-노드의 빈 dataR 칸에 적는 값", "chars": 8 },
+    "b2": { "label": "빈칸 2: 찾았을 때(4)의 조건", "chars": 32 },
+    "b3": { "label": "빈칸 3: 두 키 사이일 때(2)의 조건", "chars": 14 }
+  },
+  "solution": { "b1": "MAXKEY", "b2": "x == p->dataL || x == p->dataR", "b3": "x < p->dataR" },
+  "hints": [
+    "2-노드에도 둘째 키 칸이 있어요. 그 칸에 어떤 값이 있어야 compare가 2-노드를 3-노드와 같은 규칙으로 가를 수 있을지 생각해 봐요.",
+    "빈칸 2는 키 두 칸 가운데 어느 하나와 같으면 참이에요. 빈칸 3에 닿았다면 x는 이미 첫째 키보다 커요. 남은 것은 둘째 키와의 비교예요.",
+    "빈칸 1은 코드 위쪽에 정해 둔 상수의 이름이에요. 빈칸 2는 같은지 묻는 비교 두 개를 \"또는\"으로 이어요."
+  ],
+  "explain": "빈칸 1은 `MAXKEY`, 빈칸 2는 `x == p->dataL || x == p->dataR`, 빈칸 3은 `x < p->dataR`이에요. 1부처럼 80은 A2, C4로 찾고, 15는 A1, B2에서 없다고 끝나요. 빈칸 1에 0을 넣으면 2-노드 A에서 80이 \"둘째 키보다 크다\"(3)가 되어 비어 있는 RightChild로 가요. 빈칸 2에서 dataR을 빠뜨리면 B의 20처럼 둘째 칸에 든 키를 못 찾아요.",
+  "expect": "a 80: A2 C4 found\na 15: A1 B2 none\na 70: A2 C1 none\nb 95: A3 D4 found\nb 65: A2 C2 none\nb 20: A1 B4 found\n"
+}

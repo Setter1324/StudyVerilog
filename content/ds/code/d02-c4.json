@@ -1,0 +1,25 @@
+{
+  "id": "d02-c4",
+  "title": "끝에 붙이기와 이어 붙이기",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "끝에 붙이기는 마지막 노드를 가리키는 `last`를 써요. last 노드의 link가 새 노드를 가리키게 한 **다음에** last를 새 노드로 옮겨요. last를 먼저 옮기면 원래 마지막 노드의 link를 바꿀 길이 없어요. 빈 리스트면 first와 last가 모두 새 노드를 가리켜요.",
+    "이어 붙이기는 last를 쓰지 않아요. p를 first에서 출발시켜 **p의 link가 널이 될 때까지** 옮기면 p가 마지막 노드에 서요. 그 link에 b의 첫 노드 주소를 넣으면 노드를 복사하지 않고 두 리스트가 이어져요. p 자신이 널이 될 때까지 가면 한 칸 지나쳐서 link를 바꿀 노드가 없어요."
+  ],
+  "see": ["d02-08"],
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nstruct Node {\n  int data;\n  Node* link;\n};\n\n// p부터 link를 따라가며 적는다. 고리가 생긴 오답도 멈추게 12개까지만\nvoid items(Node* p) {\n  for (int n = 0; p != nullptr && n < 12; p = p->link, n++) cout << ' ' << p->data;\n  if (p != nullptr) cout << \" ...\";\n}\nvoid print(const string& name, Node* first) {\n  cout << name << ':';\n  items(first);\n  cout << '\\n';\n}\n\n// 끝에 k를 붙인다. last는 마지막 노드를 가리킨다\nvoid attach(Node*& first, Node*& last, int k) {\n  Node* n = new Node{k, nullptr};\n  if (first == nullptr) {  // 빈 리스트\n    first = last = n;\n    return;\n  }\n  {{b1}};\n  {{b2}};\n}\n\n// first 리스트 뒤에 b 리스트를 통째로 잇는다. 노드를 복사하지 않는다\nvoid concatenate(Node*& first, Node* b) {\n  if (first == nullptr) {\n    first = b;\n    return;\n  }\n  Node* p = first;\n  while ({{b3}}) p = p->link;\n  {{b4}};\n}\n\nint main() {\n  Node* first = nullptr;\n  Node* last = nullptr;\n  for (int k : {10, 20, 30}) {\n    attach(first, last, k);\n    print(\"attach \" + to_string(k), first);\n  }\n  cout << \"last \" << last->data << '\\n';\n  Node* b = nullptr;\n  Node* bLast = nullptr;\n  attach(b, bLast, 40);\n  attach(b, bLast, 50);\n  print(\"b\", b);\n  concatenate(first, b);\n  print(\"concatenate\", first);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 끝에 붙이는 첫 대입", "chars": 16 },
+    "b2": { "label": "빈칸 2: 끝에 붙이는 둘째 대입", "chars": 16 },
+    "b3": { "label": "빈칸 3: p를 더 옮길 조건", "chars": 20 },
+    "b4": { "label": "빈칸 4: 두 리스트를 잇는 대입", "chars": 14 }
+  },
+  "solution": { "b1": "last->link = n", "b2": "last = n", "b3": "p->link != nullptr", "b4": "p->link = b" },
+  "hints": [
+    "붙이기에서 바꿀 것은 원래 마지막 노드의 link와 last 자신, 이렇게 둘이에요. 이어 붙이기는 마지막 노드를 찾아 그 link를 바꿔요.",
+    "빈칸 1과 2는 끝에 붙이기의 두 대입이에요. 빈칸 3은 while 문의 조건, 빈칸 4는 반복이 끝나 p가 마지막 노드에 선 뒤의 대입이에요.",
+    "빈칸 1은 last가 가리키는 노드의 link를, 빈칸 2는 last를 바꿔요. 빈칸 3은 p가 아니라 p의 link를 널과 견줘요. 빈칸 4의 오른쪽은 b예요."
+  ],
+  "explain": "빈칸 1은 `last->link = n`, 빈칸 2는 `last = n`, 빈칸 3은 `p->link != nullptr`, 빈칸 4는 `p->link = b`예요. 1과 2를 바꿔 쓰면 last가 먼저 새 노드로 옮겨 가서 원래 마지막 노드의 link가 그대로 널이에요. 그래서 리스트는 10에서 더 자라지 않아요. 빈칸 3을 `p != nullptr`로 쓰면 p가 널이 될 때까지 가서 바꿀 link가 없어요.",
+  "expect": "attach 10: 10\nattach 20: 10 20\nattach 30: 10 20 30\nlast 30\nb: 40 50\nconcatenate: 10 20 30 40 50\n"
+}

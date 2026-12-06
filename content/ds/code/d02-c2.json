@@ -1,0 +1,25 @@
+{
+  "id": "d02-c2",
+  "title": "x 뒤에 넣기: link 두 개의 순서",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "x 노드 뒤에 새 노드 n을 넣을 때 바꿀 link는 둘, 곧 n의 link와 x의 link예요. **n의 link를 먼저** 정해요. x 다음 노드의 주소는 x의 link에만 적혀 있어서, x의 link를 먼저 n으로 바꾸면 그 주소를 다시 읽을 수 없어요.",
+    "리스트가 비어 있으면 x로 가리킬 노드가 없어요. 이때는 새 노드가 처음이자 마지막 노드라서 first가 그 노드를 가리키게 해요. 새 노드의 link는 만들 때 이미 널이에요.",
+    "강의의 `Insert50`은 새 노드를 만들면서 x의 link를 넘겨 두 일을 한 줄에 해요. 여기서는 순서가 보이게 두 줄로 나눴어요."
+  ],
+  "see": ["d02-03", "d02-06"],
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nstruct Node {\n  string data;\n  Node* link;\n};\n\n// v의 원소를 차례로 담은 리스트. 뒤 원소부터 만들어 앞에 단다\nNode* build(const vector<string>& v) {\n  Node* first = nullptr;\n  for (int i = (int)v.size() - 1; i >= 0; i--) first = new Node{v[i], first};\n  return first;\n}\n\n// p부터 link를 따라가며 적는다. 고리가 생긴 오답도 멈추게 12개까지만\nvoid items(Node* p) {\n  for (int n = 0; p != nullptr && n < 12; p = p->link, n++) cout << ' ' << p->data;\n  if (p != nullptr) cout << \" ...\";\n}\nvoid print(const string& name, Node* first) {\n  cout << name << ':';\n  items(first);\n  cout << '\\n';\n}\n\n// data가 v인 첫 노드. 없으면 nullptr\nNode* find(Node* first, const string& v) {\n  for (Node* p = first; p != nullptr; p = p->link)\n    if (p->data == v) return p;\n  return nullptr;\n}\n\n// x 노드 뒤에 v를 넣는다. 리스트가 비어 있으면 x 없이 첫 노드로 넣는다\nvoid insertAfter(Node*& first, Node* x, const string& v) {\n  Node* n = new Node{v, nullptr};\n  if (first == nullptr) {\n    {{b1}};\n    return;\n  }\n  {{b2}};\n  {{b3}};\n}\n\nint main() {\n  Node* first = build({\"BAT\", \"CAT\", \"EAT\", \"FAT\", \"HAT\"});\n  print(\"start\", first);\n  insertAfter(first, find(first, \"FAT\"), \"GAT\");  // 1부처럼 FAT, HAT 사이에\n  print(\"GAT after FAT\", first);\n  Node* e = nullptr;  // 빈 리스트\n  insertAfter(e, nullptr, \"GAT\");\n  print(\"empty + GAT\", e);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 빈 리스트에 넣을 때 바꿀 포인터", "chars": 12 },
+    "b2": { "label": "빈칸 2: link를 바꾸는 첫 대입", "chars": 20 },
+    "b3": { "label": "빈칸 3: link를 바꾸는 둘째 대입", "chars": 20 }
+  },
+  "solution": { "b1": "first = n", "b2": "n->link = x->link", "b3": "x->link = n" },
+  "hints": [
+    "1부에서 GAT 노드를 넣은 ③, ④를 떠올려요. 새 노드가 HAT 노드를 가리키게 한 다음에 FAT 노드가 새 노드를 가리키게 했어요.",
+    "빈칸 1은 빈 리스트일 때 바뀌는 포인터예요. 빈칸 2와 3은 각각 link 하나를 바꾸는 대입이고, 2는 새 노드 n의 link, 3은 x의 link를 바꿔요.",
+    "빈칸 2의 오른쪽에는 x의 다음 노드 주소, 빈칸 3의 오른쪽에는 새 노드의 주소가 와요. 빈칸 1도 새 노드의 주소를 넣는 대입이에요."
+  ],
+  "explain": "빈칸 1은 `first = n`, 빈칸 2는 `n->link = x->link`, 빈칸 3은 `x->link = n`이에요. 두 줄을 바꿔 쓰면 x의 link가 먼저 n으로 덮이고, 다음 줄이 n의 link에 n 자신을 넣어요. GAT 노드가 자기를 가리켜 HAT 노드로 가는 길이 사라지고 GAT만 되풀이해 적혀요.",
+  "expect": "start: BAT CAT EAT FAT HAT\nGAT after FAT: BAT CAT EAT FAT GAT HAT\nempty + GAT: GAT\n"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "d09-c3",
+  "title": "AVL 삽입: 어디에 넣었는지 보고 회전하기",
+  "draft": "강의자료(Lecture 9)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "삽입은 이진 탐색 트리처럼 내려가 자리를 찾아 붙여요. 그다음 붙인 자리에서 루트 쪽으로 올라오며 BF를 봐요. BF가 ±2인 노드를 처음 만나면 그 노드(A)에서 회전하고, 그러면 그 부분 트리의 높이가 삽입 전으로 돌아와 위쪽은 고칠 것이 없어요.",
+    "회전의 종류는 A에서 새 키 쪽으로 내려간 **처음 두 걸음**이 정해요. 왼쪽, 왼쪽이면 LL, 왼쪽, 오른쪽이면 LR이에요. LR은 먼저 왼쪽 자식에서 RR을 하고 A에서 LL을 하면 돼요(RL은 그 반대).",
+    "강의의 프로그램은 반복문으로 내려가며 a와 f를 기억해요. 여기서는 같은 생각을 재귀로 썼어요. 재귀가 돌아오는 순서가 곧 \"붙인 자리에서 위로 올라오는\" 순서예요."
+  ],
+  "see": ["d09-03", "d09-05", "d09-07"],
+  "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Node {\n  string key;\n  Node* left;\n  Node* right;\n};\n\nNode* make(string k, Node* l = nullptr, Node* r = nullptr) { return new Node{k, l, r}; }\n\n// 트리 모양을 한 줄로: 키(왼쪽,오른쪽). 빈 자식은 -\nvoid shape(Node* t) {\n  if (!t) { cout << '-'; return; }\n  cout << t->key;\n  if (!t->left && !t->right) return;\n  cout << '(';\n  shape(t->left);\n  cout << ',';\n  shape(t->right);\n  cout << ')';\n}\n\n// LL: A의 왼쪽 자식 B를 올리고 A를 B의 오른쪽 자식으로 내린다. 새 부분 트리의 루트 B를 돌려준다\nNode* rotateLL(Node* a) {\n  Node* b = a->left;\n  a->left = b->right;\n  b->right = a;\n  return b;\n}\n\n// RR: LL의 좌우를 바꾼 것\nNode* rotateRR(Node* a) {\n  Node* b = a->right;\n  a->right = b->left;\n  b->left = a;\n  return b;\n}\n\nint height(Node* t) { return t ? 1 + max(height(t->left), height(t->right)) : 0; }\nint bf(Node* t) { return height(t->left) - height(t->right); }\n\nNode* insert(Node* t, const string& k) {\n  if (t == nullptr) return make(k);\n  if (k < t->key) t->left = insert(t->left, k);\n  else t->right = insert(t->right, k);\n  // 여기부터는 붙인 자리에서 위로 올라오는 길이다\n  if (bf(t) == 2) {                       // 왼쪽이 높다\n    if ({{b1}}) return rotateLL(t);    // 왼쪽, 왼쪽\n    t->left = rotateRR(t->left);          // 왼쪽, 오른쪽(LR)\n    return rotateLL(t);\n  }\n  if (bf(t) == -2) {                      // 오른쪽이 높다\n    if ({{b2}}) return rotateRR(t);    // 오른쪽, 오른쪽\n    t->right = {{b3}};          // 오른쪽, 왼쪽(RL)\n    return rotateRR(t);\n  }\n  return t;\n}\n\nint main() {\n  // 1부 \"삽입 예시\"와 같은 순서. 키는 원래 이름으로 비교한다\n  string months[] = {\"MARCH\", \"MAY\", \"NOVEMBER\", \"AUGUST\", \"APRIL\", \"JANUARY\",\n                     \"DECEMBER\", \"JULY\", \"FEBRUARY\", \"JUNE\", \"OCTOBER\", \"SEPTEMBER\"};\n  Node* root = nullptr;\n  for (const string& m : months) root = insert(root, m);\n  cout << \"root \" << root->key << '\\n';\n  cout << \"height \" << height(root) << '\\n';\n  shape(root);\n  cout << '\\n';\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 새 키가 왼쪽 자식의 왼쪽으로 갔는가", "chars": 18 },
+    "b2": { "label": "빈칸 2: 새 키가 오른쪽 자식의 오른쪽으로 갔는가", "chars": 18 },
+    "b3": { "label": "빈칸 3: RL에서 먼저 하는 회전", "chars": 20 }
+  },
+  "solution": { "b1": "k < t->left->key", "b2": "k > t->right->key", "b3": "rotateLL(t->right)" },
+  "hints": [
+    "두 번째 걸음은 새 키 k를 그 자식의 키와 견줘 보면 알 수 있어요. 작으면 왼쪽으로 갔어요.",
+    "빈칸 1은 왼쪽 자식(t->left)의 키와, 빈칸 2는 오른쪽 자식(t->right)의 키와 견줘요.",
+    "RL은 LR의 거울이에요. 오른쪽 자식에서 먼저 LL을 하고, t에서 RR을 해요."
+  ],
+  "explain": "빈칸 1은 k < t->left->key, 빈칸 2는 k > t->right->key예요. 재귀가 돌아오며 가장 아래의 ±2 노드에서 먼저 회전하므로 \"새 노드에 가장 가까운 조상\"에서 한 번만 회전해요. 12개를 넣은 결과는 1부와 같이 루트 JANUARY, 높이 5예요.",
+  "expect": "root JANUARY\nheight 5\nJANUARY(DECEMBER(AUGUST(APRIL,-),FEBRUARY),MARCH(JULY(-,JUNE),NOVEMBER(MAY,OCTOBER(-,SEPTEMBER))))\n"
+}

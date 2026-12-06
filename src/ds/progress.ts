@@ -72,3 +72,30 @@ export function unitNo(id: string): string {
   const m = /^d(\d+)-(\d+)$/.exec(id);
   return m ? `${Number(m[1])}-${Number(m[2])}` : id;
 }
+
+// ── 2부(코드) 단원. 1부와 따로 센다 ──
+
+/** 강의 하나에서 끝낸 2부 단원 수 */
+export function codeCount(lecture: DsLecture, done: Done): Count {
+  const code = lecture.code ?? [];
+  return { done: code.filter((id) => done[id]).length, total: code.length };
+}
+
+/** 2부 단원이 든 강의 */
+export const lectureOfCode = (lectures: DsLecture[], id: string): DsLecture | undefined => lectures.find((l) => (l.code ?? []).includes(id));
+
+/** 푸는 순서에서 이 2부 단원의 다음 2부 단원(강의 순서, 그 안에서 code 순서) */
+export function nextCode(lectures: DsLecture[], id: string): string | undefined {
+  const order = lectures.flatMap((l) => l.code ?? []);
+  const i = order.indexOf(id);
+  return i < 0 ? undefined : order[i + 1];
+}
+
+/** 2부 단원 id인가('d09-c1') */
+export const isCodeId = (id: string): boolean => /^d\d\d-c\d+$/.test(id);
+
+/** 'd09-c1' → '9-C1'. 목록과 단원 줄에 적는 번호 */
+export function codeNo(id: string): string {
+  const m = /^d(\d+)-c(\d+)$/.exec(id);
+  return m ? `${Number(m[1])}-C${Number(m[2])}` : id;
+}

@@ -1,0 +1,24 @@
+{
+  "id": "d11-c1",
+  "title": "인접 행렬: 간선을 적고 차수 세기",
+  "draft": "강의자료(Lecture 11)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "간선 (u, v)를 행렬에 적는 것은 `adj[u][v] = 1` 한 줄이에요. 무방향 그래프에서는 (v, u)도 같은 간선이라 `[v][u]`에도 적어야 행렬이 대칭이 돼요. 방향 그래프 <u, v>는 `[u][v]` 한 칸만 적어요.",
+    "차수는 행렬에서 더하기로 읽어요. **v번 행**을 더하면 v에서 나가는 간선 수(무방향이면 차수, 방향이면 진출 차수)이고, **v번 열**을 더하면 v로 들어오는 간선 수(진입 차수)예요. 행은 첫 번째 첨자, 열은 두 번째 첨자가 v인 칸들이에요."
+  ],
+  "see": ["d11-05", "d11-04"],
+  "code": "#include <iostream>\nusing namespace std;\n\nconst int MAX = 8;\n\nstruct Graph {\n  int n;\n  bool directed;\n  int adj[MAX][MAX];  // adj[i][j]가 1이면 간선 (i, j). 방향 그래프면 <i, j>\n};\n\nvoid init(Graph& g, int n, bool directed) {\n  g.n = n;\n  g.directed = directed;\n  for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++) g.adj[i][j] = 0;\n}\n\nvoid addEdge(Graph& g, int u, int v) {\n  g.adj[u][v] = 1;\n  if (!g.directed) {{b1}};  // 무방향이면 (v, u)도 같은 간선이다\n}\n\n// v번 행의 합: 무방향이면 차수, 방향이면 진출 차수\nint outDegree(const Graph& g, int v) {\n  int d = 0;\n  for (int j = 0; j < g.n; j++) d += {{b2}};\n  return d;\n}\n\n// v번 열의 합: 방향 그래프의 진입 차수\nint inDegree(const Graph& g, int v) {\n  int d = 0;\n  for (int i = 0; i < g.n; i++) d += {{b3}};\n  return d;\n}\n\n// 한 줄에 행 하나와 그 정점의 차수\nvoid show(const Graph& g) {\n  for (int i = 0; i < g.n; i++) {\n    cout << i << \": \";\n    for (int j = 0; j < g.n; j++) cout << g.adj[i][j];\n    if (g.directed) cout << \" out \" << outDegree(g, i) << \" in \" << inDegree(g, i) << '\\n';\n    else cout << \" deg \" << outDegree(g, i) << '\\n';\n  }\n}\n\nint main() {\n  // 1부 그래프 G(Fig 6.16): 무방향, 정점 8개\n  Graph G;\n  init(G, 8, false);\n  int e[10][2] = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}, {3, 7}, {4, 7}, {5, 7}, {6, 7}};\n  for (auto& x : e) addEdge(G, x[0], x[1]);\n  cout << \"G\\n\";\n  show(G);\n  int sum = 0;\n  for (int i = 0; i < G.n; i++) sum += outDegree(G, i);\n  cout << \"edges \" << sum / 2 << '\\n';  // 차수의 합 = 간선 수의 두 배\n  // G3: 방향, 간선 <0,1>, <1,0>, <1,2>\n  Graph G3;\n  init(G3, 3, true);\n  addEdge(G3, 0, 1);\n  addEdge(G3, 1, 0);\n  addEdge(G3, 1, 2);\n  cout << \"G3\\n\";\n  show(G3);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 무방향 그래프에서 하나 더 적을 칸", "chars": 18 },
+    "b2": { "label": "빈칸 2: v번 행의 j번째 칸", "chars": 14 },
+    "b3": { "label": "빈칸 3: v번 열의 i번째 칸", "chars": 14 }
+  },
+  "solution": { "b1": "g.adj[v][u] = 1", "b2": "g.adj[v][j]", "b3": "g.adj[i][v]" },
+  "hints": [
+    "무방향 간선은 두 정점 사이에 순서가 없어요. 그래서 행렬이 대칭이 되도록 두 칸에 적어요. 행은 나가는 쪽, 열은 들어오는 쪽이에요.",
+    "빈칸 1은 바로 윗줄에서 적은 칸의 첨자를 맞바꾼 칸이에요. 빈칸 2와 3은 반복문이 도는 변수(j 또는 i)와 고정된 v가 각각 몇 번째 첨자에 들어가는지가 달라요.",
+    "세 빈칸 모두 `g.adj[ ][ ]`의 꼴이에요. 행의 합은 첫 첨자가 v, 열의 합은 둘째 첨자가 v예요."
+  ],
+  "explain": "빈칸 1은 g.adj[v][u] = 1이에요. 이것을 빠뜨리면 G의 행렬이 대칭이 아니어서 7번 행이 모두 0이 되고, 간선 수도 5로 반만 세어져요. 빈칸 2는 v번 행을 도는 g.adj[v][j], 빈칸 3은 v번 열을 도는 g.adj[i][v]예요. 대칭인 G에서는 둘을 바꿔 써도 같지만 방향 그래프 G3에서는 진출 차수와 진입 차수가 뒤바뀌어요. 1부처럼 정점 1은 진출 차수 2, 진입 차수 1이에요.",
+  "expect": "G\n0: 01100000 deg 2\n1: 10011000 deg 3\n2: 10000110 deg 3\n3: 01000001 deg 2\n4: 01000001 deg 2\n5: 00100001 deg 2\n6: 00100001 deg 2\n7: 00011110 deg 4\nedges 10\nG3\n0: 010 out 1 in 1\n1: 101 out 2 in 1\n2: 000 out 0 in 1\n"
+}

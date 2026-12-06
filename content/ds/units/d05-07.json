@@ -1,0 +1,760 @@
+{
+  "id": "d05-07",
+  "title": "중위 순회의 시간: O(n)",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "**중위 순회**(inorder traversal)는 왼쪽 부분 트리 → 현재 노드 방문(Visit) → 오른쪽 부분 트리 순서로 돌아요. 재귀 버전(Program 5.1)은 공개된 드라이버(driver) 함수가 루트를 넘겨 비공개 일꾼(workhorse) 함수를 불러요. 반복 버전(Program 5.4)은 재귀 대신 노드 포인터를 담는 **스택**을 직접 써요.",
+    "반복 버전은 currentNode(그림의 cur)를 루트에 두고 이렇게 돌아요. 먼저 currentNode가 NULL이 될 때까지 노드를 스택에 push하며 왼쪽 자식으로 내려가요. 스택이 비었으면 끝내요. 아니면 스택 맨 위 노드를 꺼내(pop) 방문하고, currentNode를 그 노드의 오른쪽 자식으로 옮긴 뒤 처음으로 돌아가요.",
+    "시간을 세 보면(13쪽) 노드 n개는 저마다 **정확히 한 번 push되고 한 번 pop**돼요. 그래서 push하는 줄과 pop·방문하는 줄은 n번씩 실행돼요. currentNode가 NULL이 되는 것은 트리의 **NULL 링크 하나에 한 번**씩이에요. 왼쪽 링크는 내려가다가, 오른쪽 링크는 방문한 뒤에 읽어요.",
+    "NULL 링크의 수: 잎 노드 수를 n0, 자식이 하나인 노드 수를 n1, 둘인 노드 수를 n2라 하면(점근 표기의 n0 기호와는 다른 뜻이에요) NULL 링크는 `2·n0 + n1`개예요. 루트를 뺀 모든 노드에는 위로 가지가 하나씩 있어 가지 수가 `n − 1 = n1 + 2·n2`이고, `n = n0 + n1 + n2`와 견주면 **`n0 = n2 + 1`**이에요(Lemma 5.3). 그래서 `2·n0 + n1 = n0 + n1 + n2 + 1 = n + 1`이에요.",
+    "어느 줄도 n의 상수 배보다 많이 실행되지 않으니 반복 중위 순회는 **O(n)**이에요. 더 쓰는 공간은 스택인데, 아래 예에서 가장 찼을 때 5칸으로 트리의 깊이와 같아요."
+  ],
+  "viz": {
+    "title": "식 트리를 반복 중위 순회하며 횟수 세기",
+    "unit": "노드 1개 = 3칸(data, 왼쪽 자식, 오른쪽 자식). 스택 칸 1개 = 포인터 1칸",
+    "space": "O(n). 순회에 더 쓰는 스택은 이 예에서 최대 5칸(트리 깊이)",
+    "frames": [
+      {
+        "say": "3강의 식 트리(노드 9개)를 반복 중위 순회로 돌려요. cur가 루트 + 노드에서 출발해요. 스택은 비었어요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A" },
+          { "id": "div", "at": [1, 3], "text": "/" },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "mul2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "mark": "now" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "0" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "0" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "cur", "to": "plus" }
+        ],
+        "mem": { "struct": 27, "extra": 1, "note": "추가 1칸은 cur. 스택은 비었다" }
+      },
+      {
+        "say": "+, 위 *, 아래 *, /, A 노드를 push하며 왼쪽으로 내려가다 NULL을 만나요. 스택 맨 위의 A 노드를 pop해 방문해요. 오른쪽은 NULL이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "now", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1" },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+", "mark": "new" },
+              { "text": "*", "mark": "new" },
+              { "text": "*", "mark": "new" },
+              { "text": "/", "mark": "new" },
+              { "text": "A", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "5", "mark": "now" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "1", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "2", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 6, "note": "추가: 스택 5칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "cur가 NULL이라 내려가지 않아요. 스택 맨 위의 / 노드를 pop해 방문해요. cur는 오른쪽 자식 B 노드로 가요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "now", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "/", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "5" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "2", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "2" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "cur", "to": "B" }
+        ],
+        "mem": { "struct": 27, "extra": 5, "note": "추가: 스택 4칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "B 노드를 push하며 왼쪽으로 내려가다 NULL을 만나요. 스택 맨 위의 B 노드를 pop해 방문해요. 오른쪽은 NULL이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "now", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*" },
+              { "text": "B", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "6", "mark": "now" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "3", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "4", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 5, "note": "추가: 스택 4칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "cur가 NULL이라 내려가지 않아요. 스택 맨 위의 아래 * 노드를 pop해 방문해요. cur는 오른쪽 자식 C 노드로 가요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "now", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "*", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "6" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "4", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "4" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "cur", "to": "C" }
+        ],
+        "mem": { "struct": 27, "extra": 4, "note": "추가: 스택 3칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "C 노드를 push하며 왼쪽으로 내려가다 NULL을 만나요. 스택 맨 위의 C 노드를 pop해 방문해요. 오른쪽은 NULL이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "now", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "*" },
+              { "text": "C", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "7", "mark": "now" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "5", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "6", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 4, "note": "추가: 스택 3칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "cur가 NULL이라 내려가지 않아요. 스택 맨 위의 위 * 노드를 pop해 방문해요. cur는 오른쪽 자식 D 노드로 가요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "done", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1·pop 1", "mark": "now", "order": 6 },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "*", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "7" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "6", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "6" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "cur", "to": "D" }
+        ],
+        "mem": { "struct": 27, "extra": 3, "note": "추가: 스택 2칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "D 노드를 push하며 왼쪽으로 내려가다 NULL을 만나요. 스택 맨 위의 D 노드를 pop해 방문해요. 오른쪽은 NULL이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "done", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 6 },
+          { "id": "D", "at": [6, 2], "text": "D", "sub": "push 1·pop 1", "mark": "now", "order": 7 },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+" },
+              { "text": "D", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "8", "mark": "now" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "7", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "8", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 3, "note": "추가: 스택 2칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "cur가 NULL이라 내려가지 않아요. 스택 맨 위의 + 노드를 pop해 방문해요. cur는 오른쪽 자식 E 노드로 가요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "done", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 6 },
+          { "id": "D", "at": [6, 2], "text": "D", "sub": "push 1·pop 1", "mark": "done", "order": 7 },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1·pop 1", "mark": "now", "order": 8 },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "+", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "8" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "8", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "8" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "cur", "to": "E" }
+        ],
+        "mem": { "struct": 27, "extra": 2, "note": "추가: 스택 1칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "E 노드를 push하며 왼쪽으로 내려가다 NULL을 만나요. 스택 맨 위의 E 노드를 pop해 방문해요. 오른쪽은 NULL이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "done", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 6 },
+          { "id": "D", "at": [6, 2], "text": "D", "sub": "push 1·pop 1", "mark": "done", "order": 7 },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1·pop 1", "mark": "done", "order": 8 },
+          { "id": "E", "at": [8, 1], "text": "E", "sub": "push 1·pop 1", "mark": "now", "order": 9 }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "st",
+            "at": [1, 6],
+            "label": "스택",
+            "cells": [
+              { "text": "E", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "9", "mark": "now" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "9", "mark": "now" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "10", "mark": "now" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 2, "note": "추가: 스택 1칸(이 단계에서 가장 찼을 때) + cur 1칸" }
+      },
+      {
+        "say": "스택이 비어 끝나요. push 9번, pop 9번, NULL 10번(n+1)이에요. 모두 n의 상수 배 이하라 O(n)이에요.",
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A", "sub": "push 1·pop 1", "mark": "done", "order": 1 },
+          { "id": "div", "at": [1, 3], "text": "/", "sub": "push 1·pop 1", "mark": "done", "order": 2 },
+          { "id": "B", "at": [2, 4], "text": "B", "sub": "push 1·pop 1", "mark": "done", "order": 3 },
+          { "id": "mul2", "at": [3, 2], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 4 },
+          { "id": "C", "at": [4, 3], "text": "C", "sub": "push 1·pop 1", "mark": "done", "order": 5 },
+          { "id": "mul1", "at": [5, 1], "text": "*", "sub": "push 1·pop 1", "mark": "done", "order": 6 },
+          { "id": "D", "at": [6, 2], "text": "D", "sub": "push 1·pop 1", "mark": "done", "order": 7 },
+          { "id": "plus", "at": [7, 0], "text": "+", "sub": "push 1·pop 1", "mark": "done", "order": 8 },
+          { "id": "E", "at": [8, 1], "text": "E", "sub": "push 1·pop 1", "mark": "done", "order": 9 }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ],
+        "strips": [
+          {
+            "id": "push",
+            "at": [1, 8],
+            "label": "push",
+            "cells": [
+              { "text": "9" }
+            ]
+          },
+          {
+            "id": "pop",
+            "at": [3, 8],
+            "label": "pop",
+            "cells": [
+              { "text": "9" }
+            ]
+          },
+          {
+            "id": "NULL",
+            "at": [5, 8],
+            "label": "NULL",
+            "cells": [
+              { "text": "10" }
+            ]
+          }
+        ],
+        "mem": { "struct": 27, "extra": 1, "note": "추가 1칸은 cur. 스택은 비었다" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "반복 중위 순회가 한 바퀴에 하는 일을 순서대로 누르세요.",
+      "items": ["스택 맨 위 노드를 pop해 방문하기", "오른쪽 자식으로 옮기기", "NULL을 만날 때까지 push하며 왼쪽으로 내려가기", "스택이 비었으면 끝내기"],
+      "answer": ["NULL을 만날 때까지 push하며 왼쪽으로 내려가기", "스택이 비었으면 끝내기", "스택 맨 위 노드를 pop해 방문하기", "오른쪽 자식으로 옮기기"],
+      "why": "왼쪽 끝까지 쌓은 뒤 가장 왼쪽 노드부터 꺼내 방문해요. 방문한 노드의 오른쪽 부분 트리도 같은 방법으로 돌아요."
+    },
+    {
+      "kind": "order",
+      "prompt": "이 트리를 반복 중위 순회할 때 스택에 push되는 순서대로 노드를 누르세요.",
+      "answer": ["plus", "mul1", "mul2", "div", "A", "B", "C", "D", "E"],
+      "why": "push는 내려가며 만나는 차례라 + * * / A B C D E 순서예요. pop해서 방문하는 순서(A / B * C * D + E)와는 달라요.",
+      "show": {
+        "nodes": [
+          { "id": "A", "at": [0, 4], "text": "A" },
+          { "id": "div", "at": [1, 3], "text": "/" },
+          { "id": "B", "at": [2, 4], "text": "B" },
+          { "id": "mul2", "at": [3, 2], "text": "*" },
+          { "id": "C", "at": [4, 3], "text": "C" },
+          { "id": "mul1", "at": [5, 1], "text": "*" },
+          { "id": "D", "at": [6, 2], "text": "D" },
+          { "id": "plus", "at": [7, 0], "text": "+" },
+          { "id": "E", "at": [8, 1], "text": "E" }
+        ],
+        "edges": [
+          { "from": "div", "to": "A" },
+          { "from": "mul2", "to": "div" },
+          { "from": "div", "to": "B" },
+          { "from": "mul1", "to": "mul2" },
+          { "from": "mul2", "to": "C" },
+          { "from": "plus", "to": "mul1" },
+          { "from": "mul1", "to": "D" },
+          { "from": "plus", "to": "E" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "이 트리를 반복 중위 순회할 때 currentNode가 NULL이 되는 것은 모두 몇 번인가요?",
+      "answer": 6,
+      "why": "노드가 5개라 NULL 링크는 n + 1 = 6개예요. 잎 E의 둘, 나머지 네 노드의 오른쪽 하나씩이에요(2·n0 + n1 = 2 + 4).",
+      "show": {
+        "nodes": [
+          { "id": "E", "at": [0, 4], "text": "E" },
+          { "id": "D", "at": [1, 3], "text": "D" },
+          { "id": "C", "at": [2, 2], "text": "C" },
+          { "id": "B", "at": [3, 1], "text": "B" },
+          { "id": "A", "at": [4, 0], "text": "A" }
+        ],
+        "edges": [
+          { "from": "D", "to": "E" },
+          { "from": "C", "to": "D" },
+          { "from": "B", "to": "C" },
+          { "from": "A", "to": "B" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "잎 노드가 7개인 이진 트리에서 자식이 둘인 노드는 몇 개인가요?",
+      "answer": 6,
+      "why": "Lemma 5.3에서 n0 = n2 + 1이라 n2 = 7 − 1 = 6이에요. 자식이 하나인 노드 수와는 상관없어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "반복 중위 순회에서 currentNode가 NULL이 되는 횟수가 n + 1인 까닭은?",
+      "choices": [
+        "노드마다 NULL을 한 번씩 만나고 끝에 한 번 더 만나서",
+        "NULL 링크 하나에 한 번씩이고, NULL 링크가 2·n0 + n1 = n + 1개라서",
+        "스택에 n + 1번 push해서",
+        "루트를 두 번 지나서"
+      ],
+      "answer": 1,
+      "why": "잎에는 NULL 링크가 둘, 자식이 둘인 노드에는 하나도 없어요. 그래서 노드가 아니라 링크마다 한 번 세고, Lemma 5.3으로 그 수가 n + 1이에요."
+    }
+  ]
+}

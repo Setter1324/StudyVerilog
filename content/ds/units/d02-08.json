@@ -1,0 +1,222 @@
+{
+  "id": "d02-08",
+  "title": "끝에 붙이기와 이어 붙이기",
+  "draft": "강의자료(Lecture 2)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "리스트 끝에 노드 하나를 **붙이려면**(attach) 마지막 노드를 알아야 해요. first만 있으면 끝까지 걸어가야 하니, 마지막 노드를 가리키는 포인터 **last**를 하나 더 둬요. 강의의 끝에 붙이기는 리스트에 last가 있다고 가정해요.",
+    "새 노드를 만든 뒤, 리스트가 비어 있으면 first와 last가 모두 새 노드를 가리키게 해요. 비어 있지 않으면 last 노드의 link가 새 노드를 가리키게 하고, last를 새 노드로 옮겨요. 걸어가지 않으니 리스트가 길어도 할 일이 같아요. 그 대신 포인터 칸이 하나(last) 더 들어요.",
+    "**이어 붙이기**(concatenate)는 리스트 `(a1, ..., am)` 뒤에 다른 리스트 b = `(b1, ..., bn)`을 통째로 붙여 `(a1, ..., am, b1, ..., bn)`을 만들어요. 이 리스트가 비어 있으면 first에 b의 first를 넣고 끝이에요. b가 비어 있으면 할 일이 없어요.",
+    "둘 다 비어 있지 않으면 포인터 p를 first에서 출발시켜, p의 link가 0이 될 때까지 다음 노드로 옮겨요. 그러면 p가 마지막 노드 am에 서요. 그 link에 b의 first를 넣으면 끝이에요. 노드를 새로 만들거나 복사하지 않고 링크 하나만 바꿔요. 다만 이 방법은 last를 쓰지 않아서 끝을 찾으려고 p를 m − 1번 옮겨요."
+  ],
+  "viz": {
+    "title": "끝에 붙이기와 이어 붙이기",
+    "unit": "노드 1개 = 2칸(data, link). first 같은 포인터 변수는 1칸",
+    "space": "O(n). 붙이는 동안 더 쓰는 칸은 O(1)",
+    "frames": [
+      {
+        "say": "빈 리스트예요. first와 last가 모두 0이에요. 여기에 10, 20, 30을 차례로 끝에 붙여요.",
+        "mem": { "struct": 2, "extra": 0, "note": "first, last 2칸(값 0)" }
+      },
+      {
+        "say": "10 노드를 만들어요. 리스트가 비어 있으니 first와 last가 모두 새 노드를 가리켜요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "last", "to": "n10" },
+          { "text": "newnode", "to": "n10" }
+        ],
+        "mem": { "struct": 4, "extra": 1, "note": "노드 1개 × 2칸 + first, last. 추가 1칸은 새 노드의 주소 newnode" }
+      },
+      {
+        "say": "20 노드를 만들어요. 비어 있지 않으니 last가 가리키는 10 노드의 link가 새 노드를 가리키게 해요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [2.5, 1], "text": "20", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "last", "to": "n10" },
+          { "text": "newnode", "to": "n20" }
+        ],
+        "mem": { "struct": 6, "extra": 1, "note": "노드 2개 × 2칸 + first, last. 추가 1칸은 새 노드의 주소 newnode" }
+      },
+      {
+        "say": "그다음 last를 새 노드로 옮겨요. 끝까지 걸어가지 않고 last 하나로 끝을 찾았어요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [2.5, 1], "text": "20", "mark": "now" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "last", "to": "n20" },
+          { "text": "newnode", "to": "n20" }
+        ],
+        "mem": { "struct": 6, "extra": 1, "note": "노드 2개 × 2칸 + first, last. 추가 1칸은 새 노드의 주소 newnode" }
+      },
+      {
+        "say": "30도 같은 방법으로 붙여요. last 노드의 link가 30 노드를 가리키고, last가 30 노드로 옮겨 가요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [2.5, 1], "text": "20" },
+          { "id": "n30", "at": [4, 1], "text": "30", "mark": "new" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n20", "to": "n30", "arrow": true, "mark": "new" }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "last", "to": "n30" },
+          { "text": "newnode", "to": "n30" }
+        ],
+        "mem": { "struct": 8, "extra": 1, "note": "노드 3개 × 2칸 + first, last. 추가 1칸은 새 노드의 주소 newnode" }
+      },
+      {
+        "say": "이제 이 리스트 뒤에 b = (40, 50)을 이어 붙여요. 이 방법은 last를 쓰지 않아요. p가 first에서 출발해요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "now" },
+          { "id": "n20", "at": [2.5, 1], "text": "20" },
+          { "id": "n30", "at": [4, 1], "text": "30" },
+          { "id": "n40", "at": [6.5, 1], "text": "40", "mark": "dim" },
+          { "id": "n50", "at": [8, 1], "text": "50", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n20", "to": "n30", "arrow": true },
+          { "from": "n40", "to": "n50", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "b.first", "to": "n40" },
+          { "text": "p", "to": "n10" }
+        ],
+        "mem": { "struct": 12, "extra": 1, "note": "노드 5개 × 2칸 + 두 리스트의 first. 추가 1칸은 p" }
+      },
+      {
+        "say": "p 노드의 link가 0이 아니니 p를 다음 노드로 옮겨요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "done" },
+          { "id": "n20", "at": [2.5, 1], "text": "20", "mark": "now" },
+          { "id": "n30", "at": [4, 1], "text": "30" },
+          { "id": "n40", "at": [6.5, 1], "text": "40", "mark": "dim" },
+          { "id": "n50", "at": [8, 1], "text": "50", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true, "mark": "done" },
+          { "from": "n20", "to": "n30", "arrow": true },
+          { "from": "n40", "to": "n50", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "b.first", "to": "n40" },
+          { "text": "p", "to": "n20" }
+        ],
+        "mem": { "struct": 12, "extra": 1, "note": "노드 5개 × 2칸 + 두 리스트의 first. 추가 1칸은 p" }
+      },
+      {
+        "say": "30 노드의 link는 0이에요. p가 마지막 노드에 섰으니 멈춰요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10", "mark": "done" },
+          { "id": "n20", "at": [2.5, 1], "text": "20", "mark": "done" },
+          { "id": "n30", "at": [4, 1], "text": "30", "mark": "now" },
+          { "id": "n40", "at": [6.5, 1], "text": "40", "mark": "dim" },
+          { "id": "n50", "at": [8, 1], "text": "50", "mark": "dim" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n20", "to": "n30", "arrow": true, "mark": "done" },
+          { "from": "n40", "to": "n50", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "b.first", "to": "n40" },
+          { "text": "p", "to": "n30" }
+        ],
+        "mem": { "struct": 12, "extra": 1, "note": "노드 5개 × 2칸 + 두 리스트의 first. 추가 1칸은 p" }
+      },
+      {
+        "say": "p 노드의 link에 b의 first를 넣어요. 노드를 복사하지 않고 링크 하나로 (10, 20, 30, 40, 50)이 됐어요.",
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [2.5, 1], "text": "20" },
+          { "id": "n30", "at": [4, 1], "text": "30", "mark": "now" },
+          { "id": "n40", "at": [6.5, 1], "text": "40" },
+          { "id": "n50", "at": [8, 1], "text": "50" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n20", "to": "n30", "arrow": true },
+          { "from": "n30", "to": "n40", "arrow": true, "mark": "new" },
+          { "from": "n40", "to": "n50", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "b.first", "to": "n40" },
+          { "text": "p", "to": "n30" }
+        ],
+        "mem": { "struct": 12, "extra": 1, "note": "노드 5개 × 2칸 + 두 리스트의 first. 추가 1칸은 p" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "choice",
+      "prompt": "포인터 last를 따로 두면 끝에 붙일 때 좋은 점은?",
+      "choices": ["마지막 노드까지 걸어가지 않고 바로 붙인다", "노드에 link 칸이 필요 없다", "리스트를 거꾸로 훑을 수 있다", "first가 필요 없어진다"],
+      "answer": 0,
+      "why": "last가 마지막 노드를 가리키고 있으니 그 노드의 link만 바꾸면 돼요. first부터 걸어갈 필요가 없어요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "빈 리스트에 10을 끝에 붙이면?",
+      "choices": ["first와 last가 모두 새 노드 10을 가리킨다", "first만 새 노드를 가리키고 last는 0이다", "last만 새 노드를 가리키고 first는 0이다", "last 노드의 link가 새 노드를 가리킨다"],
+      "answer": 0,
+      "why": "노드가 하나뿐이면 그 노드가 처음이자 마지막이에요. 그래서 first와 last 둘 다 새 노드를 가리켜요."
+    },
+    {
+      "kind": "number",
+      "prompt": "이 리스트 뒤에 b를 이어 붙일 때, p가 멈추는 노드에 든 값은?",
+      "answer": 30,
+      "why": "p는 link가 0인 노드에서 멈춰요. 이 리스트의 마지막 노드인 30 노드예요. 그 link에 b의 first(40 노드)를 넣어요.",
+      "show": {
+        "nodes": [
+          { "id": "n10", "at": [1, 1], "text": "10" },
+          { "id": "n20", "at": [2.5, 1], "text": "20" },
+          { "id": "n30", "at": [4, 1], "text": "30" },
+          { "id": "n40", "at": [6.5, 1], "text": "40" },
+          { "id": "n50", "at": [8, 1], "text": "50" }
+        ],
+        "edges": [
+          { "from": "n10", "to": "n20", "arrow": true },
+          { "from": "n20", "to": "n30", "arrow": true },
+          { "from": "n40", "to": "n50", "arrow": true }
+        ],
+        "tags": [
+          { "text": "first", "to": "n10" },
+          { "text": "b.first", "to": "n40" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "이 리스트에 노드가 6개 있고 b가 비어 있지 않을 때, 끝을 찾으며 p를 다음 노드로 몇 번 옮기나요?",
+      "answer": 5,
+      "why": "p는 첫 노드에서 출발해 마지막 노드에서 멈춰요. 노드 6개 사이의 링크 5개를 지나니 5번 옮겨요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "이 리스트가 비어 있을 때 이어 붙이기는?",
+      "choices": ["first에 b의 first를 넣고 끝낸다", "p를 끝까지 옮긴 뒤 link에 b의 first를 넣는다", "b의 노드를 하나씩 복사해 붙인다", "아무 일도 하지 않는다"],
+      "answer": 0,
+      "why": "비어 있으면 p가 설 노드가 없어요. 결과가 b와 같으니 first가 b의 첫 노드를 가리키게 해요."
+    }
+  ]
+}

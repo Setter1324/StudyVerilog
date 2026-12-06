@@ -1,0 +1,26 @@
+{
+  "id": "d06-c3",
+  "title": "삭제(Pop): 마지막 원소를 루트에 놓고 내리기",
+  "draft": "강의자료(Lecture 6)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "Pop은 루트(1번 칸)의 가장 큰 원소를 지워요. 모양을 지키려면 없어질 칸은 마지막 칸이에요. 그래서 마지막 원소를 루트 자리에 옮겨 놓고 `heapSize`를 1 줄여요.",
+    "루트로 온 원소는 자식보다 작을 수 있어서 아래로 내려가요. `child`는 왼쪽 자식에서 시작하고, 오른쪽 자식도 있으면(`child < heapSize`) 둘 가운데 더 큰 쪽을 골라요. 내려온 원소가 고른 자식보다 작지 않거나, 자식이 없으면(`child > heapSize`) 멈춰요.",
+    "강의의 Program 5.17은 마지막 원소 lastE를 따로 들고 자식을 위 칸으로 옮겨 적어요. 여기서는 마지막 원소를 먼저 루트에 놓고 맞바꾸며 내려가게 썼어요. 빈 힙의 Pop은 강의에서는 예외를 던지지만 여기서는 예외를 쓸 수 없어서 그냥 돌아와요."
+  ],
+  "see": ["d06-05", "d06-02"],
+  "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\n// 최대 힙. 원소는 heap[1]부터 heap[heapSize]까지이고 0번 칸은 쓰지 않는다\nclass MaxHeap {\n public:\n  MaxHeap(int theCapacity = 10) : heapSize(0), capacity(theCapacity) { heap = new int[capacity + 1](); }\n  ~MaxHeap() { delete[] heap; }\n  bool IsEmpty() const { return heapSize == 0; }\n  int Top() const { return heap[1]; }\n  bool trace = false;  // 켜면 단계마다 배열을 적는다\n\n  void show(const char* what) const {\n    cout << what << \" [\";\n    for (int i = 1; i <= heapSize; i++) cout << (i > 1 ? \",\" : \"\") << heap[i];\n    cout << \"]\\n\";\n  }\n\n  // e를 맨 끝 칸에 두고, 부모가 e보다 작은 동안 맞바꾸며 올라간다\n  void Push(int e) {\n    if (heapSize == capacity) {  // 가득 찼으면 capacity를 두 배로\n      int* bigger = new int[2 * capacity + 1]();\n      for (int i = 1; i <= heapSize; i++) bigger[i] = heap[i];\n      delete[] heap;\n      heap = bigger;\n      capacity *= 2;\n    }\n    int currentNode = ++heapSize;\n    heap[currentNode] = e;\n    if (trace) show(\"  put\");\n    while (currentNode != 1 && heap[currentNode / 2] < e) {\n      swap(heap[currentNode], heap[currentNode / 2]);\n      currentNode /= 2;\n      if (trace) show(\"  up\");\n    }\n  }\n\n  // 루트를 지운다. 마지막 원소를 루트에 놓고 더 큰 자식과 맞바꾸며 내려간다\n  void Pop() {\n    if (IsEmpty()) return;  // 강의 코드는 여기서 예외를 던진다\n    heap[1] = heap[{{b1}}];\n    if (trace) show(\"  last\");\n    int currentNode = 1, child = 2;\n    while (child <= heapSize) {\n      if (child < heapSize && {{b2}}) child++;\n      if ({{b3}}) break;\n      swap(heap[currentNode], heap[child]);\n      if (trace) show(\"  down\");\n      currentNode = child; child = {{b4}};  // 한 레벨 내려간다\n    }\n  }\n private:\n  int* heap;     // 원소 배열\n  int heapSize;  // 힙 안의 원소 수\n  int capacity;  // 배열 heap의 크기(0번 칸 빼고)\n};\n\nint main() {\n  MaxHeap h;\n  for (int x : {14, 12, 7, 10, 8, 6}) h.Push(x);  // Figure 5.24의 최대 힙\n  h.show(\"heap\");\n  h.trace = true;\n  while (!h.IsEmpty()) {  // 빌 때까지 가장 큰 것부터 꺼낸다\n    cout << \"pop \" << h.Top() << '\\n';\n    h.Pop();\n  }\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 마지막 원소의 번호(원소 수도 하나 준다)", "chars": 12 },
+    "b2": { "label": "빈칸 2: 오른쪽 자식이 더 큰가", "chars": 30 },
+    "b3": { "label": "빈칸 3: 더 내려가지 않아도 되는가", "chars": 34 },
+    "b4": { "label": "빈칸 4: 한 레벨 아래의 자식 번호", "chars": 17 }
+  },
+  "solution": { "b1": "heapSize--", "b2": "heap[child] < heap[child + 1]", "b3": "heap[currentNode] >= heap[child]", "b4": "2 * currentNode" },
+  "hints": [
+    "삭제는 모양을 먼저 맞추고(마지막 칸 없애기) 크기 순서를 나중에 맞춰요(아래로 내리기). 두 자식 가운데 더 큰 쪽을 올려야 올라간 자식이 남은 형제보다 작지 않아요.",
+    "빈칸 1은 마지막 칸의 번호를 쓰면서 heapSize를 줄이는 곳이에요. 빈칸 2는 child를 오른쪽 자식(child + 1)으로 옮길 조건, 빈칸 3은 break할 조건, 빈칸 4는 currentNode의 왼쪽 자식 번호예요.",
+    "빈칸 1은 감소 연산자를 변수 뒤에 붙인 모양이에요. 빈칸 2는 두 자식 칸의 값을 견주고, 빈칸 3은 heap[currentNode]가 heap[child]보다 작지 않은지 물어요. 빈칸 4는 배열 표현 단원의 leftChild와 같은 식이에요."
+  ],
+  "explain": "빈칸 1은 `heapSize--`라서 마지막 칸을 읽은 뒤에 원소 수가 줄어요. `--heapSize`면 끝에서 둘째 원소를 옮겨 6을 잃어요. 빈칸 2는 `heap[child] < heap[child + 1]`, 빈칸 3은 `heap[currentNode] >= heap[child]`, 빈칸 4는 `2 * currentNode`예요. 작은 자식을 올리면 첫 Pop에서 [7,12,6,10,8]이 되어 7 아래에 12가 와요. 맞게 채우면 14, 12, 10, 8, 7, 6 순서로 나와요.",
+  "expect": "heap [14,12,7,10,8,6]\npop 14\n  last [6,12,7,10,8]\n  down [12,6,7,10,8]\n  down [12,10,7,6,8]\npop 12\n  last [8,10,7,6]\n  down [10,8,7,6]\npop 10\n  last [6,8,7]\n  down [8,6,7]\npop 8\n  last [7,6]\npop 7\n  last [6]\npop 6\n  last []\n"
+}

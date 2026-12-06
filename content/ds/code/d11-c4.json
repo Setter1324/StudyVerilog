@@ -1,0 +1,25 @@
+{
+  "id": "d11-c4",
+  "title": "너비 우선 탐색: 배열 큐로 퍼져 나가기",
+  "draft": "강의자료(Lecture 11)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "BFS는 큐의 맨 앞에서 정점 v를 꺼내 v의 리스트를 끝까지 보며, 방문하지 않은 이웃을 표시하고 큐의 뒤에 넣어요. 큐가 빌 때까지 되풀이해요. 큐는 먼저 넣은 것을 먼저 꺼내므로 시작 정점에서 가까운 정점부터 차례로 꺼내져요.",
+    "큐는 배열 `a`와 두 위치로 만들어요. `front`는 다음에 꺼낼 칸, `rear`는 다음에 넣을 칸이라서 `a[front..rear-1]`이 큐에 든 정점이에요. `front == rear`이면 큐가 비었어요. 강의의 `q.Front(); q.Pop();` 두 줄은 여기서 `Pop()` 하나로 합쳤어요.",
+    "방문 표시는 **넣을 때** 해요. 그래야 큐에서 기다리는 정점을 다른 리스트에서 또 만나도 다시 넣지 않고, 정점마다 큐에 한 번씩만 들어가요."
+  ],
+  "see": ["d11-08"],
+  "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int data;    // 이웃 정점의 번호\n  Node* link;  // 리스트의 다음 노드. 끝이면 nullptr\n};\n\nconst int N = 8;\n\n// 정점 u의 리스트 맨 뒤에 v를 붙인다\nvoid pushBack(Node* first[], int u, int v) {\n  Node* p = new Node{v, nullptr};\n  if (first[u] == nullptr) { first[u] = p; return; }\n  Node* q = first[u];\n  while (q->link != nullptr) q = q->link;  // q가 마지막 노드에서 멈춰야 한다\n  q->link = p;\n}\n\nconst int CAP = 32;  // 넉넉하게. 바르게 짜면 정점마다 한 번씩, N번만 넣는다\n\n// 배열로 만든 큐: a[front..rear-1]에 든 것이 큐다\nstruct Queue {\n  int a[CAP];\n  int front = 0, rear = 0;\n  bool IsEmpty() { return front == rear; }\n  void Push(int x) { if (rear < CAP) a[rear++] = x; }  // 넘치면 넣지 않는다\n  int Pop() { return {{b1}}; }  // 맨 앞의 것을 꺼낸다\n};\n\nvoid BFS(Node* first[], int v) {\n  bool visited[N] = {};\n  Queue q;\n  visited[v] = true;\n  q.Push(v);\n  while ({{b2}}) {\n    v = q.Pop();\n    cout << \"pop \" << v << \" | queue\";\n    for (Node* p = first[v]; p != nullptr; p = p->link) {\n      int w = p->data;\n      if (!visited[w]) {\n        q.Push(w);\n        {{b3}};\n      }\n    }\n    for (int i = q.front; i < q.rear; i++) cout << ' ' << q.a[i];\n    cout << '\\n';\n  }\n}\n\nint main() {\n  // 1부 그래프 G(Fig 6.16), 1부 그림과 같은 순서의 리스트\n  int e[10][2] = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}, {3, 7}, {4, 7}, {5, 7}, {6, 7}};\n  Node* first[N] = {};\n  for (auto& x : e) {\n    pushBack(first, x[0], x[1]);\n    pushBack(first, x[1], x[0]);\n  }\n  BFS(first, 0);  // 줄마다 꺼낸 정점과 그 뒤의 큐\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 꺼낼 칸과 front 옮기기", "chars": 12 },
+    "b2": { "label": "빈칸 2: 탐색을 이어 갈 조건", "chars": 14 },
+    "b3": { "label": "빈칸 3: 큐에 넣으면서 할 일", "chars": 18 }
+  },
+  "solution": { "b1": "a[front++]", "b2": "!q.IsEmpty()", "b3": "visited[w] = true" },
+  "hints": [
+    "큐는 먼저 넣은 것을 먼저 꺼내요. BFS는 큐가 빌 때 끝나고, 방문 표시는 큐에 넣는 순간에 해요.",
+    "빈칸 1은 front 칸의 값을 돌려주고 front를 한 칸 뒤로 옮겨요. 빈칸 2는 큐가 비지 않았는지를 물어요. 빈칸 3은 방금 넣은 정점의 visited 칸이에요.",
+    "빈칸 1은 `a[ ]` 안에 후위 증가를 써요. 빈칸 3에는 v가 아니라 w가 들어가요."
+  ],
+  "explain": "빈칸 1은 a[front++], 빈칸 2는 !q.IsEmpty(), 빈칸 3은 visited[w] = true예요. 빈칸 1을 a[--rear]로 쓰면 맨 뒤에서 꺼내는 스택이 되어 0 2 6 7 ...처럼 깊이 쪽으로 먼저 가요. 빈칸 3에 visited[v]를 쓰면 4를 꺼낼 때 큐에 이미 있는 7을 또 넣어 큐가 5 6 7 7이 돼요. 바른 답의 출력은 1부의 큐 추적과 같고, 꺼낸 순서는 0부터 7까지예요.",
+  "expect": "pop 0 | queue 1 2\npop 1 | queue 2 3 4\npop 2 | queue 3 4 5 6\npop 3 | queue 4 5 6 7\npop 4 | queue 5 6 7\npop 5 | queue 6 7\npop 6 | queue 7\npop 7 | queue\n"
+}

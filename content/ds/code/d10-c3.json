@@ -1,0 +1,26 @@
+{
+  "id": "d10-c3",
+  "title": "2-3 트리 삽입: 쪼개고 가운데 값 올리기",
+  "draft": "강의자료(Lecture 10)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "새 키는 늘 잎에 들어가요. 넣을 노드가 2-노드면 `putIn`으로 자리를 맞춰 넣고 끝나요. 3-노드면 키 셋과 자식 넷을 크기순으로 늘어놓고 `split`으로 나눠요. 가장 작은 키와 앞의 자식 둘은 p에 남고, 가장 큰 키와 뒤의 자식 둘은 새 노드로 가고, 가운데 키는 부모에 넣을 키가 돼요.",
+    "부모는 올라온 키와 새 노드(그 키의 오른쪽에 올 자식)를 받아 같은 일을 되풀이해요. 루트까지 쪼개지면 올라온 키 하나로 새 루트를 만들고 원래 루트와 새 노드를 두 자식으로 달아요. 높이가 느는 것은 이때뿐이에요.",
+    "강의 프로그램은 잎을 찾은 뒤 `parent()`로 한 층씩 올라가요. 여기서는 재귀로 내려갔다가 돌아오면서 쪼개기를 위로 전해요. 쪼개진 노드는 새 노드를 돌려주고 올라갈 키를 `up`에 담아요."
+  ],
+  "see": ["d10-05"],
+  "code": "#include <iostream>\n#include <climits>\n#include <utility>\nusing namespace std;\n\nconst int MAXKEY = INT_MAX;\nstruct Two3Node {\n  int dataL, dataR;  // 2-노드는 dataR == MAXKEY\n  Two3Node *LeftChild, *MiddleChild, *RightChild;\n};\n\nTwo3Node* node(int k, Two3Node* l = nullptr, Two3Node* m = nullptr) { return new Two3Node{k, MAXKEY, l, m, nullptr}; }\n\nvoid show(Two3Node* p) {  // [키](자식들) 모양으로 적는다\n  cout << '[' << p->dataL;\n  if (p->dataR != MAXKEY) cout << ' ' << p->dataR;\n  cout << ']';\n  if (!p->LeftChild) return;\n  cout << '('; show(p->LeftChild); cout << ' '; show(p->MiddleChild);\n  if (p->RightChild) { cout << ' '; show(p->RightChild); }\n  cout << ')';\n}\n\n// 2-노드 p에 x를 넣는다. a는 x의 오른쪽에 올 자식(잎이면 nullptr)\nvoid putIn(Two3Node* p, int x, Two3Node* a) {\n  if (x > p->dataL) { p->dataR = x; p->RightChild = a; return; }\n  p->dataR = p->dataL; p->dataL = x;\n  p->RightChild = p->MiddleChild; p->MiddleChild = a;\n}\n\n// 3-노드 p에 x(오른쪽 자식 a)를 더하면 키 셋, 자식 넷이 된다. 둘로 나누고 새 노드를 돌려준다\nTwo3Node* split(Two3Node* p, int x, Two3Node* a, int& up) {\n  int k[3] = {p->dataL, p->dataR, x};\n  Two3Node* c[4] = {p->LeftChild, p->MiddleChild, p->RightChild, a};\n  for (int i = 2; i > 0 && k[i] < k[i - 1]; i--) { swap(k[i], k[i - 1]); swap(c[i + 1], c[i]); }\n  p->dataL = k[0]; p->dataR = MAXKEY;  // 가장 작은 키는 p에 남는다\n  p->LeftChild = c[0]; p->MiddleChild = c[1]; p->RightChild = nullptr;\n  up = {{b1}};                         // 부모로 올라갈 키\n  return {{b2}};\n}\n\n// p 아래에 x를 넣는다. p가 쪼개지면 새 노드를 돌려주고 올라갈 키를 up에 담는다\nTwo3Node* insert(Two3Node* p, int x, int& up) {\n  Two3Node* a = nullptr;\n  if (p->LeftChild) {  // 잎이 아니면 x가 갈 자식으로 내려간다\n    a = insert(x < p->dataL ? p->LeftChild : x < p->dataR ? p->MiddleChild : p->RightChild, x, up);\n    if (a == nullptr) return nullptr;  // 아래에서 끝났다\n    x = up;                            // 올라온 키를 p에 넣는다\n  }\n  if ({{b3}}) { putIn(p, x, a); return nullptr; }\n  return split(p, x, a, up);\n}\n\nvoid insert(Two3Node*& root, int x) {\n  int up;\n  Two3Node* a = insert(root, x, up);\n  if (a != nullptr) root = {{b4}};  // 루트가 쪼개졌다\n}\n\nint main() {\n  // 1부 Fig 10.14의 트리에 70, 30, 60(Fig 10.15, 10.16)을 넣고 65, 62를 더 넣는다\n  Two3Node* root = node(40, new Two3Node{10, 20, nullptr, nullptr, nullptr}, node(80));\n  for (int x : {70, 30, 60, 65, 62}) {\n    insert(root, x);\n    cout << \"insert \" << x << \": \";\n    show(root);\n    cout << '\\n';\n  }\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 부모로 올라갈 키", "chars": 6 },
+    "b2": { "label": "빈칸 2: 가장 큰 키로 만든 새 노드", "chars": 24 },
+    "b3": { "label": "빈칸 3: p가 2-노드인가", "chars": 20 },
+    "b4": { "label": "빈칸 4: 새 루트", "chars": 20 }
+  },
+  "solution": { "b1": "k[1]", "b2": "node(k[2], c[2], c[3])", "b3": "p->dataR == MAXKEY", "b4": "node(up, root, a)" },
+  "hints": [
+    "쪼개기는 크기순으로 늘어놓은 키 셋을 작은 것, 가운데, 큰 것으로 나눠요. 자식 넷은 앞의 둘과 뒤의 둘로 나뉘어요. 루트가 쪼개지면 올라온 키가 새 루트에 혼자 들어가요.",
+    "split에서 `k[0]`과 `c[0]`, `c[1]`은 이미 p에 남겼어요. 남은 키와 자식이 빈칸 1과 2에 들어가요. 빈칸 4는 원래 루트와 새 노드 가운데 어느 쪽이 왼쪽 자식인지 생각해 봐요.",
+    "빈칸 1은 배열 칸 하나, 빈칸 2와 4는 `node(키, 왼쪽 자식, 가운데 자식)` 모양이에요. 빈칸 3은 `dataR`을 상수와 견줘요."
+  ],
+  "explain": "빈칸 1은 `k[1]`, 빈칸 2는 `node(k[2], c[2], c[3])`, 빈칸 3은 `p->dataR == MAXKEY`, 빈칸 4는 `node(up, root, a)`예요. 1부처럼 30을 넣으면 B가 [10]과 [30]으로 쪼개지며 20이 올라가고, 60을 넣으면 쪼개기가 루트까지 이어져 40이 새 루트가 돼요. 빈칸 3을 `p->RightChild == nullptr`로 쓰면 잎은 자식이 모두 없어서 3-노드 잎 [10 20]도 2-노드로 보고, 30을 넣다가 20을 덮어써요.",
+  "expect": "insert 70: [40]([10 20] [70 80])\ninsert 30: [20 40]([10] [30] [70 80])\ninsert 60: [40]([20]([10] [30]) [70]([60] [80]))\ninsert 65: [40]([20]([10] [30]) [70]([60 65] [80]))\ninsert 62: [40]([20]([10] [30]) [62 70]([60] [65] [80]))\n"
+}

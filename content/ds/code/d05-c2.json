@@ -1,0 +1,24 @@
+{
+  "id": "d05-c2",
+  "title": "O와 Ω: c와 n0로 부등식 확인하기",
+  "draft": "강의자료(Lecture 5)를 보고 쓴 초안. 주찬 확인 전",
+  "recap": [
+    "`f(n) = O(g(n))`은 알맞은 c와 n0가 있어 **n ≥ n0인 모든 n**에서 `f(n) ≤ c·g(n)`이라는 뜻이에요. Ω는 부등호 방향만 반대(`f(n) ≥ c·g(n)`)예요. n0보다 작은 n에서는 틀려도 되고, 등호가 성립하는 n도 괜찮아요.",
+    "이 프로그램은 c와 n0를 받아 n0부터 1000까지 부등식을 하나씩 확인하고, 처음 틀리는 n을 출력해요. 모든 n을 확인할 수는 없으니 증명이 아니라 실험이에요. 그래도 c를 잘못 고르거나 n0를 너무 작게 잡으면 어디서 틀리는지 보여요."
+  ],
+  "see": ["d05-03", "d05-04"],
+  "code": "#include <cmath>\n#include <iostream>\nusing namespace std;\n\nconst int LIMIT = 1000;  // 여기까지만 확인한다(증명이 아니라 실험)\nconst bool BIG_O = true, OMEGA = false;\ntypedef double (*Fn)(double);\n\ndouble one(double) { return 1; }\ndouble lin(double n) { return n; }\ndouble sq(double n) { return n * n; }\ndouble two(double n) { return pow(2, n); }\n\n// n0 <= n <= LIMIT에서 부등식이 처음 틀리는 n. 모두 맞으면 0\nint firstFail(bool upper, Fn f, Fn g, double c, int n0) {\n  for (int n = {{b3}}; n <= LIMIT; n++) {\n    double fn = f(n), cg = c * g(n);\n    if (upper && !({{b1}})) return n;   // O: 상한\n    if (!upper && !({{b2}})) return n;  // Ω: 하한\n  }\n  return 0;\n}\n\nvoid show(const char* claim, bool upper, Fn f, Fn g, double c, int n0) {\n  int bad = firstFail(upper, f, g, c, n0);\n  cout << claim << \", c=\" << c << \", n0=\" << n0 << \": \";\n  if (bad == 0) cout << \"ok\\n\";\n  else cout << \"fails at n=\" << bad << '\\n';\n}\n\nint main() {\n  show(\"3n+2 = O(n)\", BIG_O, [](double n) { return 3 * n + 2; }, lin, 4, 2);\n  show(\"3n+2 = O(n)\", BIG_O, [](double n) { return 3 * n + 2; }, lin, 4, 1);\n  show(\"2n+3 = O(n)\", BIG_O, [](double n) { return 2 * n + 3; }, lin, 5, 1);\n  show(\"6*2^n+n^2 = O(2^n)\", BIG_O, [](double n) { return 6 * pow(2, n) + n * n; }, two, 7, 4);\n  show(\"6*2^n+n^2 = O(2^n)\", BIG_O, [](double n) { return 6 * pow(2, n) + n * n; }, two, 7, 1);\n  show(\"3n+3 = O(n^2)\", BIG_O, [](double n) { return 3 * n + 3; }, sq, 3, 2);\n  show(\"3n+2 = O(1)\", BIG_O, [](double n) { return 3 * n + 2; }, one, 1000, 1);\n  show(\"10n^2+4n+2 = O(n)\", BIG_O, [](double n) { return 10 * n * n + 4 * n + 2; }, lin, 100, 1);\n  show(\"3n+2 = Omega(n)\", OMEGA, [](double n) { return 3 * n + 2; }, lin, 3, 1);\n  show(\"2^n = Omega(n^2)\", OMEGA, two, sq, 1, 4);\n  show(\"3n+3 = Omega(n^2)\", OMEGA, [](double n) { return 3 * n + 3; }, sq, 1, 1);\n  return 0;\n}\n",
+  "blanks": {
+    "b1": { "label": "빈칸 1: 상한(O)의 부등식", "chars": 12 },
+    "b2": { "label": "빈칸 2: 하한(Ω)의 부등식", "chars": 12 },
+    "b3": { "label": "빈칸 3: 확인을 시작하는 n", "chars": 5 }
+  },
+  "solution": { "b1": "fn <= cg", "b2": "fn >= cg", "b3": "n0" },
+  "hints": [
+    "O는 f가 c·g를 넘지 않는다는 상한, Ω는 c·g 밑으로 내려가지 않는다는 하한이에요. 둘 다 등호가 성립해도 돼요.",
+    "빈칸 1과 2는 fn과 cg를 견주는 식이에요. 빈칸 3은 정의의 \"n ≥ ?\"에서 물음표 자리예요.",
+    "빈칸 1과 2는 부등호 방향만 달라요. 둘 다 등호까지 넣어요. 빈칸 3은 firstFail이 받은 값 하나예요."
+  ],
+  "explain": "빈칸 1은 `fn <= cg`, 빈칸 2는 `fn >= cg`, 빈칸 3은 `n0`예요. 3n+2 = O(n)은 c = 4일 때 n = 1에서 5 > 4라 틀리지만 n0 = 2부터는 맞아요. 등호를 빼면 3n+2와 4n이 같아지는 n = 2, 2ⁿ과 n²이 같아지는 n = 4에서 틀린 것으로 나와요. 3n+2 = O(1)은 c = 1000이어도 n = 333에서 넘어요.",
+  "expect": "3n+2 = O(n), c=4, n0=2: ok\n3n+2 = O(n), c=4, n0=1: fails at n=1\n2n+3 = O(n), c=5, n0=1: ok\n6*2^n+n^2 = O(2^n), c=7, n0=4: ok\n6*2^n+n^2 = O(2^n), c=7, n0=1: fails at n=3\n3n+3 = O(n^2), c=3, n0=2: ok\n3n+2 = O(1), c=1000, n0=1: fails at n=333\n10n^2+4n+2 = O(n), c=100, n0=1: fails at n=10\n3n+2 = Omega(n), c=3, n0=1: ok\n2^n = Omega(n^2), c=1, n0=4: ok\n3n+3 = Omega(n^2), c=1, n0=1: fails at n=4\n"
+}

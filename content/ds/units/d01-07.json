@@ -1,0 +1,269 @@
+{
+  "id": "d01-07",
+  "title": "원형 큐의 용량 두 배: 옮기는 순서",
+  "draft": "강의자료(Lecture 1)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "원형 큐도 꽉 찬 상태(`(rear + 1) % capacity == front`)에서 Push가 오면 먼저 배열을 두 배로 늘려요. 그런데 스택처럼 **같은 번호 칸으로** 옮겨 적으면 안 될 때가 있어요. 원소가 배열 끝을 지나 0번 칸 쪽으로 이어져 있으면(감겨 있으면), 새 배열에서는 그 사이에 빈 칸들이 끼어 순서가 끊겨요.",
+    "그래서 강의 코드(Program 3.11)는 **맨 앞 원소부터 차례로** 새 배열 `newQueue`의 0번 칸부터 옮겨 적어요. 맨 앞 원소가 있는 칸은 `start = (front + 1) % capacity`예요. 꽉 찬 큐에서 빈 칸은 front 한 칸뿐이에요. start가 0이면 빈 칸이 마지막 칸이라 원소가 0번부터 capacity - 2번까지, start가 1이면 빈 칸이 0번이라 1번부터 끝까지 끊기지 않고 놓여 있어요. 이때는 start번부터 capacity - 1개를 한 번에 옮겨요.",
+    "start가 2 이상이면 원소가 감겨 있어요. 이때는 **start번부터 배열 끝까지**를 먼저 newQueue 앞쪽에 옮기고, 이어서 **0번부터 rear번까지**를 그 뒤(`capacity - start`번 칸부터)에 옮겨요.",
+    "옮긴 뒤 원소(capacity - 1개)는 newQueue의 0번부터 capacity - 2번 칸까지 차례로 놓여요. 그래서 `front = 2·capacity - 1`(원으로 보면 0번의 한 칸 앞), `rear = capacity - 2`로 정하고 `capacity`를 두 배로 바꾼 뒤 옛 배열을 돌려줘요. 그다음 원래 하려던 Push를 해요. 옮기는 동안에는 옛 배열과 새 배열이 함께 있어 capacity + 2·capacity칸을 써요."
+  ],
+  "viz": {
+    "title": "꽉 찬 용량 4의 큐에 F 넣기",
+    "unit": "배열 칸 1개 = 1칸. 정수 front, rear, capacity, start는 세지 않는다",
+    "space": "O(capacity). 늘리는 동안에는 3·capacity",
+    "frames": [
+      {
+        "say": "C, D, E가 든 용량 4의 큐예요. rear 다음 칸이 front라 꽉 찼어요. F를 넣으려면 먼저 배열을 늘려야 해요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "D", "idx": "0" },
+              { "text": "E", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "C", "idx": "3" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:2" },
+          { "text": "rear", "to": "q:1" }
+        ],
+        "mem": { "struct": 4, "extra": 0, "note": "배열 4칸에 원소 3개, 빈 칸 1칸(꽉 참)" }
+      },
+      {
+        "say": "먼저 8칸짜리 새 배열 newQueue를 만들어요. 옮겨 적는 동안 두 배열이 함께 있어 4 + 8 = 12칸을 써요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "D", "idx": "0" },
+              { "text": "E", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "C", "idx": "3" }
+            ]
+          },
+          {
+            "id": "nq",
+            "at": [2, 2],
+            "label": "newQueue",
+            "cells": [
+              { "text": "", "idx": "0", "mark": "new" },
+              { "text": "", "idx": "1", "mark": "new" },
+              { "text": "", "idx": "2", "mark": "new" },
+              { "text": "", "idx": "3", "mark": "new" },
+              { "text": "", "idx": "4", "mark": "new" },
+              { "text": "", "idx": "5", "mark": "new" },
+              { "text": "", "idx": "6", "mark": "new" },
+              { "text": "", "idx": "7", "mark": "new" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:2" },
+          { "text": "rear", "to": "q:1" }
+        ],
+        "mem": { "struct": 4, "extra": 8, "note": "옛 배열 4칸 + 새 배열 8칸이 함께 있다. 옮긴 원소 0개" }
+      },
+      {
+        "say": "start = (front + 1) % 4 = 3. 2 이상이라 원소가 감겨 있어요. 먼저 3번부터 배열 끝까지(C)를 newQueue의 0번 칸에 옮겨요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "D", "idx": "0" },
+              { "text": "E", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "C", "idx": "3", "mark": "now" }
+            ]
+          },
+          {
+            "id": "nq",
+            "at": [2, 2],
+            "label": "newQueue",
+            "cells": [
+              { "text": "C", "idx": "0", "mark": "new" },
+              { "text": "", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:2" },
+          { "text": "rear", "to": "q:1" },
+          { "text": "start", "to": "q:3" }
+        ],
+        "mem": { "struct": 4, "extra": 8, "note": "옛 배열 4칸 + 새 배열 8칸이 함께 있다. 옮긴 원소 1개" }
+      },
+      {
+        "say": "이어서 0번부터 rear인 1번까지(D, E)를 newQueue의 4 − 3 = 1번 칸부터 옮겨요. C, D, E가 0번부터 차례로 이어졌어요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "D", "idx": "0", "mark": "now" },
+              { "text": "E", "idx": "1", "mark": "now" },
+              { "text": "", "idx": "2" },
+              { "text": "C", "idx": "3", "mark": "done" }
+            ]
+          },
+          {
+            "id": "nq",
+            "at": [2, 2],
+            "label": "newQueue",
+            "cells": [
+              { "text": "C", "idx": "0" },
+              { "text": "D", "idx": "1", "mark": "new" },
+              { "text": "E", "idx": "2", "mark": "new" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:2" },
+          { "text": "rear", "to": "q:1" },
+          { "text": "start", "to": "q:3" }
+        ],
+        "mem": { "struct": 4, "extra": 8, "note": "옛 배열 4칸 + 새 배열 8칸이 함께 있다. 옮긴 원소 3개" }
+      },
+      {
+        "say": "front = 2·4 − 1 = 7, rear = 4 − 2 = 2, capacity = 8로 바꾸고 옛 배열을 돌려줘요. 맨 앞 원소 C는 (7 + 1) % 8 = 0번 칸이에요.",
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "D", "idx": "0", "mark": "gone" },
+              { "text": "E", "idx": "1", "mark": "gone" },
+              { "text": "", "idx": "2", "mark": "gone" },
+              { "text": "C", "idx": "3", "mark": "gone" }
+            ]
+          },
+          {
+            "id": "nq",
+            "at": [2, 2],
+            "label": "newQueue",
+            "cells": [
+              { "text": "C", "idx": "0" },
+              { "text": "D", "idx": "1" },
+              { "text": "E", "idx": "2" },
+              { "text": "", "idx": "3" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "nq:7" },
+          { "text": "rear", "to": "nq:2" }
+        ],
+        "mem": { "struct": 8, "extra": 0, "note": "옛 배열 4칸을 돌려줌. 배열 8칸에 원소 3개, 빈 칸 5칸" }
+      },
+      {
+        "say": "이제 원래 하려던 Push(F)를 해요. rear = 3, 3번 칸에 F를 넣어요. 8칸에 원소 4개가 들어 있어요.",
+        "strips": [
+          {
+            "id": "nq",
+            "at": [2, 2],
+            "label": "newQueue",
+            "cells": [
+              { "text": "C", "idx": "0" },
+              { "text": "D", "idx": "1" },
+              { "text": "E", "idx": "2" },
+              { "text": "F", "idx": "3", "mark": "new" },
+              { "text": "", "idx": "4" },
+              { "text": "", "idx": "5" },
+              { "text": "", "idx": "6" },
+              { "text": "", "idx": "7" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "nq:7" },
+          { "text": "rear", "to": "nq:3" }
+        ],
+        "mem": { "struct": 8, "extra": 0, "note": "배열 8칸에 원소 4개, 빈 칸 4칸" }
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "order",
+      "prompt": "그림의 꽉 찬 큐(용량 5)를 두 배로 늘려요. newQueue의 0번 칸부터 차례로 옮겨 가는 원소의 칸을 누르세요.",
+      "answer": ["q:3", "q:4", "q:0", "q:1"],
+      "why": "start = (2 + 1) % 5 = 3라서 감긴 경우예요. 3번부터 끝(4번)까지 먼저, 이어서 0번부터 rear인 1번까지 옮겨요. 맨 앞 원소부터 차례예요.",
+      "show": {
+        "strips": [
+          {
+            "id": "q",
+            "at": [2, 0],
+            "label": "queue",
+            "cells": [
+              { "text": "E", "idx": "0" },
+              { "text": "F", "idx": "1" },
+              { "text": "", "idx": "2" },
+              { "text": "C", "idx": "3" },
+              { "text": "D", "idx": "4" }
+            ]
+          }
+        ],
+        "tags": [
+          { "text": "front", "to": "q:2" },
+          { "text": "rear", "to": "q:1" }
+        ]
+      }
+    },
+    {
+      "kind": "number",
+      "prompt": "같은 큐(용량 5)를 늘린 직후 front의 값은?",
+      "answer": 9,
+      "why": "front = 2·capacity − 1 = 2·5 − 1 = 9예요. 맨 앞 원소는 (9 + 1) % 10 = 0번 칸에 있어요."
+    },
+    {
+      "kind": "number",
+      "prompt": "꽉 찬 용량 5의 원형 큐를 늘리는 동안, 옛 배열과 새 배열이 함께 쓰는 칸은 모두 몇 칸인가요?",
+      "answer": 15,
+      "why": "옛 배열 5칸을 돌려주기 전까지 새 배열 10칸과 함께 있어서 5 + 10 = 15칸이에요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "꽉 찬 큐를 늘릴 때 start가 0이나 1이면 감겨 있지 않다고 보는 까닭은?",
+      "choices": [
+        "0번과 1번 칸은 늘 비워 두어서",
+        "start가 작으면 원소가 적어서",
+        "꽉 찬 큐의 빈 칸은 front 하나뿐이라, 원소가 start번부터 끊기지 않고 이어져 있어서",
+        "start가 0이나 1이면 rear도 늘 0이어서"
+      ],
+      "answer": 2,
+      "why": "start가 0이면 빈 칸(front)이 마지막 칸이라 원소는 0번부터 capacity - 2번까지, 1이면 빈 칸이 0번이라 1번부터 끝까지 있어요. 어느 쪽이든 중간에 끊기지 않아요."
+    },
+    {
+      "kind": "choice",
+      "prompt": "원형 큐를 늘릴 때 원소를 옛 배열과 같은 번호 칸으로 옮겨 적어도 된다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "원소가 감겨 있으면 끝 쪽 원소와 0번 쪽 원소 사이에 새 배열의 빈 칸들이 끼어요. 그래서 맨 앞 원소부터 0번 칸에 차례로 옮겨요."
+    }
+  ]
+}

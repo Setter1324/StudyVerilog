@@ -1,0 +1,266 @@
+{
+  "id": "d03-03",
+  "title": "편향 이진 트리와 완전 이진 트리",
+  "draft": "강의자료(Lecture 3)를 보고 쓴 초안. 주찬 확인 전",
+  "concept": [
+    "강의는 모양이 아주 다른 이진 트리 두 개를 보여 줘요(Figure 5.10). **편향 이진 트리**(skewed binary tree)는 노드가 한쪽 자식으로만 이어진 트리예요. 그림 (a)는 A, B, C, D, E가 차례로 왼쪽 자식으로 이어져 레벨 1부터 5까지 한 개씩 있어요.",
+    "편향 트리는 노드가 n개면 깊이도 n이에요. 같은 노드 수로 만들 수 있는 가장 깊은 이진 트리라서, 맨 아래 노드까지 가려면 노드 n개를 모두 지나야 해요.",
+    "**완전 이진 트리**(complete binary tree)는 그림 (b)처럼 위 레벨부터 꽉 채우고, 마지막 레벨만 왼쪽부터 차례로 채운 트리예요. (b)는 레벨 1~3이 1, 2, 4개로 꽉 찼고 마지막 레벨 4에는 왼쪽부터 H, I가 있어요. 노드에 위 레벨부터, 같은 레벨에서는 왼쪽부터 번호를 매기면 1부터 n까지 빈 번호 없이 이어져요.",
+    "완전 이진 트리는 같은 노드 수에서 깊이가 가장 얕아요. 노드 9개인 (b)의 깊이는 4인데, 깊이 3으로는 많아야 2^3 − 1 = 7개밖에 담지 못하기 때문이에요. 번호가 빈틈없이 이어지는 성질 덕분에 다음 단원의 배열 표현이 완전 이진 트리에 잘 맞아요."
+  ],
+  "viz": {
+    "title": "Figure 5.10의 두 트리",
+    "frames": [
+      {
+        "say": "편향 이진 트리 (a)예요. A부터 E까지 모두 왼쪽 자식으로만 이어져서 레벨마다 노드가 하나씩이에요.",
+        "nodes": [
+          { "id": "sE", "at": [3, 4], "text": "E" },
+          { "id": "sD", "at": [4, 3], "text": "D" },
+          { "id": "sC", "at": [5, 2], "text": "C" },
+          { "id": "sB", "at": [6, 1], "text": "B" },
+          { "id": "sA", "at": [7, 0], "text": "A" }
+        ],
+        "edges": [
+          { "from": "sD", "to": "sE" },
+          { "from": "sC", "to": "sD" },
+          { "from": "sB", "to": "sC" },
+          { "from": "sA", "to": "sB" }
+        ],
+        "strips": [
+          {
+            "id": "lv",
+            "at": [11, 0],
+            "label": "레벨",
+            "vertical": true,
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" },
+              { "text": "5" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "맨 아래 E까지 가려면 A, B, C, D, E를 모두 지나요. 노드 5개에 깊이 5로, 같은 노드 수에서 가장 깊은 모양이에요.",
+        "nodes": [
+          { "id": "sE", "at": [3, 4], "text": "E", "mark": "now", "order": 5 },
+          { "id": "sD", "at": [4, 3], "text": "D", "mark": "done", "order": 4 },
+          { "id": "sC", "at": [5, 2], "text": "C", "mark": "done", "order": 3 },
+          { "id": "sB", "at": [6, 1], "text": "B", "mark": "done", "order": 2 },
+          { "id": "sA", "at": [7, 0], "text": "A", "mark": "done", "order": 1 }
+        ],
+        "edges": [
+          { "from": "sD", "to": "sE" },
+          { "from": "sC", "to": "sD" },
+          { "from": "sB", "to": "sC" },
+          { "from": "sA", "to": "sB" }
+        ],
+        "strips": [
+          {
+            "id": "lv",
+            "at": [11, 0],
+            "label": "레벨",
+            "vertical": true,
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" },
+              { "text": "5" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "완전 이진 트리 (b)예요. 레벨 1~3은 1, 2, 4개로 꽉 찼고, 마지막 레벨 4에는 왼쪽부터 H, I가 있어요.",
+        "nodes": [
+          { "id": "H", "at": [1, 3], "text": "H", "mark": "now" },
+          { "id": "D", "at": [2, 2], "text": "D" },
+          { "id": "I", "at": [3, 3], "text": "I", "mark": "now" },
+          { "id": "B", "at": [4, 1], "text": "B" },
+          { "id": "E", "at": [5, 2], "text": "E" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "F", "at": [7, 2], "text": "F" },
+          { "id": "C", "at": [8, 1], "text": "C" },
+          { "id": "G", "at": [9, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "lv",
+            "at": [11, 0],
+            "label": "레벨",
+            "vertical": true,
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "위 레벨부터, 같은 레벨에서는 왼쪽부터 번호를 매기면 1부터 9까지 빈 번호 없이 이어져요. 이것이 완전 이진 트리의 모양이에요.",
+        "nodes": [
+          { "id": "H", "at": [1, 3], "text": "H", "mark": "done", "order": 8 },
+          { "id": "D", "at": [2, 2], "text": "D", "mark": "done", "order": 4 },
+          { "id": "I", "at": [3, 3], "text": "I", "mark": "done", "order": 9 },
+          { "id": "B", "at": [4, 1], "text": "B", "mark": "done", "order": 2 },
+          { "id": "E", "at": [5, 2], "text": "E", "mark": "done", "order": 5 },
+          { "id": "A", "at": [6, 0], "text": "A", "mark": "done", "order": 1 },
+          { "id": "F", "at": [7, 2], "text": "F", "mark": "done", "order": 6 },
+          { "id": "C", "at": [8, 1], "text": "C", "mark": "done", "order": 3 },
+          { "id": "G", "at": [9, 2], "text": "G", "mark": "done", "order": 7 }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "lv",
+            "at": [11, 0],
+            "label": "레벨",
+            "vertical": true,
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" }
+            ]
+          }
+        ]
+      },
+      {
+        "say": "노드 9개를 담는 데 깊이 4면 돼요. 깊이 3으로는 많아야 2^3 − 1 = 7개라 모자라요. 완전 이진 트리는 같은 노드 수에서 가장 얕아요.",
+        "nodes": [
+          { "id": "H", "at": [1, 3], "text": "H", "mark": "now" },
+          { "id": "D", "at": [2, 2], "text": "D", "mark": "done" },
+          { "id": "I", "at": [3, 3], "text": "I", "mark": "now" },
+          { "id": "B", "at": [4, 1], "text": "B", "mark": "done" },
+          { "id": "E", "at": [5, 2], "text": "E", "mark": "done" },
+          { "id": "A", "at": [6, 0], "text": "A", "mark": "done" },
+          { "id": "F", "at": [7, 2], "text": "F", "mark": "done" },
+          { "id": "C", "at": [8, 1], "text": "C", "mark": "done" },
+          { "id": "G", "at": [9, 2], "text": "G", "mark": "done" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ],
+        "strips": [
+          {
+            "id": "lv",
+            "at": [11, 0],
+            "label": "레벨",
+            "vertical": true,
+            "cells": [
+              { "text": "1" },
+              { "text": "2" },
+              { "text": "3" },
+              { "text": "4" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "kind": "number",
+      "prompt": "노드 7개로 이진 트리를 만들어요. 가장 깊게 만들면 깊이가 7이에요. 가장 얕게 만들면 깊이는?",
+      "answer": 3,
+      "why": "깊이 2로는 많아야 2^2 − 1 = 3개라 모자라고, 깊이 3이면 2^3 − 1 = 7개가 딱 들어가요."
+    },
+    { "kind": "number", "prompt": "노드가 20개인 완전 이진 트리의 깊이는?", "answer": 5, "why": "레벨 1~4를 꽉 채워도 15개라서 나머지 5개가 레벨 5에 들어가요. 깊이는 5예요." },
+    {
+      "kind": "choice",
+      "prompt": "그림의 트리는 완전 이진 트리다.",
+      "choices": ["O", "X"],
+      "answer": 1,
+      "why": "번호를 매기면 8번 자리(D의 왼쪽)가 비고 9번 자리에 I가 있어요. 마지막 레벨이 왼쪽부터 채워지지 않았어요.",
+      "show": {
+        "nodes": [
+          { "id": "D", "at": [1, 2], "text": "D" },
+          { "id": "I", "at": [2, 3], "text": "I" },
+          { "id": "B", "at": [3, 1], "text": "B" },
+          { "id": "E", "at": [4, 2], "text": "E" },
+          { "id": "A", "at": [5, 0], "text": "A" },
+          { "id": "F", "at": [6, 2], "text": "F" },
+          { "id": "C", "at": [7, 1], "text": "C" },
+          { "id": "G", "at": [8, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "완전 이진 트리 (b)에 노드를 하나 더 넣고도 완전 이진 트리로 남으려면, 새 노드는 어디에 와야 하나요?",
+      "choices": ["G의 오른쪽 자식", "H의 왼쪽 자식", "I의 오른쪽 자식", "E의 왼쪽 자식"],
+      "answer": 3,
+      "why": "새 노드는 10번 자리에 와요. 레벨 4에서 H, I 다음 자리이고, 5번 E의 왼쪽 자식이에요.",
+      "show": {
+        "nodes": [
+          { "id": "H", "at": [1, 3], "text": "H" },
+          { "id": "D", "at": [2, 2], "text": "D" },
+          { "id": "I", "at": [3, 3], "text": "I" },
+          { "id": "B", "at": [4, 1], "text": "B" },
+          { "id": "E", "at": [5, 2], "text": "E" },
+          { "id": "A", "at": [6, 0], "text": "A" },
+          { "id": "F", "at": [7, 2], "text": "F" },
+          { "id": "C", "at": [8, 1], "text": "C" },
+          { "id": "G", "at": [9, 2], "text": "G" }
+        ],
+        "edges": [
+          { "from": "D", "to": "H" },
+          { "from": "B", "to": "D" },
+          { "from": "D", "to": "I" },
+          { "from": "A", "to": "B" },
+          { "from": "B", "to": "E" },
+          { "from": "C", "to": "F" },
+          { "from": "A", "to": "C" },
+          { "from": "C", "to": "G" }
+        ]
+      }
+    },
+    {
+      "kind": "choice",
+      "prompt": "노드 수가 같을 때 깊이가 가장 깊은 이진 트리는?",
+      "choices": ["모양과 상관없이 깊이는 늘 같다", "완전 이진 트리", "편향 이진 트리"],
+      "answer": 2,
+      "why": "편향 트리는 레벨마다 노드가 하나라 깊이가 노드 수와 같아요. 완전 이진 트리는 반대로 가장 얕아요."
+    }
+  ]
+}

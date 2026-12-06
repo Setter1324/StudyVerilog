@@ -187,3 +187,17 @@
   font-weight: 700;
   text-align: right;
 }
+
+/* 2부(코드) 단원 목록의 머리 */
+.partTitle {
+  margin: 10px 0 0;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.partCount {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
