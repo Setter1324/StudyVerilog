@@ -1,0 +1,174 @@
+{
+  "id": "v11-09",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 강의자료에는 ROM의 Verilog 코드가 없어 14쪽의 표(8 x 4 ROM, B5~B2)로 case 문을 직접 썼다. 14쪽의 빈 표(Dec 0~7, B5~B2)를 채우는 문제를 빈칸으로 옮겼다.",
+  "type": "fill",
+  "top": "t_rom8x4",
+  "intro": "ROM은 주소마다 정해진 word를 꺼내 주는 창고예요. 이 8 x 4 ROM은 A*A의 위쪽 네 비트(B5~B2)를 담아요. 4번부터 7번 주소의 word를 채워요. 강의자료 14쪽의 빈 표에 점을 찍는 것과 같아요.",
+  "files": {
+    "design.sv": {
+      "template": "// 8 x 4 ROM: 주소 A(3비트)마다 4비트 word(B5 B4 B3 B2)를 담아요\n// A*A = B5 B4 B3 B2 B1 B0이고, B1은 늘 0, B0은 A0과 같아서 ROM에 넣지 않아요\nmodule rom8x4(input [2:0] A, output reg [5:2] B);\n  always @(*) begin\n    case (A)\n      3'd0: B = 4'b0000;     //  0 = 000000\n      3'd1: B = 4'b0000;     //  1 = 000001\n      3'd2: B = 4'b0001;     //  4 = 000100\n      3'd3: B = 4'b0010;     //  9 = 001001\n      3'd4: B = 4'b{{b1}};   // 16\n      3'd5: B = 4'b{{b2}};   // 25\n      3'd6: B = 4'b{{b3}};   // 36\n      3'd7: B = 4'b{{b4}};   // 49\n    endcase\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_rom8x4;\n  reg  [2:0] A;\n  wire [5:2] B;\n  wire [5:0] sq = {B, 1'b0, A[0]};   // B5 B4 B3 B2 B1 B0\n\n  rom8x4 ins_name(.A(A), .B(B));\n\n  initial begin\n    $monitor(\"%3t: A=%b B=%b A*A=%b (%0d)\", $time, A, B, sq, sq);\n    A = 3'b000;\n    repeat (7) #10 A = A + 1;\n    #10 $finish;\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: 주소 4(16)의 B5~B2",
+      "chars": 4
+    },
+    "b2": {
+      "label": "빈칸 2: 주소 5(25)의 B5~B2",
+      "chars": 4
+    },
+    "b3": {
+      "label": "빈칸 3: 주소 6(36)의 B5~B2",
+      "chars": 4
+    },
+    "b4": {
+      "label": "빈칸 4: 주소 7(49)의 B5~B2",
+      "chars": 4
+    }
+  },
+  "hints": [
+    "A*A를 6비트 2진수로 쓰고, 왼쪽 네 비트(B5 B4 B3 B2)만 적어요.",
+    "16 = 010000, 25 = 011001, 36 = 100100, 49 = 110001이에요.",
+    "빈칸 1은 0100이에요. 나머지도 6비트의 앞 네 자리를 적어요."
+  ],
+  "explain": "16, 25, 36, 49를 6비트로 쓰면 010000, 011001, 100100, 110001이라 B5~B2는 0100, 0110, 1001, 1100이에요. 출력 하나씩 보면 최소항의 합이에요. B5는 6번과 7번 주소에서만 1이라 A2·A1이에요.",
+  "scene": {
+    "cols": 9,
+    "rows": 3,
+    "gates": [
+      {
+        "id": "box",
+        "label": "ROM 8x4",
+        "at": [
+          4,
+          1
+        ],
+        "roof": "blue",
+        "in": {
+          "A": "A"
+        },
+        "out": {
+          "B": "B"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "signal": "A",
+        "cells": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "B",
+        "cells": [
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            1
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          0,
+          1
+        ]
+      },
+      {
+        "signal": "B",
+        "at": [
+          8,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "A": "t_rom8x4.A",
+    "B": "t_rom8x4.B"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 0,
+      "value": "0000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 10,
+      "value": "0000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 20,
+      "value": "0001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 30,
+      "value": "0010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 40,
+      "value": "0100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 50,
+      "value": "0110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 60,
+      "value": "1001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "B",
+      "time": 70,
+      "value": "1100"
+    }
+  ],
+  "solution": {
+    "b1": "0100",
+    "b2": "0110",
+    "b3": "1001",
+    "b4": "1100"
+  }
+}

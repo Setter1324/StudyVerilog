@@ -1,12 +1,17 @@
 {
   "subject": "VERILOG",
-  "weeks": "1~8주차",
+  "weeks": "1~15주차",
   "zones": [
     { "id": 1, "name": "게이트 마을", "weeks": "1-2주차", "topics": "assign, 게이트 프리미티브와 지연, 테스트벤치, $monitor", "ready": true },
     { "id": 2, "name": "갈림길 역", "weeks": "3주차", "topics": "벡터, 조건 연산자, bufif1, MUX, 계층 모듈", "ready": false },
     { "id": 3, "name": "전광판 광장", "weeks": "4주차 전반", "topics": "priority encoder, case·casez, 7-세그먼트 디코더", "ready": false },
     { "id": 4, "name": "덧셈 농장", "weeks": "4주차 후반~5주차 전반", "topics": "half·full adder, RCA, generate for, 지연 분석", "ready": false },
     { "id": 5, "name": "봉화 언덕", "weeks": "5주차 후반~7주차", "topics": "CLA, prefix adder, carry generator", "ready": false },
-    { "id": 6, "name": "거울 동굴", "weeks": "8주차", "topics": "2의 보수, 가감산기, overflow, reg signed", "ready": false }
+    { "id": 6, "name": "거울 동굴", "weeks": "8주차", "topics": "2의 보수, 가감산기, overflow, reg signed", "ready": false },
+    { "id": 7, "name": "곱셈 방앗간", "weeks": "9주차", "topics": "signed 곱셈, 부호 확장, Booth 알고리즘", "ready": true },
+    { "id": 8, "name": "시계탑 마을", "weeks": "10-11주차", "topics": "SR·D 래치, D 플립플롭, posedge, reset·enable, T·JK 플립플롭", "ready": true },
+    { "id": 9, "name": "신호등 사거리", "weeks": "12주차", "topics": "FSM, Moore·Mealy, always_comb와 case, divide-by-N, 순서 검출기", "ready": true },
+    { "id": 10, "name": "회전목마 광장", "weeks": "13주차", "topics": "3-bit 카운터, 건너뛰는·거꾸로 카운터, 레지스터, 시프트 레지스터", "ready": true },
+    { "id": 11, "name": "기억 창고", "weeks": "14-15주차", "topics": "부동소수점, RAM 주소, parameter, 메모리 배열, ROM", "ready": true }
   ]
 }

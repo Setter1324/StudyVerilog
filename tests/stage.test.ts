@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import stageList from '../content/verilog/stages.json';
 import { changedLines, fileKey, solutionView, visibleSource, type StageData } from '../src/sim/stage';
 
 // 도움 칸의 정답 보기 (순차 재생과 게이트 입구 계획 7장)
@@ -7,8 +8,8 @@ const stages = import.meta.glob<StageData>('../content/verilog/stages/*.json', {
 describe('정답 보기 solutionView', () => {
   const all = Object.values(stages);
 
-  it('스테이지 15개를 모두 읽는다', () => {
-    expect(all.length).toBe(15);
+  it('목록(stages.json)의 스테이지를 모두 읽는다', () => {
+    expect(all.map((st) => st.id).sort()).toEqual(stageList.stages.map((st) => st.id).sort());
   });
 
   for (const data of all) {

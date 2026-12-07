@@ -1,0 +1,215 @@
+{
+  "id": "v11-07",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 강의자료의 테스트벤치는 인스턴스를 reg 선언보다 앞에 쓰는데, Icarus Verilog는 선언보다 앞에서 쓴 이름을 받지 않아 인스턴스를 선언 뒤로 옮겼다. `timescale 1ns/1ps는 파형 시각을 틱으로 맞추려고 뺐고, $monitor 줄을 더했다. 장면이 짧게 읽히도록 끝 시각을 200에서 100으로 줄였다.",
+  "type": "predict",
+  "top": "t_register_array",
+  "intro": "we는 쓰기를 허락하는 신호예요. t=16에 adr가, t=26에 d_in이 바뀌고, t=36에 we가 1이 돼요. 코드를 읽고 t=40에서 d_out을 골라요.",
+  "files": {
+    "design.sv": {
+      "template": "module register_array #(parameter N=2,M=8)(input [N-1:0]adr, input RST, input we, input [M-1:0]d_in, input CLK, output [M-1:0]d_out);\n\n  reg [M-1:0]mem[2**N-1:0];\n\n  generate for(genvar i=0; i<2**N; i=i+1) begin\n    always @(posedge CLK) begin\n      if (RST==1) mem[i]<=0;\n    end\n  end endgenerate\n\n  always @(posedge CLK) begin\n    if (RST==0 && we==1) begin mem[adr]<=d_in; end\n  end\n\n  assign d_out=mem[adr];\n\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_register_array;\n  reg [1:0]adr=2'b01;\n  reg rst=1'b1;\n  reg we=1'b0;\n  reg [7:0]d_in=8'b0000_1101;\n  reg clk=1'b0;\n  wire [7:0]d_out;\n\n  register_array #(.N(2),.M(8)) Mtb0(.adr(adr),.RST(rst),.we(we),.d_in(d_in),.CLK(clk),.d_out(d_out));\n\n  always begin #5 clk=!clk; if ($time==100) $finish; end\n\n  initial begin\n    #6 rst=!rst;\n    forever begin\n      #10 adr=adr+2'b01;\n      #10 d_in=d_in+8'b0110_0101;\n      #10 we=!we;\n    end\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n    $monitor(\"%3t: adr=%b rst=%b we=%b d_in=%b d_out=%b\", $time, adr, rst, we, d_in, d_out);\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=40에서 d_out은?",
+    "signal": "d_out",
+    "time": 40,
+    "choices": [
+      "00000000",
+      "01110010",
+      "00001101",
+      "xxxxxxxx"
+    ]
+  },
+  "hints": [
+    "mem[adr]<=d_in은 always @(posedge CLK) 안에 있어요. 클럭이 0에서 1로 올라가는 순간에만 써요.",
+    "클럭은 t=5, 15, 25, 35, 45...에 올라가요. t=35에는 we가 아직 0이에요.",
+    "t=40까지 2번 word에는 아무것도 쓰지 않았어요. t=5의 reset 값 그대로예요."
+  ],
+  "explain": "쓰기는 we가 1이고 클럭이 올라가는 순간에만 일어나요. we는 t=36에 1이 되고 다음으로 클럭이 올라가는 때는 t=45라서, t=40의 d_out은 reset으로 넣은 00000000이에요. t=45에야 01110010이 써져요.",
+  "scene": {
+    "cols": 11,
+    "rows": 7,
+    "gates": [
+      {
+        "id": "mem",
+        "label": "Mtb0",
+        "at": [
+          4,
+          2
+        ],
+        "size": [
+          3,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "adr": "adr",
+          "d_in": "d_in",
+          "RST": "rst",
+          "we": "we",
+          "CLK": "clk"
+        },
+        "out": {
+          "d_out": "d_out"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "we",
+        "cells": [
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "adr",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "d_in",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "signal": "d_out",
+        "cells": [
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            9,
+            3
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "d_out",
+        "at": [
+          10,
+          3
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "adr": "t_register_array.adr",
+    "d_in": "t_register_array.d_in",
+    "rst": "t_register_array.rst",
+    "we": "t_register_array.we",
+    "clk": "t_register_array.clk",
+    "d_out": "t_register_array.d_out"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 40,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 45,
+      "value": "01110010"
+    }
+  ],
+  "solution": {
+    "answer": "00000000"
+  }
+}

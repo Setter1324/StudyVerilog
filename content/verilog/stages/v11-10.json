@@ -1,0 +1,279 @@
+{
+  "id": "v11-10",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 강의자료의 테스트벤치는 인스턴스를 reg 선언보다 앞에 쓰는데, Icarus Verilog는 선언보다 앞에서 쓴 이름을 받지 않아 인스턴스를 선언 뒤로 옮겼다. `timescale 1ns/1ps는 파형 시각을 틱으로 맞추려고 뺐고, $monitor 줄을 더했다. 숨은 테스트벤치는 8쪽의 테스트벤치이고, 끝 시각은 강의자료대로 200이다.",
+  "type": "design",
+  "top": "t_register_array",
+  "intro": "보스예요. 기억 창고 register_array를 처음부터 지어요. 숨은 테스트벤치가 t=200까지 클럭에 맞춰 쓰고 읽어요. 앞서 써 둔 word를 나중에 다시 읽었을 때 그 값이 그대로 나와야 해요.",
+  "files": {
+    "design.sv": {
+      "template": "// 기억 창고 register_array를 지어요.\n// - word 2**N개, word마다 M비트\n// - 클럭이 올라갈 때 RST가 1이면 모든 word를 0으로 비워요\n// - 클럭이 올라갈 때 RST가 0이고 we가 1이면 d_in을 mem[adr]에 써요\n// - d_out은 지금 adr의 word를 늘 보여 줘요\nmodule register_array #(parameter N=2,M=8)(input [N-1:0]adr, input RST, input we, input [M-1:0]d_in, input CLK, output [M-1:0]d_out);\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_register_array;\n  reg [1:0]adr=2'b01;\n  reg rst=1'b1;\n  reg we=1'b0;\n  reg [7:0]d_in=8'b0000_1101;\n  reg clk=1'b0;\n  wire [7:0]d_out;\n\n  register_array #(.N(2),.M(8)) Mtb0(.adr(adr),.RST(rst),.we(we),.d_in(d_in),.CLK(clk),.d_out(d_out));\n\n  always begin #5 clk=!clk; if ($time==200) $finish; end\n\n  initial begin\n    #6 rst=!rst;\n    forever begin\n      #10 adr=adr+2'b01;\n      #10 d_in=d_in+8'b0110_0101;\n      #10 we=!we;\n    end\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n    $monitor(\"%3t: adr=%b rst=%b we=%b d_in=%b d_out=%b\", $time, adr, rst, we, d_in, d_out);\n  end\nendmodule\n"
+  },
+  "hints": [
+    "필요한 것은 네 가지예요: mem 선언, reset, we가 1일 때 쓰기, d_out 읽기.",
+    "reg [M-1:0]mem[2**N-1:0];로 창고를 만들고, always @(posedge CLK) 안에서 비우거나 써요. 읽기는 assign d_out=mem[adr];예요.",
+    "강의자료처럼 generate for로 word마다 reset을 따로 써도 되고, always 하나 안에서 for 반복문으로 비워도 돼요. 쓰기 조건은 if (RST==0 && we==1)이에요."
+  ],
+  "explain": "mem 선언으로 M비트 word 2^N개를 만들고, 클럭이 올라갈 때 RST면 비우고 we면 써요. d_out은 assign으로 늘 mem[adr]를 보여 줘서, t=136에 2번 주소로 돌아오면 t=45에 써 둔 01110010이 다시 나와요.",
+  "scene": {
+    "cols": 11,
+    "rows": 7,
+    "gates": [
+      {
+        "id": "mem",
+        "label": "Mtb0",
+        "at": [
+          4,
+          2
+        ],
+        "size": [
+          3,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "adr": "adr",
+          "d_in": "d_in",
+          "RST": "rst",
+          "we": "we",
+          "CLK": "clk"
+        },
+        "out": {
+          "d_out": "d_out"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "we",
+        "cells": [
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "adr",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "d_in",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "signal": "d_out",
+        "cells": [
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            9,
+            3
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "d_out",
+        "at": [
+          10,
+          3
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "adr": "t_register_array.adr",
+    "d_in": "t_register_array.d_in",
+    "rst": "t_register_array.rst",
+    "we": "t_register_array.we",
+    "clk": "t_register_array.clk",
+    "d_out": "t_register_array.d_out"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 5,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 40,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 45,
+      "value": "01110010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 46,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 55,
+      "value": "01110010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 65,
+      "value": "11010111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 76,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 105,
+      "value": "00111100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 106,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 125,
+      "value": "10100001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 136,
+      "value": "01110010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 166,
+      "value": "11010111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 185,
+      "value": "01101011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 196,
+      "value": "00111100"
+    },
+    {
+      "kind": "end",
+      "time": 200
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module register_array #(parameter N=2,M=8)(input [N-1:0]adr, input RST, input we, input [M-1:0]d_in, input CLK, output [M-1:0]d_out);\n\n  reg [M-1:0]mem[2**N-1:0];\n\n  generate for(genvar i=0; i<2**N; i=i+1) begin\n    always @(posedge CLK) begin\n      if (RST==1) mem[i]<=0;\n    end\n  end endgenerate\n\n  always @(posedge CLK) begin\n    if (RST==0 && we==1) begin mem[adr]<=d_in; end\n  end\n\n  assign d_out=mem[adr];\n\nendmodule\n"
+  }
+}

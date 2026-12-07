@@ -1,0 +1,187 @@
+{
+  "id": "v8-07",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 설계는 강의 11쪽 D_FF_rst에서 Q<=w를 Q<=D로 바꾼 버그 수정 문제다. 11쪽에는 D_FF_rst의 테스트벤치가 없어 10쪽 t_D_FF 모양(클럭 #5)으로 직접 썼다.",
+  "type": "fix",
+  "top": "t_D_FF_rst",
+  "intro": "reset 있는 D 플립플롭은 RST가 1이면 D를 무시하고 다음 클럭에 Q를 0으로 만들어요. 강의 11쪽처럼 AND 건물이 D와 !RST를 묶어 w를 만들었는데, t=25에 RST가 1인데도 q가 0이 되지 않아요. 고쳐요.",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=D; end\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_D_FF_rst;\n  reg d=1'b0;\n  reg clk=1'b0;\n  reg rst=1'b0;\n  wire q;\n\n  D_FF_rst Mtb0(d,clk,rst,q);\n\n  always begin #5 clk=!clk; if ($time==60) $finish; end\n\n  initial begin\n    #11 d=1;\n    #40 d=0;\n  end\n\n  initial begin\n    #22 rst=1;\n    #15 rst=0;\n  end\n\n  initial begin\n    $monitor(\"time=%3t,d=%b,clk=%b,rst=%b,q=%b\",$time,d,clk,rst,q);\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n  end\nendmodule\n"
+    }
+  },
+  "hints": [
+    "AND 건물은 RST가 1이면 w를 0으로 만들어요. 그런데 플립플롭이 그 w를 받고 있나요?",
+    "always 블록 안에서 Q에 넣는 값을 봐요. D를 바로 넣으면 AND 건물을 거치지 않아요.",
+    "Q<=D를 Q<=w로 고쳐요."
+  ],
+  "explain": "플립플롭은 D 대신 w = D & !RST를 받아야 해요. 그러면 RST가 1인 동안 오르는 클럭마다 Q가 0이 되고, RST가 0이면 보통 D 플립플롭처럼 움직여요. 리셋도 클럭 모서리에서만 일어나서 t=22에 RST가 올라도 q는 t=25까지 1이에요.",
+  "scene": {
+    "cols": 8,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "dff",
+        "label": "D_FF_rst",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "CLK": "clk",
+          "D": "d",
+          "RST": "rst"
+        },
+        "out": {
+          "Q": "q"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "d",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "q",
+        "at": [
+          7,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "d": "t_D_FF_rst.d",
+    "clk": "t_D_FF_rst.clk",
+    "rst": "t_D_FF_rst.rst",
+    "q": "t_D_FF_rst.q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 5,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 15,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 24,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 25,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 35,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 45,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 55,
+      "value": "0"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n"
+  }
+}

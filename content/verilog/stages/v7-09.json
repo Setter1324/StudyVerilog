@@ -1,0 +1,245 @@
+{
+  "id": "v7-09",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 9주차 강의자료에는 Verilog 코드가 없어 원리와 표를 보고 코드를 만들었다.",
+  "type": "design",
+  "top": "t_booth",
+  "intro": "booth_step 모듈을 처음부터 써요. 표의 한 줄(A, Q, q0)을 받아 다음 줄(nA, nQ, nq0)을 내는 건물이에요. 숨은 테스트벤치가 강의자료 10~12쪽의 연습 문제 세 개(15 × -2, 3 × -9, 5 × -4)를 5틱에 한 줄씩 돌려요. 통과하면 파형의 AQ를 보고 답을 골라 다시 실행해요.",
+  "files": {
+    "design.sv": {
+      "template": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  // 1. q[1:0] = {Q[0], q0}에 따라 A에 M을 더하거나 빼요\n  // 2. {A, Q, q0}를 오른쪽으로 한 칸 밀어요. A의 MSB는 그대로예요\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_booth;\n  reg  [4:0] M, Q, A;\n  reg        q0;\n  reg  [2:0] count;\n  wire [4:0] nA, nQ;\n  wire       nq0;\n  wire [9:0] AQ = {A, Q};\n\n  booth_step step(A, Q, q0, M, nA, nQ, nq0);\n\n  initial begin\n    $monitor(\"%3t: M=%b count=%0d A=%b Q=%b q0=%b\", $time, M, count, A, Q, q0);\n    M = 5'b01111; Q = 5'b11110; A = 0; q0 = 0; count = 5;     // 15 × -2\n    repeat (5) #5 begin {A, Q, q0} = {nA, nQ, nq0}; count = count - 1; end\n    $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    #5 M = 5'b00011; Q = 5'b10111; A = 0; q0 = 0; count = 5;  // 3 × -9\n    repeat (5) #5 begin {A, Q, q0} = {nA, nQ, nq0}; count = count - 1; end\n    $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    #5 M = 5'b00101; Q = 5'b11100; A = 0; q0 = 0; count = 5;  // 5 × -4\n    repeat (5) #5 begin {A, Q, q0} = {nA, nQ, nq0}; count = count - 1; end\n    $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    #5 $finish;\n  end\nendmodule\n"
+  },
+  "question": {
+    "kind": "choice",
+    "afterRun": true,
+    "prompt": "t=55(3 × -9를 다 푼 때)에서 AQ는?",
+    "signal": "AQ",
+    "time": 55,
+    "choices": [
+      "1111100101",
+      "0000011011",
+      "1111111001",
+      "1110011111"
+    ]
+  },
+  "hints": [
+    "한 줄에 두 가지를 해요. q[1:0] = {Q[0], q0}에 따라 A ± M을 하고, 그 결과와 Q, q0을 오른쪽으로 한 칸 밀어요.",
+    "7-6의 case와 7-7의 >>>를 모아요. 더하거나 뺀 값을 reg signed [4:0] sum에 담아 두면 밀기가 쉬워요.",
+    "nA = sum >>> 1, nQ = {sum[0], Q[4:1]}, nq0 = Q[0]이에요."
+  ],
+  "explain": "한 줄은 q[1:0]을 보고 더하거나 빼기, 그리고 A의 MSB를 지키며 밀기예요. 15 × -2 = 11111_00010(-30), 3 × -9 = 11111_00101(-27), 5 × -4 = 11111_01100(-20)이 나와요.",
+  "scene": {
+    "cols": 8,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "step",
+        "label": "Booth",
+        "at": [
+          3,
+          2
+        ],
+        "size": [
+          1,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "A": "A",
+          "Q": "Q",
+          "M": "M"
+        },
+        "out": {
+          "nA": "nA",
+          "nQ": "nQ"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "signal": "A",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "Q",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "M",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "nA",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "nQ",
+        "cells": [
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            4
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "nA",
+        "at": [
+          7,
+          2
+        ]
+      },
+      {
+        "signal": "nQ",
+        "at": [
+          7,
+          4
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "M": "t_booth.M",
+    "A": "t_booth.A",
+    "Q": "t_booth.Q",
+    "q0": "t_booth.q0",
+    "count": "t_booth.count",
+    "nA": "t_booth.nA",
+    "nQ": "t_booth.nQ",
+    "AQ": "t_booth.AQ"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "AQ",
+      "time": 25,
+      "value": "1111100010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "11110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 40,
+      "value": "11111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 45,
+      "value": "10110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 50,
+      "value": "00001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 50,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "AQ",
+      "time": 55,
+      "value": "1111100101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 70,
+      "value": "00000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "11101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "AQ",
+      "time": 85,
+      "value": "1111101100"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  wire [1:0] q = {Q[0], q0};     // 표의 q[1:0]\n  reg  signed [4:0] sum;         // A ± M\n\n  always_comb\n    case (q)\n      2'b01: sum = A + M;\n      2'b10: sum = A - M;\n      default: sum = A;          // 00, 11: 그대로\n    endcase\n\n  // AQ를 오른쪽으로 한 칸 민다. A의 MSB는 그대로\n  assign nA  = sum >>> 1;\n  assign nQ  = {sum[0], Q[4:1]};\n  assign nq0 = Q[0];\nendmodule\n",
+    "answer": "1111100101"
+  }
+}

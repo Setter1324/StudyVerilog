@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react';
-import { pickNext, STAGES, stageById, stagesOf, SUBJECT, TYPE_NAMES, ZONES, zoneById } from '../state/content';
+import { pickNext, STAGES, stageById, stagesOf, SUBJECT, TYPE_NAMES, ZONES, zoneById, zoneOpen } from '../state/content';
 import { useProgress } from '../state/progress';
 import { Button, Card, Chip, ProgressBar, ValueBadge, ZonePin, type SignalValue } from '../ui';
 import { buildIsland, buildValueSprite } from '../world/island';
@@ -121,15 +121,15 @@ function IslandMap() {
       <IsoSvg
         scene={ISLAND}
         className={s.islandSvg}
-        title="여섯 구역이 한 길로 이어진 블록 섬. 알파카가 값을 싣고 길을 걷는다."
+        title="구역 1~6이 한 길로 이어진 블록 섬. 알파카가 값을 싣고 길을 걷는다."
       >
         <Walkers paths={ISLAND_WALK} pace="cell" />
       </IsoSvg>
       {pins.map((p) => {
         const zone = zoneById(p.zone)!;
         const style = { left: `${p.left}%`, top: `${p.top}%` };
-        return zone.ready ? (
-          <a key={p.zone} href="#/stages" className={s.pinHit} style={style} aria-label={`구역 ${zone.id} ${zone.name} 스테이지 보기`}>
+        return zoneOpen(zone) ? (
+          <a key={p.zone} href={`#/stages/${zone.id}`} className={s.pinHit} style={style} aria-label={`구역 ${zone.id} ${zone.name} 스테이지 보기`}>
             <span className={s.pinTag}>{zone.name}</span>
           </a>
         ) : (
@@ -197,15 +197,16 @@ export function Home() {
             {ZONES.map((z) => {
               const list = stagesOf(z.id);
               const n = list.filter((st) => done[st.id]).length;
+              const open = zoneOpen(z);
               const body = (
                 <>
                   <div className={s.zoneHead}>
-                    <ZonePin zone={z.id} dimmed={!z.ready} />
+                    <ZonePin zone={z.id} dimmed={!open} />
                     <span className={s.zoneWeeks}>{z.weeks}</span>
                   </div>
                   <h3 className={s.zoneName}>{z.name}</h3>
                   <p className={s.zoneTopics}>{z.topics}</p>
-                  {z.ready ? (
+                  {open ? (
                     <ProgressBar value={n} max={list.length} label={`${z.name} 진행`} />
                   ) : (
                     <Chip variant="status">준비 중</Chip>
@@ -213,9 +214,9 @@ export function Home() {
                 </>
               );
               return (
-                <Card key={z.id} as="li" variant={currentZone === z.id ? 'highlight' : 'default'} className={z.ready ? s.zone : `${s.zone} ${s.zoneOff}`}>
-                  {z.ready ? (
-                    <a href="#/stages" className={s.zoneLink} aria-label={`구역 ${z.id} ${z.name}`}>
+                <Card key={z.id} as="li" variant={currentZone === z.id ? 'highlight' : 'default'} className={open ? s.zone : `${s.zone} ${s.zoneOff}`}>
+                  {open ? (
+                    <a href={`#/stages/${z.id}`} className={s.zoneLink} aria-label={`구역 ${z.id} ${z.name}`}>
                       {body}
                     </a>
                   ) : (

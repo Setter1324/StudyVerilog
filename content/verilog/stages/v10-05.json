@@ -1,0 +1,191 @@
+{
+  "id": "v10-05",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 4쪽의 빈 T 표를 빈칸으로 삼았다. 강의자료에 코드가 없어 1쪽 카운터 모양으로 직접 썼다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "fill",
+  "top": "t_counter_3bit_skip_t",
+  "intro": "이번 카운터는 101을 건너뛰어요: 000, 001, 010, 011, 100, 110, 111, 다시 000. 101은 오지 않는 상태라 그 줄의 T는 아무 값이어도 돼요(don't care). T2는 채워 두었어요. T0과 T1을 채워요.",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule T_FF_rst(input T,CLK,RST, output reg Q);\n  wire w;\n  xor (w,T,Q);\n  D_FF_rst M00(w,CLK,RST,Q);\nendmodule\n\nmodule counter_3bit_skip_t(input CLK,RST, output reg [2:0]A);\n  T_FF_rst M10({{b1}},CLK,RST,A[0]);\n  T_FF_rst M11({{b2}},CLK,RST,A[1]);\n  T_FF_rst M12(A[1]&A[0],CLK,RST,A[2]);\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_counter_3bit_skip_t;\n  reg CLK,RST;\n  wire [2:0]A;\n\n  counter_3bit_skip_t ins_name(CLK,RST,A);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,A=%b\", $time, RST, A);\n    RST=1;\n    #6 RST=0;\n    #74 $finish;\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: A[0]을 뒤집는 조건 T0",
+      "chars": 12
+    },
+    "b2": {
+      "label": "빈칸 2: A[1]을 뒤집는 조건 T1",
+      "chars": 16
+    }
+  },
+  "hints": [
+    "현재 상태와 다음 상태를 비트마다 비교해서 바뀌는 줄에 T=1을 적어요. 101 줄은 X라서 0이든 1이든 식이 짧아지는 쪽으로 정해요.",
+    "T0은 100에서 110으로 갈 때만 0이에요. T1은 A[0]이 1인 줄과 100 줄에서 1이에요.",
+    "T0 = ~A[2]|A[1], T1 = A[0]|(A[2]&~A[1]) 꼴이에요. 같은 동작이면 다른 식도 정답이에요."
+  ],
+  "explain": "101을 don't care로 두면 T0 = ~A[2]|A[1], T1 = A[0]|(A[2]&~A[1])처럼 짧아져요. 101은 오지 않으니 그 줄을 어떻게 정해도 파형은 같아요.",
+  "scene": {
+    "cols": 9,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          4
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "counter_skip_t",
+        "at": [
+          4,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "RST": "RST",
+          "CLK": "CLK"
+        },
+        "out": {
+          "A": "A"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "A",
+        "cells": [
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          8,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_counter_3bit_skip_t.CLK",
+    "RST": "t_counter_3bit_skip_t.RST",
+    "A": "t_counter_3bit_skip_t.A"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 15,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 25,
+      "value": "010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 45,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 55,
+      "value": "110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 65,
+      "value": "111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "000"
+    }
+  ],
+  "solution": {
+    "b1": "~A[2]|A[1]",
+    "b2": "A[0]|(A[2]&~A[1])"
+  }
+}

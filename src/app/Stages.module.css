@@ -20,6 +20,47 @@
   color: var(--muted);
 }
 
+/* 구역 고르기: 줄바꿈해서 좁은 폭에서도 가로 스크롤이 없다 */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--icon-button);
+  padding: 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-ui) var(--ease-ui);
+}
+
+a.pick:hover {
+  background: var(--surface-soft);
+}
+
+.pick:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.pick[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 800;
+}
+
 .zone {
   margin-top: 32px;
 }

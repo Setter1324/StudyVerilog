@@ -1,0 +1,195 @@
+{
+  "id": "v7-07",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 9주차 강의자료에는 Verilog 코드가 없어 원리와 표를 보고 코드를 만들었다.",
+  "type": "fix",
+  "top": "t_booth",
+  "intro": "강의자료 8쪽 표에서 count가 3인 줄의 A는 11010이에요. 그런데 이 코드를 돌리면 01010이 나와요. AQ를 오른쪽으로 밀 때 A의 MSB(부호 비트)는 그대로 있어야 해요. design.sv를 고쳐 표와 같게 만들어요.",
+  "files": {
+    "design.sv": {
+      "template": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  wire [1:0] q = {Q[0], q0};     // 표의 q[1:0]\n  reg  signed [4:0] sum;         // A ± M\n\n  always_comb\n    case (q)\n      2'b01: sum = A + M;\n      2'b10: sum = A - M;\n      default: sum = A;          // 00, 11: 그대로\n    endcase\n\n  // AQ를 오른쪽으로 한 칸 민다. A의 MSB는 그대로\n  assign nA  = sum >> 1;\n  assign nQ  = {sum[0], Q[4:1]};\n  assign nq0 = Q[0];\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_booth;\n  reg  [4:0] M, Q, A;\n  reg        q0;\n  reg  [2:0] count;\n  wire [4:0] nA, nQ;\n  wire       nq0;\n\n  booth_step step(A, Q, q0, M, nA, nQ, nq0);\n\n  initial begin\n    $monitor(\"%3t: count=%0d A=%b Q=%b q0=%b\", $time, count, A, Q, q0);\n    M = 5'b01011; Q = 5'b01110;          // 11 × 14\n    A = 5'b00000; q0 = 0; count = 5;\n    repeat (5) begin\n      #10 {A, Q, q0} = {nA, nQ, nq0};    // 표의 다음 줄\n      count = count - 1;\n    end\n    #10 $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    $finish;\n  end\nendmodule\n"
+    }
+  },
+  "hints": [
+    ">>는 비는 왼쪽 칸에 0을 넣어요. 음수 A(MSB가 1)를 밀면 양수가 돼 버려요.",
+    "nA 줄을 봐요. signed 값을 밀 때 비는 칸에 MSB를 복사하는 산술 시프트 연산자가 있어요.",
+    "assign nA = sum >>> 1; 로 고쳐요. sum이 reg signed라서 >>>가 MSB를 복사해요."
+  ],
+  "explain": ">>>는 signed 값을 밀 때 비는 칸에 MSB를 복사해요. 그래서 10101(A - M)을 밀면 11010이 돼 음수가 음수로 남아요. {sum[4], sum[4:1]}로 써도 결과가 같아서 정답이에요.",
+  "scene": {
+    "cols": 8,
+    "rows": 3,
+    "gates": [
+      {
+        "id": "shr",
+        "label": "≫ 1",
+        "at": [
+          3,
+          1
+        ],
+        "roof": "gray",
+        "in": [
+          "sum"
+        ],
+        "out": "nA"
+      }
+    ],
+    "roads": [
+      {
+        "signal": "sum",
+        "cells": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "nA",
+        "cells": [
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "nA",
+        "at": [
+          7,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "M": "t_booth.M",
+    "A": "t_booth.A",
+    "Q": "t_booth.Q",
+    "q0": "t_booth.q0",
+    "count": "t_booth.count",
+    "nA": "t_booth.nA",
+    "nQ": "t_booth.nQ",
+    "sum": "t_booth.step.sum"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 10,
+      "value": "00000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 10,
+      "value": "00111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 10,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 20,
+      "value": "11010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 20,
+      "value": "10011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 20,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 30,
+      "value": "11101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 30,
+      "value": "01001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 30,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 40,
+      "value": "11110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 40,
+      "value": "10100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 40,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 50,
+      "value": "00100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 50,
+      "value": "11010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 50,
+      "value": "0"
+    },
+    {
+      "kind": "logIncludes",
+      "text": "AQ=0010011010 (154)"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  wire [1:0] q = {Q[0], q0};     // 표의 q[1:0]\n  reg  signed [4:0] sum;         // A ± M\n\n  always_comb\n    case (q)\n      2'b01: sum = A + M;\n      2'b10: sum = A - M;\n      default: sum = A;          // 00, 11: 그대로\n    endcase\n\n  // AQ를 오른쪽으로 한 칸 민다. A의 MSB는 그대로\n  assign nA  = sum >>> 1;\n  assign nQ  = {sum[0], Q[4:1]};\n  assign nq0 = Q[0];\nendmodule\n",
+    "file:testbench.sv": "module t_booth;\n  reg  [4:0] M, Q, A;\n  reg        q0;\n  reg  [2:0] count;\n  wire [4:0] nA, nQ;\n  wire       nq0;\n\n  booth_step step(A, Q, q0, M, nA, nQ, nq0);\n\n  initial begin\n    $monitor(\"%3t: count=%0d A=%b Q=%b q0=%b\", $time, count, A, Q, q0);\n    M = 5'b01011; Q = 5'b01110;          // 11 × 14\n    A = 5'b00000; q0 = 0; count = 5;\n    repeat (5) begin\n      #10 {A, Q, q0} = {nA, nQ, nq0};    // 표의 다음 줄\n      count = count - 1;\n    end\n    #10 $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    $finish;\n  end\nendmodule\n"
+  }
+}

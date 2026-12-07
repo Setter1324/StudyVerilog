@@ -77,7 +77,7 @@ export function App() {
         </Lazy>
       );
     case 'stages':
-      return <Stages />;
+      return <Stages zone={route.zone} />;
     case 'play':
       return <Play key={route.id} id={route.id} devMs={route.ms} />;
     case 'free':

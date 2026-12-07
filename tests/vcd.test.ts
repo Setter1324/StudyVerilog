@@ -90,6 +90,8 @@ describe('로그 시각', () => {
       { t: 15, text: ' 15: A=1' },
       { t: 15, text: 'VCD info: done' },
     ]);
+    // 10주차부터의 강의자료 모양
+    expect(attachLogTimes(['time=  5,q=1', 'time= 15,q=0'].join('\n')).map((l) => l.t)).toEqual([5, 15]);
   });
 
   it('buildTimeline은 VCD와 로그를 묶는다', () => {

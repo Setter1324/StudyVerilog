@@ -1,0 +1,201 @@
+{
+  "id": "v9-02",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 테스트벤치는 강의자료에 없어 7쪽과 9쪽의 조건(RST는 t<7에서 1, 클럭은 0에서 시작해 5, 15, 25, …에 올라감)으로 직접 썼다.",
+  "type": "predict",
+  "top": "t_FSM_zero_detect",
+  "intro": "앞 스테이지의 FSM이에요. 출력 건물은 and (Y,S[1]||S[0],!X);로 지었고, 상태 S는 클럭이 올라갈 때(5, 15, 25, …)만 바뀌어요. t=25에 S가 11이 되고, t=27에 X가 1에서 0이 돼요. 다음 클럭은 t=35예요. t=28에서 Y는 무엇일까요?",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_RST(input D,CLK,RST, output reg Q);\n  always @(posedge CLK) begin Q<=(D&&!RST); end\nendmodule\n\nmodule FSM_zero_detect(input X,CLK,RST, output Y,output reg [1:0]S);\n  wire [1:0]w;\n  assign w[1]=X&&(S[1]||S[0]);\n  assign w[0]=!S[1]&&X;\n  D_FF_RST M00(w[1],CLK,RST,S[1]);\n  D_FF_RST M01(w[0],CLK,RST,S[0]);\n  and (Y,S[1]||S[0],!X);\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_FSM_zero_detect;\n  reg X=1'b0;\n  reg CLK=1'b0;\n  reg RST=1'b1;\n  wire Y;\n  wire [1:0]S;\n\n  FSM_zero_detect Mtb0(X,CLK,RST,Y,S);\n\n  always begin #5 CLK=!CLK; if ($time==100) $finish; end\n\n  initial begin\n    #7 RST=0; X=1;\n    #10 X=1;\n    #10 X=0;\n    #10 X=1;\n    #10 X=0;\n    #10 X=1;\n    #10 X=1;\n    #10 X=1;\n    #10 X=0;\n  end\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,X=%b,S=%b,Y=%b\",$time,RST,X,S,Y);\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=28에서 Y는?",
+    "signal": "Y",
+    "time": 28,
+    "choices": [
+      "0",
+      "1",
+      "x"
+    ]
+  },
+  "hints": [
+    "Moore 모델은 출력이 현재 상태만의 함수, Mealy 모델은 현재 상태와 입력의 함수예요.",
+    "and (Y,S[1]||S[0],!X);에는 입력 X가 들어 있어요. 이 건물은 클럭을 기다리지 않고 X가 바뀌면 바로 다시 계산해요.",
+    "t=28에서 S는 11, X는 0이에요. (1||1)&&!0을 계산해 봐요."
+  ],
+  "explain": "출력 Y가 입력 X를 바로 보므로 이 FSM은 Mealy 모델이에요. t=27에 X가 0이 되자 다음 클럭(t=35)을 기다리지 않고 Y가 1이 돼요. 1이 들어온 뒤 0이 오는 순간을 알려 주는 FSM이에요.",
+  "scene": {
+    "cols": 11,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "reg",
+        "label": "D_FF_RST ×2",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "gray",
+        "in": {
+          "D": "w",
+          "CLK": "CLK"
+        },
+        "out": {
+          "Q": "S"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      },
+      {
+        "id": "out",
+        "label": "출력",
+        "at": [
+          7,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "S": "S",
+          "X": "X"
+        },
+        "out": "Y"
+      }
+    ],
+    "roads": [
+      {
+        "signal": "w",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "S",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "X",
+        "cells": [
+          [
+            7,
+            4
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "Y",
+        "cells": [
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "Y",
+        "at": [
+          10,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "X": "t_FSM_zero_detect.X",
+    "CLK": "t_FSM_zero_detect.CLK",
+    "S": "t_FSM_zero_detect.S",
+    "Y": "t_FSM_zero_detect.Y",
+    "w": "t_FSM_zero_detect.Mtb0.w"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 28,
+      "value": "11"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 35,
+      "value": "00"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 26,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 27,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 35,
+      "value": "0"
+    }
+  ],
+  "solution": {
+    "answer": "1"
+  }
+}

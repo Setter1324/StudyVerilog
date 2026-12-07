@@ -16,13 +16,13 @@ interface QuestionBase {
 /**
  * 문제 칸. 정답을 적어 두지 않고 시뮬레이션 결과와 비교한다(number만 예외). (최종계획서 8.5)
  * - choice: 시각 time에서 signal의 값
- * - number: 타이밍형 숫자 답
+ * - number: 타이밍형 숫자 답. miss는 틀렸을 때의 문구(없으면 지연을 더해 보라는 기본 문구)
  * - dumped: signal이 파형(VCD)에 기록되는가. choices[0]은 "기록된다", choices[1]은 "기록되지 않는다"
  * - expr: 보기마다 불 함수(Verilog 식). 입력이 바뀌기 직전의 output 값과 모두 맞는 식이 정답
  */
 export type QuestionSpec =
   | (QuestionBase & { kind: 'choice'; signal: string; time: number; choices: string[] })
-  | (QuestionBase & { kind: 'number'; answer: number; unit?: string })
+  | (QuestionBase & { kind: 'number'; answer: number; unit?: string; miss?: string })
   | (QuestionBase & { kind: 'dumped'; signal: string; choices: string[] })
   | (QuestionBase & { kind: 'expr'; output: string; inputs: string[]; choices: string[] });
 
@@ -103,7 +103,7 @@ export function judge(q: QuestionSpec, a: string, tl: Timeline, bind: Record<str
     return undefined;
   }
   if (q.kind === 'number') {
-    if (Number(a) !== q.answer) return { message: '숫자가 달라요. 가장 늦게(또는 가장 먼저) 도착하는 길을 따라 지연을 더해 봐요' };
+    if (Number(a) !== q.answer) return { message: q.miss ?? '숫자가 달라요. 가장 늦게(또는 가장 먼저) 도착하는 길을 따라 지연을 더해 봐요' };
     return undefined;
   }
   if (q.kind === 'dumped') {

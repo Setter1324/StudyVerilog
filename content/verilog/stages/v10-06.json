@@ -1,0 +1,215 @@
+{
+  "id": "v10-06",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 5쪽(거꾸로 세기)과 6쪽(110을 건너뛰고 x로 멈추기)을 한 설계 문제로 묶었다. 6쪽의 질문 \"D, JK, T 가운데 무엇이 가장 쉬운가\"의 답(D, 그리고 행동 수준)은 해설에 직접 적었다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "design",
+  "top": "t_counter_3bit_skip_rev",
+  "intro": "111에서 000 쪽으로 거꾸로 세고 110은 건너뛰는 카운터를 설계해요: 000, 111, 101, 100, 011, 010, 001, 다시 000. x가 1이면 돌고 0이면 멈춰요. RST가 1이면 모서리에서 000이 돼요. 어떤 플립플롭으로 만들어도 되지만 행동 수준으로 쓰면 가장 쉬워요. 숨은 테스트벤치가 확인해요.",
+  "files": {
+    "design.sv": {
+      "template": "module counter_3bit_skip_rev(input CLK,RST,x, output reg [2:0]A);\n  // 000 → 111 → 101 → 100 → 011 → 010 → 001 → 000 (110은 건너뛴다)\n  // x가 1이면 돌고, 0이면 멈춘다. RST가 1이면 모서리에서 000이 된다.\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_counter_3bit_skip_rev;\n  reg CLK,RST,x;\n  wire [2:0]A;\n\n  counter_3bit_skip_rev ins_name(CLK,RST,x,A);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,x=%b,A=%b\", $time, RST, x, A);\n    RST=1; x=1;\n    #6 RST=0;\n    #30 x=0;\n    #10 x=1;\n    #54 $finish;\n  end\nendmodule\n"
+  },
+  "hints": [
+    "플립플롭 입력 표를 만드는 대신 always @(posedge CLK) 안에 다음 상태를 바로 적어요. 먼저 RST, 그다음 x를 봐요.",
+    "거꾸로 세기는 A-1이에요. 3비트에서 000-1은 111이 되니 따로 쓸 필요가 없어요. 예외는 111 다음이 110이 아니라 101인 것 하나예요.",
+    "if (RST==1) A<=3'b000; else if (x==1) begin if (A==3'b111) A<=3'b101; else A<=A-1; end 꼴이에요. case로 여덟 줄을 적어도 돼요."
+  ],
+  "explain": "행동 수준으로는 A-1로 거꾸로 세고 111에서만 101로 건너뛰면 돼요. 플립플롭으로 만든다면 다음 상태를 그대로 D에 넣는 D 플립플롭이 입력 표를 따로 만들지 않아서 가장 쉬워요.",
+  "scene": {
+    "cols": 9,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          4
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "counter_skip_rev",
+        "at": [
+          4,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "RST": "RST",
+          "x": "x",
+          "CLK": "CLK"
+        },
+        "out": {
+          "A": "A"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "x",
+        "cells": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "A",
+        "cells": [
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          8,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_counter_3bit_skip_rev.CLK",
+    "RST": "t_counter_3bit_skip_rev.RST",
+    "x": "t_counter_3bit_skip_rev.x",
+    "A": "t_counter_3bit_skip_rev.A"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 10,
+      "value": "000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 15,
+      "value": "111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 25,
+      "value": "101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 45,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 55,
+      "value": "011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 65,
+      "value": "010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 85,
+      "value": "000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 95,
+      "value": "111"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module counter_3bit_skip_rev(input CLK,RST,x, output reg [2:0]A);\n  reg [2:0]A_next;\n  always @(posedge CLK) begin\n    if (RST==1) A<=3'b000;\n    else A<=A_next;\n  end\n\n  always_comb begin\n    if (x==0) A_next=A;\n    else case (A)\n      3'b111: A_next=3'b101;\n      default: A_next=A-1;\n    endcase\n  end\nendmodule\n"
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "id": "v10-07",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 7쪽의 질문 \"시프트 레지스터와 무엇이 다른가(t_ccq)\"를 예측 문제로 삼았다. 시프트 레지스터 코드는 8쪽의 D_FF_rst 연결에서 MUX를 뺀 모양으로 직접 썼다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "predict",
+  "top": "t_shift_4bit",
+  "intro": "레지스터는 클럭을 같이 쓰는 플립플롭 묶음이라 모든 비트가 같은 모서리에 바뀌어요. 시프트 레지스터는 앞 플립플롭의 Q가 다음 플립플롭의 D예요(S_in → Q[3] → Q[0] → S_out). S_in은 처음부터 1이에요. RST가 풀린 뒤 모서리 두 번(t=15, t=25)이 지난 t=26에 Q는 무엇일까요?",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule shift_4bit(input S_in,CLK,RST, output reg [3:0]Q, output S_out);\n  D_FF_rst M04(Q[1],CLK,RST,Q[0]);\n  D_FF_rst M05(Q[2],CLK,RST,Q[1]);\n  D_FF_rst M06(Q[3],CLK,RST,Q[2]);\n  D_FF_rst M07(S_in,CLK,RST,Q[3]);\n  buf (S_out,Q[0]);\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_shift_4bit;\n  reg S_in,CLK,RST;\n  wire [3:0]Q;\n  wire S_out;\n\n  shift_4bit ins_name(S_in,CLK,RST,Q,S_out);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,S_in=%b,Q=%b,S_out=%b\", $time, RST, S_in, Q, S_out);\n    RST=1; S_in=1;\n    #6 RST=0;\n    #44 $finish;\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=26에서 Q는?",
+    "signal": "Q",
+    "time": 26,
+    "choices": [
+      "1000",
+      "1100",
+      "1111",
+      "0011"
+    ]
+  },
+  "hints": [
+    "네 플립플롭은 같은 모서리에서 동시에 D를 읽어요. 그 순간 D에 있는 것은 앞 플립플롭의 옛 Q예요.",
+    "앞 플립플롭의 Q는 모서리에서 t_ccq만큼 지난 뒤에야 바뀌어요. 그래서 1은 모서리마다 한 칸씩만 움직여요.",
+    "t=15에 Q[3]이 1이 되고, t=25에 Q[2]도 1이 돼요."
+  ],
+  "explain": "모든 비트가 같은 모서리에 바뀌지만 각 플립플롭은 앞 칸의 옛 값을 읽어서, 1이 모서리마다 한 칸씩 Q[3]에서 Q[0] 쪽으로 가요. 그래서 t=26의 Q는 1100이에요. 사이에 조합 회로가 없는 시프트 레지스터는 t_cd가 0이라 t_ccq ≥ t_hold여야 이렇게 한 칸씩 옮겨져요.",
+  "scene": {
+    "cols": 9,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          4
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "shift_4bit",
+        "at": [
+          4,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "RST": "RST",
+          "S_in": "S_in",
+          "CLK": "CLK"
+        },
+        "out": {
+          "Q": "Q"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "S_in",
+        "cells": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "Q",
+        "cells": [
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "Q",
+        "at": [
+          8,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_shift_4bit.CLK",
+    "RST": "t_shift_4bit.RST",
+    "S_in": "t_shift_4bit.S_in",
+    "Q": "t_shift_4bit.Q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 10,
+      "value": "0000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 15,
+      "value": "1000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 25,
+      "value": "1100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 35,
+      "value": "1110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 45,
+      "value": "1111"
+    }
+  ],
+  "solution": {
+    "answer": "1100"
+  }
+}

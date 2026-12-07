@@ -1,0 +1,216 @@
+{
+  "id": "v8-09",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 정답 예시와 숨은 테스트벤치는 강의 15쪽 그대로이고, 테스트벤치는 t=200에 끝나지만 JK의 네 경우(유지, 리셋, 셋, 뒤집기)를 모두 지나는 t=80에 끝나게 줄였다. 강의 테스트벤치는 인스턴스 줄을 reg·wire 선언보다 먼저 쓰지만 이 엔진(Icarus -g2012)에서는 declaration after use 오류라 선언을 위로 올렸다.",
+  "type": "design",
+  "top": "t_JK_FF_rst",
+  "intro": "JK 플립플롭은 D 플립플롭과 T 플립플롭의 일을 함께 해요. J=1, K=0이면 1로, J=0, K=1이면 0으로, 둘 다 1이면 뒤집고, 둘 다 0이면 그대로 둬요. 강의 14쪽의 식 D = JQ' + K'Q로 D_FF_rst 건물을 한 채 지어 JK_FF_rst를 완성해요. 숨은 테스트벤치가 네 경우를 모두 넣어 봐요.",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule JK_FF_rst(input J,K,CLK,RST, output reg Q);\n  // D = JQ' + K'Q를 D_FF_rst의 D로 넣어요\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_JK_FF_rst;\n  reg j=1'b1; reg k=1'b0;\n  reg clk=1'b0; reg rst=1'b0;\n  wire q;\n\n  JK_FF_rst Mtb0(j,k,clk,rst,q);\n\n  always begin #5 clk=!clk; if ($time==80) $finish; end\n\n  initial begin\n    #1 rst=1'b1;\n    #10 rst=!rst;\n    forever begin\n      #10 j=!j; #5 k=!k; #5 j=!j; #15 j=!j;\n    end\n  end\n\n  initial begin\n    $monitor(\"time=%3t,j=%b,k=%b,clk=%b,rst=%b,q=%b\",$time,j,k,clk,rst,q);\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n  end\nendmodule\n"
+  },
+  "hints": [
+    "JQ'은 J가 1이고 Q가 0일 때, K'Q는 K가 0이고 Q가 1일 때 1이에요. 둘 중 하나면 다음 Q가 1이에요.",
+    "식은 모듈의 포트 자리에 바로 쓸 수 있어요. 지금의 Q를 식에 넣고, 그 결과를 D_FF_rst의 첫 문(D)으로 보내요.",
+    "D_FF_rst M00((J&&!Q)||(!K&&Q),CLK,RST,Q); 한 줄이에요."
+  ],
+  "explain": "D = JQ' + K'Q를 (J&&!Q)||(!K&&Q)로 써서 D_FF_rst의 D에 넣으면, 클럭마다 J와 K에 따라 유지, 리셋, 셋, 뒤집기가 일어나요. always @(posedge CLK)와 case로 네 경우를 직접 써도 결과가 같아서 정답이에요.",
+  "scene": {
+    "cols": 8,
+    "rows": 7,
+    "gates": [
+      {
+        "id": "jkff",
+        "label": "JK_FF_rst",
+        "at": [
+          3,
+          2
+        ],
+        "size": [
+          1,
+          3
+        ],
+        "roof": "blue",
+        "in": {
+          "CLK": "clk",
+          "J": "j",
+          "K": "k",
+          "RST": "rst"
+        },
+        "out": {
+          "Q": "q"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "j",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "k",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "q",
+        "at": [
+          7,
+          3
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "j": "t_JK_FF_rst.j",
+    "k": "t_JK_FF_rst.k",
+    "clk": "t_JK_FF_rst.clk",
+    "rst": "t_JK_FF_rst.rst",
+    "q": "t_JK_FF_rst.q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 5,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 15,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 25,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 35,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 45,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 55,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 65,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 75,
+      "value": "1"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule JK_FF_rst(input J,K,CLK,RST, output reg Q);\n  D_FF_rst M00((J&&!Q)||(!K&&Q),CLK,RST,Q);\nendmodule\n"
+  }
+}

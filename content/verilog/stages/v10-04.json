@@ -1,0 +1,190 @@
+{
+  "id": "v10-04",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 3쪽의 빈 J/K 표를 don't care로 채운 식(J0=A2+A1', K0=1, J1=A0, K1=A0+A2', J2=A1, K2=A1A0)은 직접 구했다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "predict",
+  "top": "t_counter_3bit_skip_jk",
+  "intro": "이 카운터는 JK 플립플롭 세 채로 만들었고, 000에서 세기 시작해 상태 하나를 건너뛰어요. JK_FF_rst는 D 자리에 (J&&!Q)||(!K&&Q)를 넣어요. t=25에 A는 010이에요. 다음 모서리가 지난 t=35의 A를 골라요.",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule JK_FF_rst(input J,K,CLK,RST, output reg Q);\n  D_FF_rst M00((J&&!Q)||(!K&&Q),CLK,RST,Q);\nendmodule\n\nmodule counter_3bit_skip_jk(input CLK,RST, output reg [2:0]A);\n  JK_FF_rst M10(A[2]||!A[1],1'b1,CLK,RST,A[0]);\n  JK_FF_rst M11(A[0],A[0]||!A[2],CLK,RST,A[1]);\n  JK_FF_rst M12(A[1],A[1]&&A[0],CLK,RST,A[2]);\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_counter_3bit_skip_jk;\n  reg CLK,RST;\n  wire [2:0]A;\n\n  counter_3bit_skip_jk ins_name(CLK,RST,A);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,A=%b\", $time, RST, A);\n    RST=1;\n    #6 RST=0;\n    #84 $finish;\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=35에서 A는?",
+    "signal": "A",
+    "time": 35,
+    "choices": [
+      "011",
+      "100",
+      "110",
+      "000"
+    ]
+  },
+  "hints": [
+    "JK 플립플롭은 J=1, K=0이면 1, J=0, K=1이면 0, 둘 다 1이면 뒤집고, 둘 다 0이면 그대로예요.",
+    "A=010일 때 세 플립플롭의 J와 K를 식에 넣어 봐요. A[2]는 J=A[1], K=A[1]&&A[0]이에요.",
+    "A[2]는 J=1, K=0이라 1이 되고, A[1]은 J=0, K=1이라 0, A[0]도 J=0, K=1이라 0이 돼요."
+  ],
+  "explain": "A=010에서 A[2]는 1이 되고 A[1]과 A[0]은 0이 돼서 t=35에 100이 돼요. 011은 오지 않는 상태라 표에서 X(don't care)로 두었고, 그 덕분에 J와 K 식이 짧아졌어요.",
+  "scene": {
+    "cols": 9,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          4
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "counter_skip_jk",
+        "at": [
+          4,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "RST": "RST",
+          "CLK": "CLK"
+        },
+        "out": {
+          "A": "A"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "A",
+        "cells": [
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          8,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_counter_3bit_skip_jk.CLK",
+    "RST": "t_counter_3bit_skip_jk.RST",
+    "A": "t_counter_3bit_skip_jk.A"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 15,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 25,
+      "value": "010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 45,
+      "value": "101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 55,
+      "value": "110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 65,
+      "value": "111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "000"
+    }
+  ],
+  "solution": {
+    "answer": "100"
+  }
+}

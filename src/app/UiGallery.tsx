@@ -26,7 +26,7 @@ import { Figure, Legend } from './ds/Figure';
 import s from './UiGallery.module.css';
 
 const VALUES: SignalValue[] = ['1', '0', 'x', 'z'];
-const ZONES: ZoneId[] = [1, 2, 3, 4, 5, 6];
+const ZONES: ZoneId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const STONES = Array.from({ length: 15 }, (_, i) => ({ id: `d${i + 1}`, no: `1-${i + 1}`, title: `스테이지 ${i + 1}` }));
 const STONES_DONE = { d1: true, d2: true, d3: true };
 // 데이터 구조 그림 견본: 한 번만 계산한다
@@ -71,14 +71,14 @@ export function UiGallery() {
       <section className={s.section}>
         <h2 className={s.h2}>Chip · ZonePin · ProgressBar</h2>
         <div className={s.row}>
-          <Chip variant="subject">VERILOG · 1~8주차</Chip>
+          <Chip variant="subject">VERILOG · 1~15주차</Chip>
           <Chip>예측</Chip>
           <Chip>빈칸</Chip>
           <Chip variant="status">준비 중</Chip>
         </div>
         <div className={s.row}>
           {ZONES.map((z) => (
-            <ZonePin key={z} zone={z} label={`구역 ${z}`} dimmed={z > 1} />
+            <ZonePin key={z} zone={z} label={`구역 ${z}`} dimmed={z > 1 && z < 7} />
           ))}
         </div>
         <ProgressBar value={4} max={15} label="게이트 마을 진행" />

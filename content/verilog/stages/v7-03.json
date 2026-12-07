@@ -1,0 +1,139 @@
+{
+  "id": "v7-03",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 9주차 강의자료에는 Verilog 코드가 없어 원리와 표를 보고 코드를 만들었다.",
+  "type": "convert",
+  "top": "t_mul",
+  "intro": "assign P = A * B; 를 곱셈 기호(*) 없이 바꿔요. 손으로 곱할 때처럼 승수 B의 비트가 1인 자리마다 A를 그만큼 밀어 적은 부분곱을 만들고 모두 더해요. B에는 양수(0~7)만 들어와요.",
+  "files": {
+    "testbench.sv": {
+      "template": "module t_mul;\n  reg  [3:0] A, B;      // A: 피승수, B: 승수 (둘 다 양수)\n  wire [7:0] P;\n\n  assign P = A * B;\n\n  initial begin\n    $monitor(\"%3t: A=%b B=%b P=%b (%0d)\", $time, A, B, P, P);\n    A = 4'b0111; B = 4'b0111;        // 7 × 7\n    #10 B = 4'b0011;                 // 7 × 3\n    #10 A = 4'b0101; B = 4'b0100;    // 5 × 4\n    #10 A = 4'b0110; B = 4'b0101;    // 6 × 5\n    #10 $finish;\n  end\nendmodule\n"
+    }
+  },
+  "hints": [
+    "2진수 10, 100, 1000을 곱하는 것은 뒤에 0을 1, 2, 3개 붙이는 것, 곧 왼쪽으로 1, 2, 3칸 미는 거예요.",
+    "B[k]가 1이면 A << k를, 0이면 0을 부분곱으로 둬요. B[0], B[1], B[2]의 부분곱 셋을 wire로 만들어 더해요.",
+    "assign pp2 = B[2] ? A << 2 : 8'b0; 같은 줄을 pp0, pp1, pp2로 세 줄 쓰고 assign P = pp0 + pp1 + pp2; 로 더해요."
+  ],
+  "explain": "A × 10(2진)은 A << 1, A × 100은 A << 2예요. B[k]가 1인 자리의 부분곱만 더하면 곱이 돼요. 7 × 7은 0111 + 01110 + 011100 = 0011_0001(49)이에요.",
+  "scene": {
+    "cols": 8,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "mul",
+        "label": "×",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "blue",
+        "in": [
+          "A",
+          "B"
+        ],
+        "out": "P"
+      }
+    ],
+    "roads": [
+      {
+        "signal": "A",
+        "cells": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "B",
+        "cells": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "P",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "P",
+        "at": [
+          7,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "A": "t_mul.A",
+    "B": "t_mul.B",
+    "P": "t_mul.P"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "P",
+      "time": 0,
+      "value": "00110001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "P",
+      "time": 10,
+      "value": "00010101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "P",
+      "time": 20,
+      "value": "00010100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "P",
+      "time": 30,
+      "value": "00011110"
+    },
+    {
+      "kind": "sourceLacks",
+      "pattern": "\\*",
+      "message": "곱셈 기호(*)가 아직 있어요. 시프트와 덧셈으로 바꿔요"
+    }
+  ],
+  "solution": {
+    "file:testbench.sv": "module t_mul;\n  reg  [3:0] A, B;      // A: 피승수, B: 승수 (둘 다 양수)\n  wire [7:0] pp0, pp1, pp2, P;\n\n  assign pp0 = B[0] ? A      : 8'b0;   // A × 1\n  assign pp1 = B[1] ? A << 1 : 8'b0;   // A × 10\n  assign pp2 = B[2] ? A << 2 : 8'b0;   // A × 100\n  assign P = pp0 + pp1 + pp2;\n\n  initial begin\n    $monitor(\"%3t: A=%b B=%b P=%b (%0d)\", $time, A, B, P, P);\n    A = 4'b0111; B = 4'b0111;        // 7 × 7\n    #10 B = 4'b0011;                 // 7 × 3\n    #10 A = 4'b0101; B = 4'b0100;    // 5 × 4\n    #10 A = 4'b0110; B = 4'b0101;    // 6 × 5\n    #10 $finish;\n  end\nendmodule\n"
+  }
+}

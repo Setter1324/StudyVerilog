@@ -43,7 +43,7 @@ export function buildCircuit(
   for (let j = 0; j < spec.rows; j++) {
     for (let i = 0; i < spec.cols; i++) {
       const sig = road.get(`${i},${j}`);
-      const v = sig ? (values[sig] ?? 'x')[0] : undefined;
+      const v = sig ? lead(values[sig]) : undefined;
       const top = sig ? (v === 'z' ? C.stone : C.path) : (i + j) % 2 ? C.grassA : C.grassB;
       const cell = S.cell(i, j);
       const side = faces(sig ? C.pathEdge : C.grassSide);
@@ -94,6 +94,17 @@ export function buildCircuit(
     }
   }
 
+  // 길마다 이름표. 이름 있는 문에서 시작하는 길은 문 이름표와 겹치지 않게 둘째 칸에 적는다.
+  // 건물 이름표가 피해 가도록 자리를 먼저 정한다
+  const namedDoorCells = new Set(
+    spec.gates.flatMap((g) => gateDoors(spec, g).filter((d) => d.port !== null).map((d) => `${d.cell[0]},${d.cell[1]}`)),
+  );
+  const roadLabels = spec.roads.map((r) => {
+    const first = (namedDoorCells.has(`${r.cells[0]![0]},${r.cells[0]![1]}`) && r.cells[1]) || r.cells[0]!;
+    const [x, y] = S.P(first[0] + 0.5, first[1] + 0.5, 0.15);
+    return { signal: r.signal, text: `${r.signal}=${values[r.signal] || 'x'}`, x, y }; // 벡터는 값 전체를 적는다
+  });
+
   // 작업장(게이트). 넓은 건물은 칸마다 한 조각씩 그린다. 큰 상자 하나를 한 칸에 넣으면
   // 그 뒤에 그려지는 칸의 땅이 건물을 덮는다(Scene.render는 칸 순서대로 땅과 상자를 그린다)
   for (const g of spec.gates) {
@@ -124,26 +135,39 @@ export function buildCircuit(
         },
       ]);
     }
-    // 이름표와 지연 칸은 건물 가운데 위에 둔다
-    const [sx, sy] = S.P(i + w / 2, j + h / 2, 1.25);
-    const sign: Prim[] = [{ kind: 'text', x: f1(sx), y: f1(sy), text: g.label, size: 14, fill: 'var(--text)', stroke: C.white, sw: 3 }];
-    const p = passing[g.id];
-    if (p) sign.push(...delayCells(sx, sy + 7, p));
-    S.over.push({ kind: 'group', id: `gate-${g.id}`, className: 'gateSign', children: sign });
     // 이름 있는 문의 이름표: 문 칸과 건물이 만나는 변 바로 바깥. 보이는 면(아래, 앞)은 땅에,
     // 가려지는 면(위, 뒤)은 지붕 높이에 적어 지붕 모서리 바깥에 뜨게 한다. 가려지는 면의 문도 이름표는 보인다
-    for (const d of doors) {
-      if (!d.port) continue;
+    const doorLabels = doors.flatMap((d) => {
+      if (!d.port) return [];
       const hidden = d.face === 'top' || d.face === 'back';
       const out = hidden ? DOOR_LABEL_OUT_HIDDEN : DOOR_LABEL_OUT;
       const mx = (d.cell[0] + d.inner[0]) / 2 + 0.5 + (d.cell[0] - d.inner[0]) * out;
       const my = (d.cell[1] + d.inner[1]) / 2 + 0.5 + (d.cell[1] - d.inner[1]) * out;
       const [lx, ly] = S.P(mx, my, hidden ? 0.96 : 0.05);
+      return [{ port: d.port, x: lx, y: ly + 4, hidden }];
+    });
+    // 건물 이름표와 지연 칸은 건물 가운데 위에 둔다. 지붕 높이의 문 이름표나 길 이름표와 겹치면 그 위로 올린다
+    const [sx, sy0] = S.P(i + w / 2, j + h / 2, 1.25);
+    const around = [
+      ...doorLabels.filter((l) => l.hidden).map((l) => ({ x: l.x, y: l.y, w: textWidth(l.port, 11) })),
+      ...roadLabels.map((l) => ({ x: l.x, y: l.y, w: textWidth(l.text, 13) })),
+    ].filter((l) => Math.abs(l.x - sx) < (textWidth(g.label, 14) + l.w) / 2);
+    let sy = sy0;
+    for (let k = 0; k < around.length; k++) {
+      const hit = around.filter((l) => Math.abs(l.y - sy) < SIGN_GAP);
+      if (!hit.length) break;
+      sy = Math.min(...hit.map((l) => l.y)) - SIGN_GAP;
+    }
+    const sign: Prim[] = [{ kind: 'text', x: f1(sx), y: f1(sy), text: g.label, size: 14, fill: 'var(--text)', stroke: C.white, sw: 3 }];
+    const p = passing[g.id];
+    if (p) sign.push(...delayCells(sx, sy + 7, p));
+    S.over.push({ kind: 'group', id: `gate-${g.id}`, className: 'gateSign', children: sign });
+    for (const l of doorLabels) {
       S.over.push({
         kind: 'group',
-        id: `door-${g.id}-${d.port}`,
+        id: `door-${g.id}-${l.port}`,
         className: 'doorLabel',
-        children: [{ kind: 'text', x: f1(lx), y: f1(ly + 4), text: d.port, size: 11, fill: 'var(--text)', stroke: C.white, sw: 3 }],
+        children: [{ kind: 'text', x: f1(l.x), y: f1(l.y), text: l.port, size: 11, fill: 'var(--text)', stroke: C.white, sw: 3 }],
       });
     }
   }
@@ -157,25 +181,14 @@ export function buildCircuit(
     ]);
   }
 
-  // 길마다 이름표. 이름 있는 문에서 시작하는 길은 문 이름표와 겹치지 않게 둘째 칸에 적는다
-  const namedDoorCells = new Set(
-    spec.gates.flatMap((g) => gateDoors(spec, g).filter((d) => d.port !== null).map((d) => `${d.cell[0]},${d.cell[1]}`)),
-  );
-  const labels: Prim[] = [];
-  for (const r of spec.roads) {
-    const v = (values[r.signal] ?? 'x')[0] ?? 'x';
-    const first = (namedDoorCells.has(`${r.cells[0]![0]},${r.cells[0]![1]}`) && r.cells[1]) || r.cells[0]!;
-    const [lx, ly] = S.P(first[0] + 0.5, first[1] + 0.5, 0.15);
-    labels.push({
+  for (const l of roadLabels) {
+    S.over.push({
       kind: 'group',
-      id: `road-${r.signal}`,
+      id: `road-${l.signal}`,
       className: 'roadLabel',
-      children: [
-        { kind: 'text', x: f1(lx), y: f1(ly), text: `${r.signal}=${v}`, size: 13, fill: 'var(--text)', stroke: C.white, sw: 3 },
-      ],
+      children: [{ kind: 'text', x: f1(l.x), y: f1(l.y), text: l.text, size: 13, fill: 'var(--text)', stroke: C.white, sw: 3 }],
     });
   }
-  S.over.push(...labels);
   const L = S.renderLayers(28);
   return {
     prims: [...L.ground, ...L.props.flatMap((p) => p.prims), ...L.over],
@@ -192,6 +205,10 @@ export function buildCircuit(
 /** 이름 있는 문의 이름표를 변에서 문 칸 쪽으로 얼마나 내놓을지(칸 단위). 보이는 면과 가려지는 면 */
 const DOOR_LABEL_OUT = 0.22;
 const DOOR_LABEL_OUT_HIDDEN = 0.3;
+/** 건물 이름표와 다른 이름표 사이에 둘 세로 간격(px) */
+const SIGN_GAP = 14;
+/** 이름표의 어림 폭(px). 한글은 글자 크기만큼, 그 밖은 0.6배로 센다 */
+const textWidth = (t: string, size: number) => [...t].reduce((n, ch) => n + (ch > '⹿' ? 1 : 0.6), 0) * size;
 
 /** 보이는 면(아래, 앞)의 문을 그 칸의 벽에 그린다. 어느 칸으로 드나드는지 보인다 */
 function doorDecos(doors: Door[], x: number, y: number): Deco[] {
@@ -238,6 +255,10 @@ export function passingText(spec: SceneSpec, passing: Record<string, Passing>): 
   });
 }
 
+/** 길의 대표 값. 벡터는 한 마리가 대표로 걷는다: 모두 z면 끊긴 길, 모르는 비트가 있으면 안개, 1이 하나라도 있으면 짐 */
+export const lead = (v = 'x') =>
+  v.length < 2 ? v || 'x' : /^z+$/.test(v) ? 'z' : /[xz]/.test(v) ? 'x' : v.includes('1') ? '1' : '0';
+
 /** 이름표 층(길 이름표, 건물 이름표와 지연 칸)인지. 플레이 화면은 이 층을 걷는 알파카 위에 그린다 */
 export const isLabel = (p: Prim) =>
   p.kind === 'group' && (p.className === 'roadLabel' || p.className === 'gateSign' || p.className === 'doorLabel');
@@ -248,7 +269,7 @@ export const isLabel = (p: Prim) =>
  */
 export function circuitWalkers(spec: SceneSpec, values: Record<string, string>): WalkPath[] {
   return spec.roads.map((r) => {
-    const v = (values[r.signal] ?? 'x')[0] ?? 'x';
+    const v = lead(values[r.signal]);
     return { cells: r.cells, ...roadEnds(spec, r), kind: v === 'z' ? null : v === '1' ? '1' : v === '0' ? '0' : 'x' };
   });
 }
