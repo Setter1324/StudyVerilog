@@ -20,6 +20,16 @@ describe('parseHash', () => {
     expect(parseHash('#/ui')).toEqual({ name: 'ui' });
   });
 
+  it('#/stages/<구역 번호> 는 그 구역의 스테이지 목록이다', () => {
+    expect(parseHash('#/stages/1')).toEqual({ name: 'stages', zone: 1 });
+    expect(parseHash('#/stages/10/')).toEqual({ name: 'stages', zone: 10 });
+    // 없는 구역도 주소는 읽는다. 화면이 전체 목록을 보여 준다
+    expect(parseHash('#/stages/99')).toEqual({ name: 'stages', zone: 99 });
+    expect(parseHash('#/stages/7?ms=10')).toEqual({ name: 'stages', zone: 7 });
+    expect(parseHash('#/stages/abc')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/stages/1/2')).toEqual({ name: 'notFound' });
+  });
+
   it('플레이 화면은 스테이지 id를 읽는다', () => {
     expect(parseHash('#/play/v1-04')).toEqual({ name: 'play', id: 'v1-04' });
     expect(parseHash('#/play/v1-04/')).toEqual({ name: 'play', id: 'v1-04' });

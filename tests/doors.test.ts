@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import stageList from '../content/verilog/stages.json';
 import { checkScene, gateDoors, roadEnds, type SceneSpec } from '../src/world/doors';
 import { SAMPLE_SCENES } from '../src/world/samples';
 
@@ -28,8 +29,8 @@ const OLD_1_1: SceneSpec = {
 describe('문 규칙: 스테이지 장면', () => {
   const all = Object.values(stages);
 
-  it('스테이지 15개를 모두 읽는다', () => {
-    expect(all.length).toBe(15);
+  it('목록(stages.json)의 스테이지를 모두 읽는다', () => {
+    expect(all.map((st) => st.id).sort()).toEqual(stageList.stages.map((st) => st.id).sort());
   });
 
   for (const stage of all) {

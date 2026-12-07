@@ -435,6 +435,8 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
       // 과목 고르기, 강의 목록, 단원 화면도 폭 390px에서 가로 스크롤이 없다(그림은 폭에 맞춰 줄인다)
       for (const [name, hash] of [
         ['subjects', '#/'],
+        // 구역 고르기 줄은 줄바꿈한다
+        ['stages', '#/stages'],
         ['ds', '#/ds'],
         ['ds-unit', '#/ds/d09-06?step=12'],
         ['ds-unit-01', '#/ds/d09-01?step=4'],

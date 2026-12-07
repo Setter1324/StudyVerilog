@@ -131,7 +131,8 @@ export function valueAt(track: SignalTrack | undefined, t: number): string {
   return v;
 }
 
-const LOG_TIME = /^\s*(\d+)\s*:/;
+// "%3t:"(1~8주차)와 "time=%3t,"(10주차부터의 강의자료 모양)
+const LOG_TIME = /^\s*(?:time\s*=\s*)?(\d+)\s*[:,]/;
 
 /**
  * 로그 줄에 시각을 붙인다. 줄이 "숫자:"로 시작하면(수업의 $monitor("%3t: ...") 형식) 그 시각을,

@@ -474,7 +474,7 @@ export function Play({ id, devMs }: { id: string; devMs?: number }) {
           <p>이 스테이지는 준비 중이에요. 지금은 1-1을 풀 수 있어요.</p>
           <div className={s.missingActions}>
             <Button onClick={() => go('#/play/v1-01')}>1-1 풀기</Button>
-            <Button variant="secondary" onClick={() => go('#/stages')}>
+            <Button variant="secondary" onClick={() => go(`#/stages/${zone.id}`)}>
               스테이지 목록
             </Button>
           </div>
@@ -488,7 +488,10 @@ export function Play({ id, devMs }: { id: string; devMs?: number }) {
     ? error
     : result
       ? result.timedOut
-        ? `${result.log}\n해가 지지 않아요. $finish가 있는지 봐요.`
+        ? result.vcd
+          ? `${result.log}\n해가 지지 않아요. $finish가 있는지 봐요.`
+          : // 벽시계 상한으로 워커를 끝낸 경우(9.5): 파형도 로그도 없다
+            '실행이 끝나지 않아 멈췄어요. 같은 시각에서 값이 끝없이 바뀌는 회로(지연 없이 자기에게 돌아오는 길)인지 봐요.'
         : result.log || '(출력 없음)'
       : '실행하면 $monitor와 $display 출력이 여기에 나와요.';
   const failure = verdict?.failures[0];
@@ -502,7 +505,7 @@ export function Play({ id, devMs }: { id: string; devMs?: number }) {
   return (
     <div className={s.page}>
       <header className={dusk ? `${s.bar} ${s.barDusk}` : s.bar}>
-        <a href="#/stages" className={s.back} aria-label="스테이지 목록으로">
+        <a href={`#/stages/${zone.id}`} className={s.back} aria-label="스테이지 목록으로">
           ‹
         </a>
         <ZonePin zone={zone.id} size="sm" />
