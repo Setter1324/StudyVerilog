@@ -1,0 +1,212 @@
+{
+  "id": "v9-08",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 테스트벤치는 강의자료에 없어 7쪽과 9쪽의 조건(RST는 t<7에서 1, 클럭은 0에서 시작해 5, 15, 25, …에 올라감)으로 직접 썼다. 강의자료에는 one-hot의 식과 회로도(7쪽 b)만 있고 코드는 없어 시작 코드와 정답 예시를 직접 썼다.",
+  "type": "fix",
+  "top": "t_FSM_divide_by_N",
+  "intro": "같은 3분주 카운터를 one-hot 3비트 상태 S[2:0]로 바꿨어요. S0=001, S1=010, S2=100이고 다음 상태는 S[2]←S[1], S[1]←S[0], S[0]←S[2], 출력은 Y=S[0]이에요. 그런데 Y가 한 번도 1이 되지 않아요. 한 줄을 고쳐 reset 뒤에 S0에서 시작하게 해요.",
+  "files": {
+    "design.sv": {
+      "template": "module FSM_divide_by_N(input CLK,RST, output Y,output reg [2:0]S,output [2:0]S_next);\n\n  always @(posedge CLK) begin\n    if (RST==1) S<=3'b000;\n    else S<=S_next;\n  end\n\n  assign S_next[2]=S[1];\n  assign S_next[1]=S[0];\n  assign S_next[0]=S[2];\n  assign Y=S[0];\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_FSM_divide_by_N;\n  reg CLK=1'b0;\n  reg RST=1'b1;\n  wire Y;\n  wire [2:0]S,S_next;\n\n  FSM_divide_by_N Mtb0(CLK,RST,Y,S,S_next);\n\n  always begin #5 CLK=!CLK; if ($time==100) $finish; end\n\n  initial begin\n    #7 RST=0;\n  end\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,S=%b,S_next=%b,Y=%b\",$time,RST,S,S_next,Y);\n  end\nendmodule\n"
+  },
+  "hints": [
+    "one-hot은 늘 한 비트만 1이에요. 000에서는 다음 상태도 000이라 영영 빠져나오지 못해요.",
+    "RST가 1일 때 S에 넣는 값을 봐요. 강의 그림(7쪽 b)에서 S0 플립플롭만 r(reset) 대신 s(set)예요.",
+    "S<=3'b000을 S<=3'b001로 고쳐요."
+  ],
+  "explain": "다음 상태 식은 1을 옆 비트로 넘기기만 해서, 모두 0이면 계속 0이에요. reset에서 S0=001로 시작해야 1이 001 → 010 → 100 → 001로 돌고 Y가 세 클럭마다 1이 돼요.",
+  "scene": {
+    "cols": 11,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "reg",
+        "label": "상태 레지스터",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "gray",
+        "in": {
+          "D": "S_next",
+          "RST": "RST",
+          "CLK": "CLK"
+        },
+        "out": {
+          "Q": "S"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      },
+      {
+        "id": "out",
+        "label": "출력",
+        "at": [
+          7,
+          2
+        ],
+        "roof": "blue",
+        "in": "S",
+        "out": "Y"
+      }
+    ],
+    "roads": [
+      {
+        "signal": "S_next",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "S",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "Y",
+        "cells": [
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "Y",
+        "at": [
+          10,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "S_next": "t_FSM_divide_by_N.S_next",
+    "RST": "t_FSM_divide_by_N.RST",
+    "CLK": "t_FSM_divide_by_N.CLK",
+    "S": "t_FSM_divide_by_N.S",
+    "Y": "t_FSM_divide_by_N.Y"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 5,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 15,
+      "value": "010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 25,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 35,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 5,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 15,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 25,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 35,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 65,
+      "value": "1"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module FSM_divide_by_N(input CLK,RST, output Y,output reg [2:0]S,output [2:0]S_next);\n\n  always @(posedge CLK) begin\n    if (RST==1) S<=3'b001;\n    else S<=S_next;\n  end\n\n  assign S_next[2]=S[1];\n  assign S_next[1]=S[0];\n  assign S_next[0]=S[2];\n  assign Y=S[0];\n\nendmodule\n"
+  }
+}

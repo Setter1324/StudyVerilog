@@ -1,0 +1,195 @@
+{
+  "id": "v8-08",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 설계와 테스트벤치는 강의 13쪽 그대로이고, 테스트벤치는 t=200에 끝나지만 재생이 길어져 t=100에 끝나게 줄였다. 강의 테스트벤치는 인스턴스 줄을 reg·wire 선언보다 먼저 쓰지만 이 엔진(Icarus -g2012)에서는 declaration after use 오류라 선언을 위로 올렸다.",
+  "type": "fill",
+  "top": "t_T_FF_rst",
+  "intro": "T 플립플롭은 T=1이면 클럭마다 Q를 뒤집고, T=0이면 그대로 둬요. 그래서 D = TQ' + T'Q예요. 강의 13쪽처럼 reset 있는 D 플립플롭(D_FF_rst) 앞에 게이트 한 줄을 두어 D가 될 w를 만들어요.",
+  "files": {
+    "design.sv": {
+      "template": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule T_FF_rst(input T,CLK,RST, output reg Q);\n  wire w;\n  {{b1}}\n  D_FF_rst M00(w,CLK,RST,Q);\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_T_FF_rst;\n  reg t=1'b1;\n  reg clk=1'b0;\n  reg rst=1'b0;\n  wire q;\n\n  T_FF_rst Mtb0(t,clk,rst,q);\n\n  always begin #5 clk=!clk; if ($time==100) $finish; end\n\n  initial begin\n    #1\n    forever begin\n      #15 t=!t;\n      #10 rst=!rst;\n    end\n  end\n\n  initial begin\n    $monitor(\"time=%3t,t=%b,clk=%b,rst=%b,q=%b\",$time,t,clk,rst,q);\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: w = TQ' + T'Q를 만드는 한 줄",
+      "chars": 14
+    }
+  },
+  "hints": [
+    "TQ' + T'Q는 T와 Q가 서로 다를 때만 1이에요. 그런 게이트가 하나 있어요.",
+    "w는 이번 클럭에 Q가 받을 다음 값이에요. 입력은 T와 지금의 Q예요. 게이트 프리미티브는 출력이 맨 앞이에요.",
+    "xor (w,T,Q); 꼴이에요."
+  ],
+  "explain": "TQ' + T'Q는 T와 Q가 다를 때 1인 XOR라서 xor (w,T,Q); 한 줄이면 돼요. T=1이면 w가 Q의 반대라 클럭마다 뒤집히고, T=0이면 w가 Q라 그대로예요. 처음 q는 x라서 t=35에 RST로 0을 넣은 뒤부터 뒤집기가 보여요. assign w = T ^ Q;로 써도 결과가 같아서 정답이에요.",
+  "scene": {
+    "cols": 8,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "tff",
+        "label": "T_FF_rst",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "CLK": "clk",
+          "T": "t",
+          "RST": "rst"
+        },
+        "out": {
+          "Q": "q"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "t",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "q",
+        "at": [
+          7,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "t": "t_T_FF_rst.t",
+    "clk": "t_T_FF_rst.clk",
+    "rst": "t_T_FF_rst.rst",
+    "q": "t_T_FF_rst.q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 34,
+      "value": "x"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 35,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 54,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 55,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 65,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 75,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 95,
+      "value": "0"
+    }
+  ],
+  "solution": {
+    "b1": "xor (w,T,Q);"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "id": "v9-06",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 테스트벤치는 강의자료에 없어 7쪽과 9쪽의 조건(RST는 t<7에서 1, 클럭은 0에서 시작해 5, 15, 25, …에 올라감)으로 직접 썼다.",
+  "type": "timing",
+  "top": "t_FSM_divide_by_N",
+  "intro": "3분주 카운터(divide-by-3)예요. S0(Y=1) → S1(Y=0) → S2(Y=0) → S0으로 돌아요. RST는 t<7에서 1이고, 클럭은 0에서 시작해 5, 15, 25, …에 올라가요. 이 reset은 클럭 모서리에서만 일하는 동기식이에요. Y가 처음으로 1이 되는 시각은 언제일까요?",
+  "files": {
+    "design.sv": {
+      "template": "module FSM_divide_by_N(input CLK,RST, output reg Y,output reg [1:0]S,output reg [1:0]S_next);\n\n  always @(posedge CLK) begin\n    if (RST==1) S<=00;\n    else S<=S_next;\n  end\n\n  always_comb begin\n    case (S)\n      2'b00: S_next=2'b01;\n      2'b01: S_next=2'b10;\n      2'b10: S_next=2'b00;\n      //2'b11: S_next=2'b00;\n    endcase\n  end\n\n  always_comb begin\n    case (S)\n      2'b00: Y=1'b1;\n      2'b01: Y=1'b0;\n      2'b10: Y=1'b0;\n      //2'b11: Y=1'b0;\n    endcase\n  end\n\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_FSM_divide_by_N;\n  reg CLK=1'b0;\n  reg RST=1'b1;\n  wire Y;\n  wire [1:0]S,S_next;\n\n  FSM_divide_by_N Mtb0(CLK,RST,Y,S,S_next);\n\n  always begin #5 CLK=!CLK; if ($time==100) $finish; end\n\n  initial begin\n    #7 RST=0;\n  end\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,S=%b,S_next=%b,Y=%b\",$time,RST,S,S_next,Y);\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "number",
+    "prompt": "Y가 처음 1이 되는 시각 t는?",
+    "answer": 5,
+    "unit": "틱",
+    "miss": "시각이 달라요. 동기식 reset은 클럭의 상승 모서리에서만 일해요. 첫 모서리가 언제인지 파형에서 봐요"
+  },
+  "hints": [
+    "시작할 때 S는 아직 아무 값도 받지 않아 x예요. RST가 1이어도 동기식 reset은 클럭 모서리를 기다려요.",
+    "첫 상승 모서리에서 RST는 아직 1이에요. 그때 S가 00(S0)이 되고, Y는 S0에서 1이에요.",
+    "첫 상승 모서리의 시각을 적어요. 실행해서 Y가 x에서 1로 바뀌는 곳을 봐요."
+  ],
+  "explain": "동기식 reset은 클럭이 올라갈 때만 일해요. 첫 모서리 t=5에서 RST=1이라 S가 00이 되고, 그 순간 Y가 1이 돼요. 그 전(t<5)에는 S와 Y가 x예요. 그다음 Y는 세 클럭마다(t=35, 65, 95) 1이 돼요.",
+  "scene": {
+    "cols": 11,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "reg",
+        "label": "상태 레지스터",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "gray",
+        "in": {
+          "D": "S_next",
+          "RST": "RST",
+          "CLK": "CLK"
+        },
+        "out": {
+          "Q": "S"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      },
+      {
+        "id": "out",
+        "label": "출력",
+        "at": [
+          7,
+          2
+        ],
+        "roof": "blue",
+        "in": "S",
+        "out": "Y"
+      }
+    ],
+    "roads": [
+      {
+        "signal": "S_next",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "S",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "Y",
+        "cells": [
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "Y",
+        "at": [
+          10,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "S_next": "t_FSM_divide_by_N.S_next",
+    "RST": "t_FSM_divide_by_N.RST",
+    "CLK": "t_FSM_divide_by_N.CLK",
+    "S": "t_FSM_divide_by_N.S",
+    "Y": "t_FSM_divide_by_N.Y"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 4,
+      "value": "x"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 5,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 15,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 25,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Y",
+      "time": 35,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 4,
+      "value": "xx"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 5,
+      "value": "00"
+    }
+  ],
+  "solution": {
+    "answer": "5"
+  }
+}

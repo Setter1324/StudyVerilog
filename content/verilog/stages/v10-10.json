@@ -1,0 +1,245 @@
+{
+  "id": "v10-10",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 10쪽은 회로도와 모드 표뿐이라 모듈 이름, 포트, 정답 예시를 직접 썼다. 그림의 Clear_b(0일 때 지움) 대신 이 구역의 RST(1이면 모서리에서 지움)를 쓴다. 숨은 테스트벤치는 s1, s0을 2비트 s 하나로 묶어 넣는다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "design",
+  "top": "t_shift_4bit_universal",
+  "intro": "회전목마 광장의 마지막 기계예요. 모드 {s1,s0}가 00이면 그대로, 01이면 오른쪽으로 한 칸(SR_in → A[3]), 10이면 왼쪽으로 한 칸(SL_in → A[0]), 11이면 I를 한꺼번에 싣는 4비트 레지스터를 설계해요. RST가 1이면 모서리에서 0000이 돼요. 숨은 테스트벤치가 네 모드를 모두 넣어 봐요.",
+  "files": {
+    "design.sv": {
+      "template": "module shift_4bit_universal(input CLK,RST,s1,s0,SR_in,SL_in, input [3:0]I, output reg [3:0]A);\n  // {s1,s0}: 00 그대로, 01 오른쪽 시프트(SR_in → A[3]), 10 왼쪽 시프트(SL_in → A[0]), 11 I를 병렬 load\n  // RST가 1이면 모서리에서 0000이 된다.\n\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "testbench.sv": "module t_shift_4bit_universal;\n  reg CLK,RST,SR_in,SL_in;\n  reg [1:0]s;\n  reg [3:0]I;\n  wire [3:0]A;\n\n  shift_4bit_universal ins_name(CLK,RST,s[1],s[0],SR_in,SL_in,I,A);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,s1s0=%b,SR_in=%b,SL_in=%b,I=%b,A=%b\", $time, s, SR_in, SL_in, I, A);\n    RST=1; s=2'b11; I=4'b1011; SR_in=0; SL_in=1;\n    #6 RST=0;\n    #10 s=2'b01;\n    #10 s=2'b00;\n    #10 s=2'b10;\n    #20 s=2'b01; SR_in=1;\n    #10 s=2'b11; I=4'b0010;\n    #14 $finish;\n  end\nendmodule\n"
+  },
+  "hints": [
+    "강의자료 그림은 비트마다 4×1 MUX 하나와 D 플립플롭 하나예요. 행동 수준으로는 모서리마다 case ({s1,s0}) 하나로 네 길 가운데 하나를 골라요.",
+    "오른쪽 시프트는 {SR_in,A[3:1]}, 왼쪽 시프트는 {A[2:0],SL_in}처럼 이어 붙여서 써요.",
+    "always @(posedge CLK) begin if (RST==1) A<=4'b0000; else case ({s1,s0}) 2'b00: A<=A; 2'b01: ...; 2'b10: ...; 2'b11: A<=I; endcase end 꼴이에요."
+  ],
+  "explain": "모서리마다 {s1,s0}로 네 길 가운데 하나를 골라 A에 넣어요. 그대로는 A, 오른쪽 시프트는 {SR_in,A[3:1]}, 왼쪽 시프트는 {A[2:0],SL_in}, load는 I예요.",
+  "scene": {
+    "cols": 9,
+    "rows": 9,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          8
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "universal",
+        "at": [
+          4,
+          2
+        ],
+        "size": [
+          1,
+          5
+        ],
+        "roof": "blue",
+        "in": {
+          "s": "s",
+          "SR_in": "SR_in",
+          "I": "I",
+          "SL_in": "SL_in",
+          "CLK": "CLK"
+        },
+        "out": {
+          "A": "A"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "s",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "SR_in",
+        "cells": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "I",
+        "cells": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "SL_in",
+        "cells": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            4,
+            7
+          ]
+        ]
+      },
+      {
+        "signal": "A",
+        "cells": [
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            7,
+            4
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          8,
+          4
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_shift_4bit_universal.CLK",
+    "s": "t_shift_4bit_universal.s",
+    "SR_in": "t_shift_4bit_universal.SR_in",
+    "I": "t_shift_4bit_universal.I",
+    "SL_in": "t_shift_4bit_universal.SL_in",
+    "A": "t_shift_4bit_universal.A"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 10,
+      "value": "0000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 15,
+      "value": "1011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 25,
+      "value": "0101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "0101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 45,
+      "value": "1011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 55,
+      "value": "0111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 65,
+      "value": "1011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "0010"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module shift_4bit_universal(input CLK,RST,s1,s0,SR_in,SL_in, input [3:0]I, output reg [3:0]A);\n  always @(posedge CLK) begin\n    if (RST==1) A<=4'b0000;\n    else case ({s1,s0})\n      2'b00: A<=A;\n      2'b01: A<={SR_in,A[3:1]};\n      2'b10: A<={A[2:0],SL_in};\n      2'b11: A<=I;\n    endcase\n  end\nendmodule\n"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "id": "v7-06",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 9주차 강의자료에는 Verilog 코드가 없어 원리와 표를 보고 코드를 만들었다.",
+  "type": "fill",
+  "top": "t_booth",
+  "intro": "Booth 방앗간은 표의 한 줄마다 q[1:0] = {Q[0], q0}를 보고 A에 M을 더하거나 빼거나 그대로 둔 뒤, AQ를 오른쪽으로 한 칸 밀어요. design.sv의 빈칸에 더하는 q[1:0]과 빼는 q[1:0]을 써서 강의자료 8쪽의 표(M=01011, Q=01110)를 만들어요. 표의 한 줄은 10틱이에요.",
+  "files": {
+    "design.sv": {
+      "template": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  wire [1:0] q = {Q[0], q0};     // 표의 q[1:0]\n  reg  signed [4:0] sum;         // A ± M\n\n  always_comb\n    case (q)\n      {{b1}}: sum = A + M;\n      {{b2}}: sum = A - M;\n      default: sum = A;          // 00, 11: 그대로\n    endcase\n\n  // AQ를 오른쪽으로 한 칸 민다. A의 MSB는 그대로\n  assign nA  = sum >>> 1;\n  assign nQ  = {sum[0], Q[4:1]};\n  assign nq0 = Q[0];\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_booth;\n  reg  [4:0] M, Q, A;\n  reg        q0;\n  reg  [2:0] count;\n  wire [4:0] nA, nQ;\n  wire       nq0;\n\n  booth_step step(A, Q, q0, M, nA, nQ, nq0);\n\n  initial begin\n    $monitor(\"%3t: count=%0d A=%b Q=%b q0=%b\", $time, count, A, Q, q0);\n    M = 5'b01011; Q = 5'b01110;          // 11 × 14\n    A = 5'b00000; q0 = 0; count = 5;\n    repeat (5) begin\n      #10 {A, Q, q0} = {nA, nQ, nq0};    // 표의 다음 줄\n      count = count - 1;\n    end\n    #10 $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    $finish;\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: A에 M을 더하는 q[1:0]",
+      "chars": 5
+    },
+    "b2": {
+      "label": "빈칸 2: A에서 M을 빼는 q[1:0]",
+      "chars": 5
+    }
+  },
+  "hints": [
+    "Booth는 승수의 1 덩어리를 2^k의 차로 바꿔요. 아래 자리부터 읽어 가며 덩어리가 시작하는 자리에서 M을 빼고, 덩어리가 끝난 다음 자리에서 M을 더해요.",
+    "q[1:0]은 {Q[0], q0}예요. Q[0]이 지금 보는 비트, q0이 바로 아래 비트예요. 10은 덩어리가 시작하는 자리, 01은 덩어리가 끝난 다음 자리예요.",
+    "빈칸 1은 2'b01, 빈칸 2는 2'b10이에요."
+  ],
+  "explain": "q[1:0] = 10은 1 덩어리가 시작하는 자리라 A = A - M, 01은 덩어리가 끝난 다음 자리라 A = A + M이에요. 00과 11은 덩어리 밖이나 안이라 밀기만 해요. 그래서 01110 = 10000 - 00010처럼 한 번 빼고 한 번 더해 AQ = 00100_11010(154)이 돼요.",
+  "scene": {
+    "cols": 8,
+    "rows": 6,
+    "gates": [
+      {
+        "id": "alu",
+        "label": "A ± M",
+        "at": [
+          3,
+          1
+        ],
+        "size": [
+          1,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "A": "A",
+          "M": "M",
+          "q": "q"
+        },
+        "out": {
+          "sum": "sum"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "signal": "A",
+        "cells": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "M",
+        "cells": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "sum",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "sum",
+        "at": [
+          7,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "M": "t_booth.M",
+    "A": "t_booth.A",
+    "Q": "t_booth.Q",
+    "q0": "t_booth.q0",
+    "count": "t_booth.count",
+    "nA": "t_booth.nA",
+    "nQ": "t_booth.nQ",
+    "q": "t_booth.step.q",
+    "sum": "t_booth.step.sum"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 10,
+      "value": "00000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 10,
+      "value": "00111"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 10,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 20,
+      "value": "11010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 20,
+      "value": "10011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 20,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 30,
+      "value": "11101"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 30,
+      "value": "01001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 30,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 40,
+      "value": "11110"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 40,
+      "value": "10100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 40,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 50,
+      "value": "00100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "Q",
+      "time": 50,
+      "value": "11010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q0",
+      "time": 50,
+      "value": "0"
+    },
+    {
+      "kind": "logIncludes",
+      "text": "AQ=0010011010 (154)"
+    }
+  ],
+  "solution": {
+    "b1": "2'b01",
+    "b2": "2'b10"
+  }
+}

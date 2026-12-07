@@ -1,0 +1,184 @@
+{
+  "id": "v8-06",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 시작 코드는 강의 9쪽의 래치 플립플롭에 10쪽 D_FF의 포트를 붙인 것이고, 정답은 10쪽 코드다. 10쪽 테스트벤치는 t=100에 끝나지만 재생이 길어져 t=50에 끝나게 줄였다. 강의 테스트벤치는 인스턴스 줄을 reg·wire 선언보다 먼저 쓰지만 이 엔진(Icarus -g2012)에서는 declaration after use 오류라 선언을 위로 올렸다.",
+  "type": "convert",
+  "top": "t_D_FF",
+  "intro": "래치 세 겹으로 지은 D 플립플롭을 행동 수준 한 줄로 바꿔요. D_FF 모듈을 always @(posedge CLK)로 다시 써요. Q는 다음 값이 올 때까지 값을 지키는 집이라 reg여야 해요. 파형은 지금과 같아야 해요.",
+  "files": {
+    "design.sv": {
+      "template": "module SR_latch(input S,R, output Q,Q_not);\n  nor (Q,R,Q_not);\n  nor (Q_not,S,Q);\nendmodule\n\nmodule D_latch(input D,CLK, output Q,Q_not);\n  wire [2:0]w;\n  not (w[0],D);\n  and (w[1],CLK,w[0]);\n  and (w[2],CLK,D);\n  SR_latch M00(w[2],w[1],Q,Q_not);\nendmodule\n\nmodule D_FF(input D,CLK, output Q);\n  wire N1,N1_not,CLK_not,Q_not;\n  not (CLK_not,CLK);\n  D_latch M10(D,CLK_not,N1,N1_not);\n  D_latch M11(N1,CLK,Q,Q_not);\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_D_FF;\n  reg d=1'b0;\n  reg clk=1'b0;\n  wire q;\n\n  D_FF Mtb0(d,clk,q);\n\n  always begin #5 clk=!clk; if ($time==50) $finish; end\n\n  initial begin\n    #1\n    forever begin\n      #10 d=!d;\n    end\n  end\n\n  initial begin\n    $monitor(\"time=%3t,d=%b,clk=%b,q=%b\",$time,d,clk,q);\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n  end\nendmodule\n"
+    }
+  },
+  "hints": [
+    "always @(posedge CLK) begin ... end 안의 일은 CLK가 0에서 1로 오르는 순간에만 일어나요.",
+    "always 안에서 값을 받는 Q는 reg여야 해요. 포트 줄에서 output reg Q로 써요. 래치 모듈 둘은 이제 쓰지 않으니 지워도 돼요.",
+    "module D_FF(input D,CLK, output reg Q); always @(posedge CLK) begin Q<=D; end endmodule 꼴이에요."
+  ],
+  "explain": "always @(posedge CLK) begin Q<=D; end는 CLK가 오르는 순간의 D만 Q에 넣어서, 래치 두 채로 만든 플립플롭과 같은 파형이 나와요. Q는 다음 모서리까지 값을 지켜야 해서 output reg로 써요.",
+  "scene": {
+    "cols": 8,
+    "rows": 4,
+    "gates": [
+      {
+        "id": "dff",
+        "label": "D_FF",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "CLK": "clk",
+          "D": "d"
+        },
+        "out": {
+          "Q": "q"
+        },
+        "trigger": [
+          "clk"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "d",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "q",
+        "at": [
+          7,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "d": "t_D_FF.d",
+    "clk": "t_D_FF.clk",
+    "q": "t_D_FF.q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 4,
+      "value": "x"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 5,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 14,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 15,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 24,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 25,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 35,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 45,
+      "value": "0"
+    },
+    {
+      "kind": "end",
+      "time": 50
+    },
+    {
+      "kind": "sourceHas",
+      "pattern": "\\balways\\s*@\\s*\\(\\s*posedge\\s+CLK\\s*\\)",
+      "message": "D_FF 안에 always @(posedge CLK)를 써서 바꿔요"
+    },
+    {
+      "kind": "sourceLacks",
+      "pattern": "\\bD_latch\\s+\\w+\\s*\\(",
+      "message": "D_latch로 지은 건물이 아직 남아 있어요"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module D_FF(input D,CLK, output reg Q);\n  always @(posedge CLK) begin Q<=D; end\nendmodule\n"
+  }
+}

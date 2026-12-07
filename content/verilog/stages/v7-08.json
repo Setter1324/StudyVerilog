@@ -1,0 +1,181 @@
+{
+  "id": "v7-08",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 9주차 강의자료에는 Verilog 코드가 없어 원리와 표를 보고 코드를 만들었다.",
+  "type": "predict",
+  "top": "t_booth",
+  "intro": "강의자료 9쪽의 연습 문제 M=01101(13), Q=11011(-5)를 Booth 방앗간에 넣었어요. 표의 한 줄은 10틱이에요. count가 3이 되는 t=20에 A는 무엇일까요? 표를 손으로 두 줄 채워 보고 골라요.",
+  "files": {
+    "design.sv": {
+      "template": "module booth_step(A, Q, q0, M, nA, nQ, nq0);\n  input  [4:0] A, Q, M;\n  input        q0;\n  output [4:0] nA, nQ;\n  output       nq0;\n\n  wire [1:0] q = {Q[0], q0};     // 표의 q[1:0]\n  reg  signed [4:0] sum;         // A ± M\n\n  always_comb\n    case (q)\n      2'b01: sum = A + M;\n      2'b10: sum = A - M;\n      default: sum = A;          // 00, 11: 그대로\n    endcase\n\n  // AQ를 오른쪽으로 한 칸 민다. A의 MSB는 그대로\n  assign nA  = sum >>> 1;\n  assign nQ  = {sum[0], Q[4:1]};\n  assign nq0 = Q[0];\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_booth;\n  reg  [4:0] M, Q, A;\n  reg        q0;\n  reg  [2:0] count;\n  wire [4:0] nA, nQ;\n  wire       nq0;\n\n  booth_step step(A, Q, q0, M, nA, nQ, nq0);\n\n  initial begin\n    $monitor(\"%3t: count=%0d A=%b Q=%b q0=%b\", $time, count, A, Q, q0);\n    M = 5'b01101; Q = 5'b11011;          // 13 × -5\n    A = 5'b00000; q0 = 0; count = 5;\n    repeat (5) begin\n      #10 {A, Q, q0} = {nA, nQ, nq0};    // 표의 다음 줄\n      count = count - 1;\n    end\n    #10 $display(\"%3t: AQ=%b (%0d)\", $time, {A, Q}, $signed({A, Q}));\n    $finish;\n  end\nendmodule\n"
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=20(count=3)에서 A는?",
+    "signal": "A",
+    "time": 20,
+    "choices": [
+      "11100",
+      "01100",
+      "11001",
+      "01001"
+    ]
+  },
+  "hints": [
+    "줄마다 q[1:0] = {Q[0], q0}를 먼저 봐요. 10이면 A - M, 01이면 A + M, 00과 11이면 그대로 둔 뒤 오른쪽으로 한 칸 밀어요.",
+    "첫 줄은 q[1:0] = 10이라 A = 00000 - 01101 = 10011이고, 밀면 A = 11001, Q = 11101, q0 = 1이에요.",
+    "둘째 줄은 q[1:0] = 11이라 밀기만 해요. MSB 1을 지키며 11001을 한 칸 밀어요."
+  ],
+  "explain": "t=10에 A = 11001, Q = 11101, q0 = 1이 되고, q[1:0] = 11이라 t=20에는 밀기만 해서 A = 11100이에요. A의 MSB 1은 밀어도 그대로라 01100이 아니에요. 끝까지 가면 AQ = 11101_11111(-65)이 돼요.",
+  "scene": {
+    "cols": 8,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "step",
+        "label": "Booth",
+        "at": [
+          3,
+          2
+        ],
+        "size": [
+          1,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "A": "A",
+          "Q": "Q",
+          "M": "M"
+        },
+        "out": {
+          "nA": "nA",
+          "nQ": "nQ"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "signal": "A",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "Q",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "M",
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "nA",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "nQ",
+        "cells": [
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            4
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "nA",
+        "at": [
+          7,
+          2
+        ]
+      },
+      {
+        "signal": "nQ",
+        "at": [
+          7,
+          4
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "M": "t_booth.M",
+    "A": "t_booth.A",
+    "Q": "t_booth.Q",
+    "q0": "t_booth.q0",
+    "count": "t_booth.count",
+    "nA": "t_booth.nA",
+    "nQ": "t_booth.nQ"
+  },
+  "check": [],
+  "solution": {
+    "answer": "11100"
+  }
+}

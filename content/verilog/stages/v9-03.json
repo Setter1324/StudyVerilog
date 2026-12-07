@@ -1,0 +1,214 @@
+{
+  "id": "v9-03",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 테스트벤치는 강의자료에 없어 7쪽과 9쪽의 조건(RST는 t<7에서 1, 클럭은 0에서 시작해 5, 15, 25, …에 올라감)으로 직접 썼다.",
+  "type": "fill",
+  "top": "t_FSM_zero_detect",
+  "intro": "같은 FSM을 행동 수준으로 썼어요. 상태 레지스터 건물은 클럭이 0에서 1로 올라가는 순간에만 문을 열어 S_next를 S로 받아요. RST가 1이면 대신 00을 받아요. 빈칸 두 개를 채워 상태 레지스터를 완성해요.",
+  "files": {
+    "design.sv": {
+      "template": "module FSM_zero_detect(input X,CLK,RST, output reg Y,output reg [1:0]S,output reg [1:0]S_next);\n\n  always @({{b1}} CLK) begin\n    if (RST==1) S<=00;\n    else {{b2}};\n  end\n\n  always_comb begin\n    case (S)\n      2'b00: if(X==0) S_next=2'b00; else S_next=2'b01;\n      2'b01: if(X==0) S_next=2'b00; else S_next=2'b11;\n      2'b10: if(X==0) S_next=2'b00; else S_next=2'b10;\n      2'b11: if(X==0) S_next=2'b00; else S_next=2'b10;\n    endcase\n  end\n\n  always_comb begin\n    case (S)\n      2'b00: Y=1'b0;\n      2'b01: Y=!X;\n      2'b10: Y=!X;\n      2'b11: Y=!X;\n    endcase\n  end\n\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_FSM_zero_detect;\n  reg X=1'b0;\n  reg CLK=1'b0;\n  reg RST=1'b1;\n  wire Y;\n  wire [1:0]S,S_next;\n\n  FSM_zero_detect Mtb0(X,CLK,RST,Y,S,S_next);\n\n  always begin #5 CLK=!CLK; if ($time==100) $finish; end\n\n  initial begin\n    #7 RST=0; X=1;\n    #10 X=1;\n    #10 X=0;\n    #10 X=1;\n    #10 X=0;\n    #10 X=1;\n    #10 X=1;\n    #10 X=1;\n    #10 X=0;\n  end\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,X=%b,S=%b,Y=%b\",$time,RST,X,S,Y);\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: 클럭이 올라가는 모서리",
+      "chars": 7
+    },
+    "b2": {
+      "label": "빈칸 2: 다음 상태를 상태에 넣는 문장",
+      "chars": 10
+    }
+  },
+  "hints": [
+    "플립플롭은 클럭 모서리에서만 값을 바꿔요. 올라가는 모서리는 posedge, 내려가는 모서리는 negedge예요.",
+    "else 쪽은 RST가 0일 때예요. 이때 S가 S_next를 받아요. 클럭에 맞춰 바뀌는 reg에는 <=를 써요.",
+    "빈칸 1은 posedge, 빈칸 2는 S<=S_next예요. 모든 비트를 쓸 때는 [1:0]을 생략할 수 있어요."
+  ],
+  "explain": "always @(posedge CLK) 안의 S<=S_next는 클럭이 올라가는 순간(5, 15, 25, …)에만 상태를 바꿔요. 모든 비트를 쓸 때는 S[1:0]<=S_next[1:0] 대신 S<=S_next로 써도 같아요.",
+  "scene": {
+    "cols": 7,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "reg",
+        "label": "상태 레지스터",
+        "at": [
+          3,
+          2
+        ],
+        "roof": "gray",
+        "in": {
+          "D": "S_next",
+          "RST": "RST",
+          "CLK": "CLK"
+        },
+        "out": {
+          "Q": "S"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "S_next",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "S",
+        "cells": [
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "S",
+        "at": [
+          6,
+          1
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "S_next": "t_FSM_zero_detect.S_next",
+    "RST": "t_FSM_zero_detect.RST",
+    "CLK": "t_FSM_zero_detect.CLK",
+    "S": "t_FSM_zero_detect.S"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 4,
+      "value": "xx"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 5,
+      "value": "00"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 14,
+      "value": "00"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 15,
+      "value": "01"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 25,
+      "value": "11"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 35,
+      "value": "00"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 45,
+      "value": "01"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 55,
+      "value": "00"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 65,
+      "value": "01"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 75,
+      "value": "11"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 85,
+      "value": "10"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "S",
+      "time": 95,
+      "value": "00"
+    }
+  ],
+  "solution": {
+    "b1": "posedge",
+    "b2": "S<=S_next"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "id": "v8-05",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 설계는 강의 9쪽 코드 그대로다. 9쪽에는 테스트벤치가 없어 8쪽 표의 D, CLK 순서대로 1틱마다 바꾸는 테스트벤치를 직접 썼고, 안쪽의 N1이 파형에 적히도록 $dumpvars(2)를 썼다. 문제는 8쪽 표의 비워 둔 N1 칸이다.",
+  "type": "fill",
+  "top": "t_D_FF_from_latch",
+  "intro": "D 래치 두 채를 이어 플립플롭을 만들어요. 앞 래치(M10, master)는 CLK가 0일 때, 뒤 래치(M11, slave)는 CLK가 1일 때 문이 열려야 해요. 빈칸에 M10의 클럭을 쓰고, 강의 8쪽 표의 셋째 줄(D=1, CLK=1)인 t=2에서 N1을 골라요.",
+  "files": {
+    "design.sv": {
+      "template": "module SR_latch(input S,R, output Q,Q_not);\n  nor (Q,R,Q_not);\n  nor (Q_not,S,Q);\nendmodule\n\nmodule D_latch(input D,CLK, output Q,Q_not);\n  wire [2:0]w;\n  not (w[0],D);\n  and (w[1],CLK,w[0]);\n  and (w[2],CLK,D);\n  SR_latch M00(w[2],w[1],Q,Q_not);\nendmodule\n\nmodule D_FF_from_latch(input D,CLK,output Q,Q_not);\n  wire N1,N1_not,CLK_not;\n  not (CLK_not,CLK);\n  D_latch M10(D,{{b1}},N1,N1_not);\n  D_latch M11(N1,CLK,Q,Q_not);\nendmodule\n",
+      "lockOutsideBlanks": true
+    },
+    "testbench.sv": {
+      "template": "module t_D_FF_from_latch;\n  reg d=1'b0;\n  reg clk=1'b0;\n  wire q;\n  wire q_not;\n\n  D_FF_from_latch inst_name(d,clk,q,q_not);\n\n  initial begin\n    $monitor(\"time=%3t,d=%b,clk=%b,q=%b,q_not=%b\",$time,d,clk,q,q_not);\n    #1 clk=1;\n    #1 d=1;\n    #1 d=0;\n    #1 clk=0;\n    #1 d=1;\n    #1 clk=1;\n    #1 d=0;\n    #1 clk=0;\n    #1 d=1;\n    #1 $finish;\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(2);   // 건물 안의 N1까지 적어요\n  end\nendmodule\n",
+      "lockOutsideBlanks": true
+    }
+  },
+  "blanks": {
+    "b1": {
+      "label": "빈칸 1: M10(master)의 클럭. CLK가 0일 때 열려야 해요",
+      "chars": 7
+    }
+  },
+  "question": {
+    "kind": "choice",
+    "prompt": "t=2(D=1, CLK=1)에서 N1은?",
+    "signal": "N1",
+    "time": 2,
+    "choices": [
+      "0",
+      "1",
+      "x"
+    ]
+  },
+  "hints": [
+    "두 래치가 동시에 열리면 D가 곧장 Q까지 흘러가 래치 하나와 같아져요. 그래서 둘은 반대 클럭을 받아요.",
+    "모듈 안에 not (CLK_not,CLK);로 뒤집은 클럭이 이미 있어요. M11은 CLK를 받아요.",
+    "빈칸은 CLK_not이에요. t=1에 CLK가 1이 되면 M10은 문을 닫고, 그때까지 받은 N1을 지켜요."
+  ],
+  "explain": "M10은 CLK_not을 받아 CLK가 0일 때만 D를 N1으로 들여보내고, M11은 CLK가 1일 때만 N1을 Q로 내보내요. t=1에 CLK가 1이 되며 M10이 닫혀서 t=2에 D가 1이 되어도 N1은 0이에요. 그래서 Q는 CLK가 0에서 1로 바뀌는 순간의 D만 받아요.",
+  "scene": {
+    "cols": 13,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "not",
+        "label": "NOT",
+        "at": [
+          3,
+          0
+        ],
+        "roof": "gray",
+        "in": [
+          "clk"
+        ],
+        "out": "clk_not"
+      },
+      {
+        "id": "m10",
+        "label": "M10 래치",
+        "at": [
+          4,
+          3
+        ],
+        "roof": "teal",
+        "in": {
+          "CLK": "clk_not",
+          "D": "d"
+        },
+        "out": {
+          "Q": "N1"
+        }
+      },
+      {
+        "id": "m11",
+        "label": "M11 래치",
+        "at": [
+          8,
+          3
+        ],
+        "roof": "teal",
+        "in": {
+          "CLK": "clk",
+          "D": "N1"
+        },
+        "out": {
+          "Q": "q"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "signal": "clk_not",
+        "cells": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "d",
+        "cells": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            8,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "N1",
+        "cells": [
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "q",
+        "cells": [
+          [
+            9,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            11,
+            3
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "q",
+        "at": [
+          12,
+          3
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "d": "t_D_FF_from_latch.d",
+    "clk": "t_D_FF_from_latch.clk",
+    "clk_not": "t_D_FF_from_latch.inst_name.CLK_not",
+    "N1": "t_D_FF_from_latch.inst_name.N1",
+    "q": "t_D_FF_from_latch.q"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 0,
+      "value": "x"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 1,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 2,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "N1",
+      "time": 5,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 5,
+      "value": "0"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 6,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 7,
+      "value": "1"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "q",
+      "time": 9,
+      "value": "1"
+    }
+  ],
+  "solution": {
+    "b1": "CLK_not",
+    "answer": "0"
+  }
+}

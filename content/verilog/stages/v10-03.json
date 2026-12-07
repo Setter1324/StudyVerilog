@@ -1,0 +1,208 @@
+{
+  "id": "v10-03",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 2쪽의 \"Design the module also with Behavioral modeling\"을 변환 문제로 삼았다. 행동 수준 정답 예시는 12주차 보충자료의 always 모양을 따라 직접 썼다. 13주차 강의자료에는 테스트벤치가 없어 직접 썼다(클럭 주기 10, 첫 상승 모서리 5, RST는 t<6에서 1).",
+  "type": "convert",
+  "top": "t_counter_3bit_x",
+  "intro": "10-2의 카운터를 T 플립플롭 건물 없이 always 블록으로 다시 써요. RST가 1이면 모서리에서 000, x가 1이면 하나씩 세고, x가 0이면 그대로예요. T_FF_rst와 D_FF_rst는 숨은 파일에 있어요. 파형이 10-2와 같아야 해요.",
+  "files": {
+    "design.sv": {
+      "template": "module counter_3bit_x(input CLK,RST,x, output reg [2:0]A);\n  T_FF_rst M10(x,CLK,RST,A[0]);\n  T_FF_rst M11(x&A[0],CLK,RST,A[1]);\n  T_FF_rst M12(x&A[1]&A[0],CLK,RST,A[2]);\nendmodule\n"
+    }
+  },
+  "hidden": {
+    "lib.sv": "module D_FF_rst(input D,CLK,RST, output reg Q);\n  wire w;\n  and (w,D,!RST);\n  always @(posedge CLK) begin Q<=w; end\nendmodule\n\nmodule T_FF_rst(input T,CLK,RST, output reg Q);\n  wire w;\n  xor (w,T,Q);\n  D_FF_rst M00(w,CLK,RST,Q);\nendmodule\n",
+    "testbench.sv": "module t_counter_3bit_x;\n  reg CLK,RST,x;\n  wire [2:0]A;\n\n  counter_3bit_x ins_name(CLK,RST,x,A);\n\n  initial CLK=0;\n  always #5 CLK=~CLK;\n\n  initial begin\n    $monitor(\"time=%3t,RST=%b,x=%b,A=%b\", $time, RST, x, A);\n    RST=1; x=1;\n    #6 RST=0;\n    #30 x=0;\n    #20 x=1;\n    #24 $finish;\n  end\nendmodule\n"
+  },
+  "hints": [
+    "행동 수준 모델링은 회로 대신 동작을 적어요. 모서리마다 하는 일을 always @(posedge CLK) 안에 써요.",
+    "if (RST==1)로 먼저 000을 넣고, else if (x==1)일 때만 A를 바꿔요. reg는 새 값을 받지 않으면 그대로라서 x=0일 때 따로 쓸 것이 없어요.",
+    "always @(posedge CLK) begin if (RST==1) A<=3'b000; else if (x==1) A<=A+1; end 꼴이에요."
+  ],
+  "explain": "always @(posedge CLK) 안에서 RST, x 순서로 보고 A<=A+1;로 세면 T 플립플롭 세 채와 같은 파형이 나와요. 상태표와 T 식을 만들지 않아도 돼서 행동 수준이 더 쉬워요.",
+  "scene": {
+    "cols": 9,
+    "rows": 5,
+    "gates": [
+      {
+        "id": "clock",
+        "label": "always #5",
+        "at": [
+          1,
+          4
+        ],
+        "roof": "gray",
+        "out": "CLK"
+      },
+      {
+        "id": "box",
+        "label": "counter_3bit_x",
+        "at": [
+          4,
+          2
+        ],
+        "roof": "blue",
+        "in": {
+          "RST": "RST",
+          "x": "x",
+          "CLK": "CLK"
+        },
+        "out": {
+          "A": "A"
+        },
+        "trigger": [
+          "CLK"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "RST",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "x",
+        "cells": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "CLK",
+        "cells": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "signal": "A",
+        "cells": [
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "A",
+        "at": [
+          8,
+          2
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "CLK": "t_counter_3bit_x.CLK",
+    "RST": "t_counter_3bit_x.RST",
+    "x": "t_counter_3bit_x.x",
+    "A": "t_counter_3bit_x.A"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 15,
+      "value": "001"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 25,
+      "value": "010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 35,
+      "value": "011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 45,
+      "value": "011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 55,
+      "value": "011"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 65,
+      "value": "100"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "A",
+      "time": 75,
+      "value": "101"
+    },
+    {
+      "kind": "sourceLacks",
+      "pattern": "\\bT_FF_rst\\b",
+      "message": "T_FF_rst 건물이 아직 남아 있어요. always 블록으로 바꿔요"
+    },
+    {
+      "kind": "sourceHas",
+      "pattern": "\\balways\\w*\\s*@",
+      "message": "always @(posedge CLK)로 동작을 적어요"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module counter_3bit_x(input CLK,RST,x, output reg [2:0]A);\n  always @(posedge CLK) begin\n    if (RST==1) A<=3'b000;\n    else if (x==1) A<=A+1;\n  end\nendmodule\n"
+  }
+}

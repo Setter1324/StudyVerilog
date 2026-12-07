@@ -1,0 +1,234 @@
+{
+  "id": "v11-08",
+  "draft": "문구와 정답은 초안이다. 강의자료 기준으로 주찬이 확인한다(최종계획서 14.4). 강의자료의 테스트벤치는 인스턴스를 reg 선언보다 앞에 쓰는데, Icarus Verilog는 선언보다 앞에서 쓴 이름을 받지 않아 인스턴스를 선언 뒤로 옮겼다. `timescale 1ns/1ps는 파형 시각을 틱으로 맞추려고 뺐고, $monitor 줄을 더했다. 장면이 짧게 읽히도록 끝 시각을 200에서 100으로 줄였다. 시작 코드는 8쪽의 동기 reset 설계에 9쪽의 테스트벤치를 붙인 것이다.",
+  "type": "fix",
+  "top": "t_register_array",
+  "intro": "이번 테스트벤치는 RST를 t=1에 올렸다가 t=2에 내려요. 클럭이 처음 올라가는 t=5에는 RST가 이미 0이라, 지금 설계는 창고를 비우지 못하고 d_out이 안개(x)에 싸여요. RST가 올라가는 순간 바로 비우도록 design.sv를 고쳐요.",
+  "files": {
+    "design.sv": {
+      "template": "module register_array #(parameter N=2,M=8)(input [N-1:0]adr, input RST, input we, input [M-1:0]d_in, input CLK, output [M-1:0]d_out);\n\n  reg [M-1:0]mem[2**N-1:0];\n\n  generate for(genvar i=0; i<2**N; i=i+1) begin\n    always @(posedge CLK) begin\n      if (RST==1) mem[i]<=0;\n    end\n  end endgenerate\n\n  always @(posedge CLK) begin\n    if (RST==0 && we==1) begin mem[adr]<=d_in; end\n  end\n\n  assign d_out=mem[adr];\n\nendmodule\n"
+    },
+    "testbench.sv": {
+      "template": "module t_register_array;\n  reg [1:0]adr=2'b0;\n  reg rst=1'b0;\n  reg we=1'b0;\n  reg [7:0]d_in=8'b0000_1101;\n  reg clk=1'b0;\n  wire [7:0]d_out;\n\n  register_array #(.N(2),.M(8)) Mtb0(.adr(adr),.RST(rst),.we(we),.d_in(d_in),.CLK(clk),.d_out(d_out));\n\n  always begin #5 clk=!clk; if ($time==100) $finish; end\n\n  initial begin\n    #1 rst=!rst;\n    #1 rst=!rst;\n    forever begin\n      #10 adr=adr+2'b01;\n      #10 d_in=d_in+8'b0110_0101;\n      #10 we=!we;\n    end\n  end\n\n  initial begin\n    $dumpfile(\"dump.vcd\");\n    $dumpvars(1);\n    $monitor(\"%3t: adr=%b rst=%b we=%b d_in=%b d_out=%b\", $time, adr, rst, we, d_in, d_out);\n  end\nendmodule\n"
+    }
+  },
+  "hints": [
+    "동기 reset은 클럭이 올라갈 때만 RST를 봐요. 비동기 reset은 RST가 올라가는 순간에도 깨어나요.",
+    "always @(...)의 감지 목록에 RST가 올라가는 순간을 더해요. 강의자료는 mem을 바꾸는 always 두 개에 모두 더했어요.",
+    "always @(posedge CLK, posedge RST) 꼴이에요."
+  ],
+  "explain": "always @(posedge CLK, posedge RST)면 RST가 올라가는 t=1에 바로 mem을 0으로 비워요. 동기 reset은 클럭이 올라가는 t=5에 RST가 이미 0이라 비우지 못해서, 쓰지 않은 word를 읽으면 x가 나와요.",
+  "scene": {
+    "cols": 11,
+    "rows": 7,
+    "gates": [
+      {
+        "id": "mem",
+        "label": "Mtb0",
+        "at": [
+          4,
+          2
+        ],
+        "size": [
+          3,
+          3
+        ],
+        "roof": "gray",
+        "in": {
+          "adr": "adr",
+          "d_in": "d_in",
+          "RST": "rst",
+          "we": "we",
+          "CLK": "clk"
+        },
+        "out": {
+          "d_out": "d_out"
+        },
+        "trigger": [
+          "clk",
+          "rst"
+        ]
+      }
+    ],
+    "roads": [
+      {
+        "signal": "rst",
+        "cells": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "we",
+        "cells": [
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      {
+        "signal": "adr",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "signal": "d_in",
+        "cells": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "signal": "clk",
+        "cells": [
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "signal": "d_out",
+        "cells": [
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            9,
+            3
+          ]
+        ]
+      }
+    ],
+    "houses": [
+      {
+        "signal": "d_out",
+        "at": [
+          10,
+          3
+        ]
+      }
+    ]
+  },
+  "bind": {
+    "adr": "t_register_array.adr",
+    "d_in": "t_register_array.d_in",
+    "rst": "t_register_array.rst",
+    "we": "t_register_array.we",
+    "clk": "t_register_array.clk",
+    "d_out": "t_register_array.d_out"
+  },
+  "check": [
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 0,
+      "value": "xxxxxxxx"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 1,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 20,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 35,
+      "value": "01110010"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 42,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 72,
+      "value": "00000000"
+    },
+    {
+      "kind": "signalAt",
+      "signal": "d_out",
+      "time": 95,
+      "value": "00111100"
+    }
+  ],
+  "solution": {
+    "file:design.sv": "module register_array #(parameter N=2,M=8)(input [N-1:0]adr, input RST, input we, input [M-1:0]d_in, input CLK, output [M-1:0]d_out);\n\n  reg [M-1:0]mem[2**N-1:0];\n\n  generate for(genvar i=0; i<2**N; i=i+1) begin\n    always @(posedge CLK, posedge RST) begin\n      if (RST==1) mem[i]<=0;\n    end\n  end endgenerate\n\n  always @(posedge CLK, posedge RST) begin\n    if (RST==0 && we==1) begin mem[adr]<=d_in; end\n  end\n\n  assign d_out=mem[adr];\n\nendmodule\n"
+  }
+}
