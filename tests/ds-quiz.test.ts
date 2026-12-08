@@ -8,6 +8,7 @@ const base = { prompt: 'p', why: 'w' };
 const choice: DsQuiz = { ...base, kind: 'choice', choices: ['O', 'X'], answer: 1 };
 const number: DsQuiz = { ...base, kind: 'number', answer: -1 };
 const items: DsQuiz = { ...base, kind: 'order', items: ['b', 'a', 'c'], answer: ['a', 'b', 'c'] };
+const text: DsQuiz = { ...base, kind: 'text', answer: ['자기결정성 이론', 'Self-Determination Theory', '리그(팀)'] };
 const picks: DsQuiz = { ...base, kind: 'order', answer: ['JAN', 'MAR'], show: { nodes: [] } };
 
 describe('parseNumber', () => {
@@ -51,6 +52,17 @@ describe('gradeQuiz', () => {
     expect(gradeQuiz({ ...base, kind: 'number', answer: 0.1 + 0.2 }, '0.3')).toBe(true);
   });
 
+  it('text는 받아 주는 답 가운데 하나면 맞다. 띄어쓰기, 대소문자, 기호는 보지 않는다', () => {
+    expect(gradeQuiz(text, '자기결정성 이론')).toBe(true);
+    expect(gradeQuiz(text, ' 자기 결정성이론 ')).toBe(true);
+    expect(gradeQuiz(text, 'self-determination theory')).toBe(true);
+    expect(gradeQuiz(text, '리그 팀')).toBe(true);
+    expect(gradeQuiz(text, '자기결정')).toBe(false);
+    expect(gradeQuiz(text, '')).toBe(false);
+    expect(gradeQuiz(text, ' ( ) ')).toBe(false);
+    expect(gradeQuiz(text, 0)).toBe(false);
+  });
+
   it('order는 순서까지 같아야 한다', () => {
     expect(gradeQuiz(items, ['a', 'b', 'c'])).toBe(true);
     expect(gradeQuiz(items, ['b', 'a', 'c'])).toBe(false);
@@ -89,6 +101,12 @@ describe('answerReady', () => {
     expect(answerReady(number, '-1')).toBe(true);
   });
 
+  it('글 답은 한 글자라도 적어야 낼 수 있다', () => {
+    expect(answerReady(text, '')).toBe(false);
+    expect(answerReady(text, '   ')).toBe(false);
+    expect(answerReady(text, '몰입')).toBe(true);
+  });
+
   it('글 조각은 모두 눌러야 하고, 그림은 하나라도 누르면 낼 수 있다', () => {
     expect(answerReady(items, ['a', 'b'])).toBe(false);
     expect(answerReady(items, ['c', 'b', 'a'])).toBe(true);
@@ -109,6 +127,7 @@ describe('answerText', () => {
   it('화면에 적는 정답', () => {
     expect(answerText(choice)).toBe('X');
     expect(answerText(number)).toBe('-1');
+    expect(answerText(text)).toBe('자기결정성 이론');
     expect(answerText(picks)).toBe('JAN → MAR');
   });
 });

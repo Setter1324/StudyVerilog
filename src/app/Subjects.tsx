@@ -150,7 +150,7 @@ export function Subjects() {
             chip="EXERCISE & HEALTH · 퀴즈"
             title="운동과 건강"
             text="운동 참여 동기부터 몰입, 사회적 자본, 웰빙, 지속가능성까지 강의 내용을 퀴즈로 확인해요."
-            next="고르기 · O/X · 순서 · 숫자"
+            next="고르기 · O/X · 순서 · 숫자 · 단답형 · 괄호 넣기"
             nextHref="#/health"
             action="퀴즈 풀기"
             emphasis={recent === null ? 'first' : 'other'}

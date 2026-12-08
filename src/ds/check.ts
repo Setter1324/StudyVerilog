@@ -144,12 +144,15 @@ export function checkQuizzes(quiz: DsQuiz[]): string[] {
   quiz.forEach((q, i) => {
     const where = `quiz ${i}`;
     if (blank(q.prompt) || blank(q.why)) out.push(`${where}: prompt나 why가 비었다`);
+    if (q.hint !== undefined && blank(q.hint)) out.push(`${where}: hint가 비었다`);
     if (q.show) checkScene(q.show, `${where} show`, out);
     if (q.kind === 'choice') {
       if (q.choices.length < 2 || new Set(q.choices).size !== q.choices.length) out.push(`${where}: choices`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) out.push(`${where}: answer가 choices 밖이다`);
     } else if (q.kind === 'number') {
       if (!Number.isFinite(q.answer)) out.push(`${where}: answer`);
+    } else if (q.kind === 'text') {
+      if (!q.answer?.length || q.answer.some(blank)) out.push(`${where}: answer가 비었다`);
     } else if (q.kind === 'order') {
       if (q.answer.length < 2) out.push(`${where}: answer는 둘 이상이어야 한다`);
       if (new Set(q.answer).size !== q.answer.length) out.push(`${where}: answer에 같은 것이 두 번 나온다`);
