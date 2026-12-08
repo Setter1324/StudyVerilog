@@ -15,6 +15,8 @@ export type Route =
   | { name: 'ds' }
   /** 데이터 구조 단원(#/ds/d09-04). step: 개발용. 그 단계(화면의 "3 / 18 단계"처럼 1부터 센다)를 그리고 멈춘다 */
   | { name: 'dsUnit'; id: string; step?: number }
+  /** 운동과 건강 퀴즈(#/health) */
+  | { name: 'health' }
   | { name: 'ui' }
   | { name: 'notFound' };
 
@@ -33,6 +35,7 @@ export function parseHash(hash: string): Route {
   if (path === 'free') return { name: 'free' };
   if (path === 'guide') return { name: 'guide' };
   if (path === 'ds') return { name: 'ds' };
+  if (path === 'health') return { name: 'health' };
   if (path === 'ui') return { name: 'ui' }; // 컴포넌트 보기 (개발용, 메뉴에 없다)
   const zone = /^stages\/(\d+)$/.exec(path);
   if (zone?.[1]) return { name: 'stages', zone: Number(zone[1]) };

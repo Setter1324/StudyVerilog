@@ -14,6 +14,7 @@ const Lectures = lazy(() => import('./ds/Lectures').then((m) => ({ default: m.Le
 const Unit = lazy(() => import('./ds/Unit').then((m) => ({ default: m.Unit })));
 /** 2부(코드) 단원. 컴파일러는 실행을 누를 때 받는다 (최종계획서 17.5) */
 const Code = lazy(() => import('./ds/Code').then((m) => ({ default: m.Code })));
+const Health = lazy(() => import('./health/Health').then((m) => ({ default: m.Health })));
 const UiGallery = lazy(() => import('./UiGallery').then((m) => ({ default: m.UiGallery })));
 
 /** 화면 코드를 받는 동안과 받지 못했을 때: 상단 바는 먼저 보인다 */
@@ -74,6 +75,12 @@ export function App() {
       return (
         <Lazy key="dsUnit" current="dsUnit">
           {/^d\d\d-c\d+$/.test(route.id) ? <Code key={route.id} id={route.id} /> : <Unit key={route.id} id={route.id} devStep={route.step} />}
+        </Lazy>
+      );
+    case 'health':
+      return (
+        <Lazy key="health" current="health">
+          <Health />
         </Lazy>
       );
     case 'stages':

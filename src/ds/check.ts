@@ -1,6 +1,6 @@
 // 데이터 구조 콘텐츠 검사. 틀린 곳을 글로 돌려준다(빈 목록이면 통과). tests/ds-content.test.ts가 쓴다.
 // Node가 바로 불러올 수 있게 import에 .ts를 붙이고 런타임 TS 문법을 쓰지 않는다.
-import type { DsCodeUnit, DsLecture, DsScene, DsUnit, DsViz } from './types.ts';
+import type { DsCodeUnit, DsLecture, DsQuiz, DsScene, DsUnit, DsViz } from './types.ts';
 
 const MARKS = ['now', 'done', 'new', 'gone', 'warn', 'dim'];
 const isAt = (at: unknown) => Array.isArray(at) && at.length === 2 && at.every((n) => Number.isFinite(n));
@@ -134,7 +134,14 @@ export function checkUnit(u: DsUnit): string[] {
   if (u.viz) checkViz(u.viz, out);
 
   if (!u.quiz?.length) out.push('quiz가 없다');
-  (u.quiz ?? []).forEach((q, i) => {
+  out.push(...checkQuizzes(u.quiz ?? []));
+  return out;
+}
+
+/** 퀴즈 목록의 형식. 데이터 구조 단원과 운동과 건강(content/health)이 함께 쓴다 */
+export function checkQuizzes(quiz: DsQuiz[]): string[] {
+  const out: string[] = [];
+  quiz.forEach((q, i) => {
     const where = `quiz ${i}`;
     if (blank(q.prompt) || blank(q.why)) out.push(`${where}: prompt나 why가 비었다`);
     if (q.show) checkScene(q.show, `${where} show`, out);

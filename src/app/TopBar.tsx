@@ -4,7 +4,7 @@ import { useProgress } from '../state/progress';
 import { IconButton } from '../ui';
 import s from './TopBar.module.css';
 
-type Subject = 'verilog' | 'ds';
+type Subject = 'verilog' | 'ds' | 'health';
 
 /** 과목마다 메뉴가 다르다. 자유 Verilog와 도감은 Verilog 과목 안에서만 보인다 (최종계획서 17.2) */
 const SUBJECTS: Record<Subject, { label: string; nav: { href: string; label: string; name: string }[] }> = {
@@ -21,11 +21,16 @@ const SUBJECTS: Record<Subject, { label: string; nav: { href: string; label: str
     label: '데이터 구조',
     nav: [{ href: '#/ds', label: '강의 목록', name: 'ds' }],
   },
+  health: {
+    label: '운동과 건강',
+    nav: [{ href: '#/health', label: '퀴즈', name: 'health' }],
+  },
 };
 
 /** 화면 이름 → 과목. 과목 고르기(subjects)에는 과목이 없다 */
 function subjectOf(current: string): Subject | null {
   if (current === 'subjects') return null;
+  if (current === 'health') return 'health';
   return current === 'ds' || current === 'dsUnit' ? 'ds' : 'verilog';
 }
 
@@ -42,7 +47,7 @@ export function CubeLogo({ size = 28 }: { size?: number }) {
 
 /**
  * 상단 바: 로고, 지금 과목(누르면 과목 고르기), 그 과목의 메뉴, 소리·테마. (최종계획서 5.1, 17.2)
- * @param current 지금 화면. subjects(과목 고르기) · home·stages·free·guide·play(Verilog) · ds·dsUnit(데이터 구조)
+ * @param current 지금 화면. subjects(과목 고르기) · home·stages·free·guide·play(Verilog) · ds·dsUnit(데이터 구조) · health(운동과 건강)
  */
 export function TopBar({ current }: { current: string }) {
   const sound = useProgress((p) => p.sound);
