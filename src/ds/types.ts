@@ -184,12 +184,19 @@ interface QuizBase {
   why: string;
   /** 문제와 함께 보여 주는 그림 */
   show?: DsScene;
+  /** 힌트 한 줄. 있으면 "힌트 보기" 단추가 생긴다 */
+  hint?: string;
 }
 
 export type DsQuiz =
   /** O/X도 choices가 둘인 choice다. answer는 choices의 번호(0부터) */
   | (QuizBase & { kind: 'choice'; choices: string[]; answer: number })
   | (QuizBase & { kind: 'number'; answer: number })
+  /**
+   * 글로 적는다(단답형, 괄호 넣기). answer는 받아 주는 답들이고 첫 번째를 정답으로 보여 준다.
+   * 띄어쓰기, 대소문자, 괄호 같은 기호는 보지 않는다. prompt에 "( )"가 있으면 화면이 괄호 넣기라고 적는다.
+   */
+  | (QuizBase & { kind: 'text'; answer: string[] })
   /**
    * 순서대로 누른다. items가 있으면 글 조각을 누르고 answer는 items를 바르게 늘어놓은 것이다.
    * items가 없으면 show의 노드나 칸을 누르고 answer는 그 id다(일부만 눌러도 되는 문제가 있다).

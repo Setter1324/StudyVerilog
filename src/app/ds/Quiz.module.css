@@ -201,6 +201,23 @@
   font-size: 13px;
 }
 
+/* 글 답(단답형, 괄호 넣기): 숫자 칸과 같은 모양에 폭만 넓다 */
+.text input {
+  width: min(100%, 22ch);
+  font-family: inherit;
+}
+
+/* 힌트 한 줄. 아직 보지 않았으면 자리(와 그 위의 간격)를 차지하지 않는다. 알림 영역은 그대로 둔다 */
+.hintLine {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hintLine:empty {
+  margin-top: calc(-1 * var(--space-gap));
+}
+
 /* 순서: 글 조각 */
 .items {
   display: grid;
