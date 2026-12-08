@@ -24,16 +24,17 @@ interface SubjectCardProps {
   id: string;
   chip: string;
   title: string;
-  /** 과목 첫 화면의 주소 */
-  home: string;
-  homeLabel: string;
+  /** 과목 첫 화면의 주소와 단추 글. 없으면 단추가 하나다 */
+  home?: string;
+  homeLabel?: string;
   text: string;
   /** 이어서 할 곳을 한 줄로 */
   next: string;
   /** 이어서 할 곳의 주소. 없으면 과목 첫 화면으로 간다 */
   nextHref: string;
   action: string;
-  progress: { value: number; max: number };
+  /** 없으면 진행 막대를 그리지 않는다(진행을 저장하지 않는 과목) */
+  progress?: { value: number; max: number };
   /** 마지막으로 공부한 과목이면 강조하고 주 단추를 준다. 처음 온 사람에게는 두 카드 모두 주 단추다 */
   emphasis: 'main' | 'other' | 'first';
   art: ReactNode;
@@ -52,23 +53,27 @@ function SubjectCard({ id, chip, title, home, homeLabel, text, next, nextHref, a
         </h2>
         <p className={s.cardText}>{text}</p>
         <p className={s.next}>{next}</p>
-        <div className={s.bar}>
-          <ProgressBar value={progress.value} max={progress.max} label={`${title} 진행`} />
-        </div>
+        {progress && (
+          <div className={s.bar}>
+            <ProgressBar value={progress.value} max={progress.max} label={`${title} 진행`} />
+          </div>
+        )}
         <div className={s.actions}>
           <Button variant={emphasis === 'other' ? 'secondary' : 'primary'} onClick={() => go(nextHref)} aria-label={`${title} ${action}`}>
             {action}
           </Button>
-          <Button variant="secondary" onClick={() => go(home)}>
-            {homeLabel}
-          </Button>
+          {home && homeLabel && (
+            <Button variant="secondary" onClick={() => go(home)}>
+              {homeLabel}
+            </Button>
+          )}
         </div>
       </section>
     </Card>
   );
 }
 
-/** 과목 고르기(#/): 과목 카드 둘. 카드마다 진행도와 "이어서 하기". (최종계획서 17.2) */
+/** 과목 고르기(#/): 과목 카드. Verilog와 데이터 구조는 진행도와 "이어서 하기", 운동과 건강은 퀴즈로 가는 단추 하나. (최종계획서 17.2) */
 export function Subjects() {
   const last = useProgress((p) => p.last);
   const done = useProgress((p) => p.done);
@@ -138,6 +143,22 @@ export function Subjects() {
                   <TreeArt className={s.tree} />
                 </Suspense>
               </LoadBoundary>
+            }
+          />
+          <SubjectCard
+            id="health"
+            chip="EXERCISE & HEALTH · 퀴즈"
+            title="운동과 건강"
+            text="운동 참여 동기부터 몰입, 사회적 자본, 웰빙, 지속가능성까지 강의 내용을 퀴즈로 확인해요."
+            next="고르기 · O/X · 순서 · 숫자"
+            nextHref="#/health"
+            action="퀴즈 풀기"
+            emphasis={recent === null ? 'first' : 'other'}
+            art={
+              <svg viewBox="0 0 120 80" width={150} fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: 'var(--accent)' }}>
+                <path d="M60 70 28 40a17 17 0 0 1 32-14 17 17 0 0 1 32 14Z" />
+                <path d="M8 44h30l8-14 12 26 8-12h46" style={{ stroke: 'var(--text)' }} />
+              </svg>
             }
           />
         </ul>

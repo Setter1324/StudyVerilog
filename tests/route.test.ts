@@ -20,6 +20,11 @@ describe('parseHash', () => {
     expect(parseHash('#/ui')).toEqual({ name: 'ui' });
   });
 
+  it('#/health 는 운동과 건강 퀴즈다', () => {
+    expect(parseHash('#/health')).toEqual({ name: 'health' });
+    expect(parseHash('#/health/x')).toEqual({ name: 'notFound' });
+  });
+
   it('#/stages/<구역 번호> 는 그 구역의 스테이지 목록이다', () => {
     expect(parseHash('#/stages/1')).toEqual({ name: 'stages', zone: 1 });
     expect(parseHash('#/stages/10/')).toEqual({ name: 'stages', zone: 10 });
