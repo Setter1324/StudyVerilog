@@ -1,0 +1,50 @@
+/* 전체 / 글로 적는 문제만 */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+  margin-top: 8px;
+}
+
+/* 서술형 연습: 퀴즈 카드와 같은 모양. 채점 없이 예시 답안을 펼쳐 본다 */
+.essay {
+  display: grid;
+  gap: 10px;
+  padding: var(--space-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.essay p {
+  margin: 0;
+}
+
+.essayPrompt {
+  font-weight: 700;
+}
+
+.essayNo {
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.essay summary {
+  width: fit-content;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.essay summary:focus-visible {
+  outline: none;
+  border-radius: var(--radius-chip);
+  box-shadow: var(--focus-ring);
+}
+
+.essay details p {
+  margin-top: 8px;
+  line-height: 1.7;
+}
