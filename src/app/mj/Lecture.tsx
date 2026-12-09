@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { essayHits } from '../../mj/check';
 import { lectureCount, lectureStars, partCount } from '../../mj/progress';
+import type { MjEssay } from '../../mj/types';
 import { LECTURES, lectureById } from '../../state/mjContent';
 import { MJ_INDEX, MJ_LECTURES } from '../../state/mjIndex';
 import { useMj } from '../../state/mjProgress';
@@ -11,6 +13,57 @@ import { isSticker, Sticker } from './Sticker';
 
 function go(hash: string) {
   window.location.hash = hash;
+}
+
+/** 서술형 하나: 써 보고, 핵심어가 몇 개 들었는지 본 뒤 예시 답안과 견준다. 점수와 기록에는 넣지 않는다 */
+function Essay({ essay }: { essay: MjEssay }) {
+  const [text, setText] = useState('');
+  const [hits, setHits] = useState<boolean[] | null>(null);
+  return (
+    <li>
+      <p className={s.essayPrompt}>
+        <Rich text={essay.prompt} />
+      </p>
+      <textarea
+        className={s.essayInput}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setHits(null);
+        }}
+        rows={4}
+        placeholder="여기에 먼저 써 봐요"
+        aria-label="내 답"
+        data-essay-input
+      />
+      <Button variant="secondary" onClick={() => setHits(essayHits(essay.keys, text))} disabled={text.trim() === ''} data-essay-check>
+        핵심어 확인
+      </Button>
+      {hits && (
+        <div className={s.essayKeys} role="status" data-essay-hits={hits.filter(Boolean).length}>
+          <p>
+            핵심어 {essay.keys.length}개 중 <b>{hits.filter(Boolean).length}개</b>가 들어 있어요.
+          </p>
+          {(['들어 있어요', '빠졌어요'] as const).map((label, miss) => {
+            const keys = essay.keys.filter((_, i) => hits[i] === !miss).map((k) => k.split('/').join(' 또는 '));
+            return (
+              keys.length > 0 && (
+                <p key={label} className={miss ? s.keyOff : s.keyOn}>
+                  <b>{label}</b> {keys.join(', ')}
+                </p>
+              )
+            );
+          })}
+        </div>
+      )}
+      <details>
+        <summary>예시 답안 보기</summary>
+        <p>
+          <Rich text={essay.answer} />
+        </p>
+      </details>
+    </li>
+  );
 }
 
 /** 같은 화면의 부분으로 간다. 해시 주소를 쓰므로 #id 대신 스크롤한다 */
@@ -237,21 +290,11 @@ export function Lecture({ id }: { id: string }) {
               <h2 id={`${lecture.id}-essays`} className={s.h2}>
                 서술형 연습
               </h2>
-              <span className={s.partNote}>먼저 써 보고 예시 답안과 견줘요</span>
+              <span className={s.partNote}>먼저 써 보고 핵심어와 예시 답안으로 견줘요</span>
             </div>
             <ol className={s.essays}>
               {lecture.essays.map((e, k) => (
-                <li key={k}>
-                  <p className={s.essayPrompt}>
-                    <Rich text={e.prompt} />
-                  </p>
-                  <details>
-                    <summary>예시 답안 보기</summary>
-                    <p>
-                      <Rich text={e.answer} />
-                    </p>
-                  </details>
-                </li>
+                <Essay key={`${lecture.id}-${k}`} essay={e} />
               ))}
             </ol>
           </section>

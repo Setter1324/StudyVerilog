@@ -60,6 +60,13 @@ describe('배우며 풀기', () => {
     expect(shown.length).toBe(part.notes.length + part.timeline.length);
   });
 
+  it('note가 있으면 찾지 않고 그 줄까지 읽는다', () => {
+    // 첫 문제는 답이 적힌 줄(1)이 아니라 적어 둔 줄(2)까지 읽는다
+    const plan = lessonPlan({ ...part, quiz: [{ ...part.quiz[0]!, note: 2 }, ...part.quiz.slice(1)] });
+    expect(plan[0]?.units.length).toBe(3);
+    expect(plan[2]?.units.length).toBe(1);
+  });
+
   it('실제 강의의 모든 파트: 첫 문제 앞에 읽을 것이 있고 정리를 빠짐없이 보여 준다', () => {
     for (const l of REAL)
       for (const p of l.parts) {

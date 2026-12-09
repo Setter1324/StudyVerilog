@@ -2,7 +2,7 @@
 // Node가 바로 불러올 수 있게 import에 .ts를 붙이고 런타임 TS 문법을 쓰지 않는다.
 import { checkQuizzes } from '../ds/check.ts';
 import { normalizeText } from '../ds/quiz.ts';
-import { rubyError } from './text.ts';
+import { plainMj, rubyError } from './text.ts';
 import type { MjIndex, MjLecture, MjLectureMeta, MjPhoto } from './types.ts';
 
 const blank = (s: unknown) => typeof s !== 'string' || s.trim() === '';
@@ -25,6 +25,12 @@ export function metaOf(l: MjLecture): MjLectureMeta {
   if (l.cover) meta.cover = l.cover;
   if (l.sticker) meta.sticker = l.sticker;
   return meta;
+}
+
+/** 서술형 답에 핵심어가 들었나(핵심어마다). 꾸밈, 띄어쓰기, 대소문자는 보지 않는다. /로 이은 표기는 하나만 있으면 된다 */
+export function essayHits(keys: string[], text: string): boolean[] {
+  const t = normalizeText(plainMj(text));
+  return keys.map((k) => k.split('/').some((alt) => normalizeText(alt) !== '' && t.includes(normalizeText(alt))));
 }
 
 /** 강의 하나. photos는 쓸 수 있는 사진 id */
@@ -63,6 +69,8 @@ export function checkLecture(l: MjLecture, photos: string[]): string[] {
       ruby(q.why, at);
       if (q.hint) ruby(q.hint, at);
       if (q.show) out.push(`${at}: 이 과목은 show(도식)를 쓰지 않는다`);
+      const units = (p.notes?.length ?? 0) + (p.timeline?.length ?? 0);
+      if (q.note !== undefined && !(Number.isInteger(q.note) && q.note >= 0 && q.note < units)) out.push(`${at}: note ${q.note}는 0부터 ${units - 1}까지여야 한다`);
       if (q.kind === 'choice' && q.choices.some((c) => /[{}]|\*\*/.test(c))) out.push(`${at}: 보기에는 꾸밈을 쓸 수 없다`);
       if (q.kind === 'order') {
         if (!q.items) out.push(`${at}: 순서 문제에는 items가 있어야 한다`);
@@ -90,7 +98,11 @@ export function checkLecture(l: MjLecture, photos: string[]): string[] {
     seen.add(t.ja);
   });
 
-  for (const e of l.essays ?? []) if (blank(e.prompt) || blank(e.answer)) out.push('essays에 빈 칸이 있다');
+  (l.essays ?? []).forEach((e, i) => {
+    if (blank(e.prompt) || blank(e.answer)) out.push(`essay ${i}: 빈 칸이 있다`);
+    if (!Array.isArray(e.keys) || e.keys.length < 2 || e.keys.some((k) => k.split('/').some(blank))) out.push(`essay ${i}: keys(핵심어)가 둘 이상 있어야 하고 빈 것이 없어야 한다`);
+    else essayHits(e.keys, e.answer ?? '').forEach((hit, k) => hit || out.push(`essay ${i}: 예시 답안에 핵심어 "${e.keys[k]}"가 없다`));
+  });
   return out;
 }
 

@@ -10,9 +10,11 @@ import type { DsQuiz } from '../ds/types.ts';
 
 /**
  * 사진을 붙일 수 있는 퀴즈. photo는 content/mj/photos.json의 id.
- * level은 난이도(1 쉬움, 2 보통, 3 어려움). 없으면 유형으로 정한다(src/mj/learn.ts의 levelOf)
+ * level은 난이도(1 쉬움, 2 보통, 3 어려움). 없으면 유형으로 정한다(src/mj/learn.ts의 levelOf).
+ * note는 배우며 풀기에서 이 문제 앞에 읽을 줄의 번호(0부터, 정리 다음에 연표가 이어진다: 연표 k번은 notes.length + k).
+ * 없으면 답과 문제 글이 겹치는 줄을 찾는다(src/mj/learn.ts의 neededUnit)
  */
-export type MjQuiz = DsQuiz & { photo?: string; level?: 1 | 2 | 3 };
+export type MjQuiz = DsQuiz & { photo?: string; level?: 1 | 2 | 3; note?: number };
 
 /** 연표 한 줄 */
 export interface MjEvent {
@@ -46,10 +48,12 @@ export interface MjTerm {
   note?: string;
 }
 
-/** 서술형 연습. 채점하지 않고 예시 답안을 펼쳐 스스로 견준다 */
+/** 서술형 연습. 점수는 없고, 적은 답에 핵심어가 몇 개 들었는지 보여 준 뒤 예시 답안을 펼쳐 스스로 견준다 */
 export interface MjEssay {
   prompt: string;
   answer: string;
+  /** 핵심어. 같은 뜻의 다른 표기는 /로 잇는다("종신고용/終身雇用") */
+  keys: string[];
 }
 
 /** content/mj/lectures/<id>.json */
