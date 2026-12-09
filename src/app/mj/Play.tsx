@@ -75,6 +75,12 @@ function start(scope: string): Run | null {
 const PRAISE = ['정답이에요!', '딱 맞았어요!', '바로 그거예요!', '좋아요, 맞았어요!', '잘했어요!'];
 
 /** 나갈 곳: 파트와 강의는 그 강의로, 나머지는 첫 화면으로 */
+/** 문제가 없을 때의 제목과 설명 */
+const EMPTY: Partial<Record<Session['mode'], [string, string]>> = {
+  review: ['오답 노트가 비었어요', '틀린 문제가 생기면 여기에 모여요. 다시 맞히면 빠져요.'],
+  due: ['오늘 복습할 문제가 없어요', '푼 문제는 하루, 사흘, 일주일, 2주, 한 달 뒤에 다시 나와요. 틀린 문제는 다음 날 나와요.'],
+};
+
 const backOf = (session: Session): string => {
   const id = unitOf(session.scope);
   return id ? `#/mj/${lectureIdOf(id)}` : '#/mj';
@@ -202,8 +208,8 @@ export function Play({ scope }: { scope: string }) {
         </GameBar>
         <main className={s.center}>
           <Sticker name="neko" size={140} />
-          <h1 className={s.h1}>{run.session.mode === 'review' ? '오답 노트가 비었어요' : '낼 문제가 없어요'}</h1>
-          <p className={s.lede}>{run.session.mode === 'review' ? '틀린 문제가 생기면 여기에 모여요. 다시 맞히면 빠져요.' : '강의 목록에서 다른 것을 골라 봐요.'}</p>
+          <h1 className={s.h1}>{EMPTY[run.session.mode]?.[0] ?? '낼 문제가 없어요'}</h1>
+          <p className={s.lede}>{EMPTY[run.session.mode]?.[1] ?? '강의 목록에서 다른 것을 골라 봐요.'}</p>
           <div className={s.actions}>
             <Button onClick={() => (window.location.hash = '#/mj/quiz/mix')}>무작위 10문제 풀기</Button>
             <Button variant="secondary" onClick={() => (window.location.hash = '#/mj')}>

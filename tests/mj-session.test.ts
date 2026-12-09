@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerText, gradeQuiz } from '../src/ds/quiz';
 import { rng } from '../src/fx/random';
+import { levelOf } from '../src/mj/learn';
 import { termKey, type QStats } from '../src/mj/progress';
 import {
   allItems,
@@ -152,6 +153,27 @@ describe('한 번 풀기 만들기', () => {
     expect(buildSession('', ALL, {}, rng(1))).toBeNull();
   });
 
+  it('오답 노트는 강의 하나로 좁힐 수 있다', () => {
+    const stats: QStats = { 'm13-1:0': { ok: 0, no: 1, last: 'no' }, 'm13-2:1': { ok: 0, no: 1, last: 'no' }, 'm14-1:2': { ok: 0, no: 1, last: 'no' } };
+    expect(buildSession('review', ALL, stats, rng(1))!.items).toHaveLength(3);
+    const one = buildSession('review:m13', ALL, stats, rng(1))!;
+    expect(one).toMatchObject({ mode: 'review', title: '13강 오답 노트' });
+    expect(one.items.map((it) => it.key).sort()).toEqual(['m13-1:0', 'm13-2:1']);
+    expect(buildSession('review:m99', ALL, stats, rng(1))).toBeNull();
+  });
+
+  it('오늘 복습은 물을 날이 된 문제만 낸다', () => {
+    const stats: QStats = {
+      'm13-1:0': { ok: 1, no: 0, last: 'ok', box: 1, due: '2026-12-10' },
+      'm14-1:3': { ok: 0, no: 1, last: 'no', box: 0, due: '2026-12-09' },
+      'm13-2:0': { ok: 1, no: 0, last: 'ok', box: 2, due: '2026-12-17' },
+    };
+    const s = buildSession('due', ALL, stats, rng(1), '2026-12-10')!;
+    expect(s.mode).toBe('due');
+    expect(s.items.map((it) => it.key).sort()).toEqual(['m13-1:0', 'm14-1:3']);
+    expect(buildSession('due', ALL, stats, rng(1), '2026-12-01')!.items).toEqual([]);
+  });
+
   it('틀린 문제만 다시 푼다', () => {
     const from = buildSession('m13-1', ALL, {}, rng(1))!;
     const again = retrySession(from, ['m13-1:2', 'm13-1:0'], rng(2));
@@ -194,6 +216,17 @@ describe('실제 강의로 만든 한 번 풀기', () => {
         expect(n).toBeLessThanOrEqual(each + 1);
       }
     }
+  });
+
+  it('모의고사의 난이도는 쉬움:보통:어려움이 2:1:1이다', () => {
+    for (let seed = 1; seed <= 5; seed++) {
+      const exam = buildSession('exam', REAL, {}, rng(seed))!;
+      const n = (lv: number) => exam.items.filter((it) => levelOf(it.q) === lv).length;
+      expect([n(1), n(2), n(3)]).toEqual([EXAM_SIZE / 2, EXAM_SIZE / 4, EXAM_SIZE / 4]);
+    }
+    // 어떤 난이도가 모자라면 다른 난이도로 채운다
+    const easyOnly = buildSession('exam', ALL, {}, rng(1))!;
+    expect(easyOnly.items.length).toBe(allItems(ALL).length);
   });
 
   it('섞은 보기로도 정답이 맞는다', () => {

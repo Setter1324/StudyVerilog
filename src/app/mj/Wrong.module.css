@@ -117,3 +117,10 @@
   font-size: 14px;
   font-weight: 700;
 }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+  margin: 0;
+}
