@@ -37,3 +37,72 @@
 - [ ] **화면 읽기 프로그램.** VoiceOver·TalkBack으로 퀴즈, 낱말 카드, 짝 맞추기를 끝까지 해 보지 않았다.
 - [ ] **어두운 화면.** 새 화면(배우며 풀기, 오답 노트, 기록 옮기기)은 어두운 화면에서 찍어 보지 않았다.
 - [ ] **e2e를 정식 테스트로.** `tests/e2e/mj.cjs`는 CI의 `shots` 작업이 그때 받은 Playwright로 돌린다(`package.json`에 없다). 공통 할 일(Playwright를 `package.json`에, `npm audit`)과 함께 한다.
+
+## 5. 구현 계획 (로컬 작업용)
+
+로컬(주찬 PC)에서 할 순서다. 하나씩 PR로 내고 CI(`check`, `cxx`, `golden`, `shots`)가 통과하면 합친다. 콘텐츠를 바꾸면 `node content/mj/make-index.mjs`, 끝나면 `npm run typecheck && npm run lint && npm test`와 `npm run build`, 화면을 바꾸면 `npm run preview` 뒤 `BASE=http://localhost:4173/StudyVerilog/ node tests/e2e/mj.cjs`.
+
+지킬 것: 새 문제는 파트의 **끝에** 더한다(기록이 `파트 id:순서`로 부른다). 강의별 분기 코드를 쓰지 않는다. 색·간격·반지름은 `tokens.css` 변수만. `src/mj/*.ts`는 import에 `.ts`를 붙인다.
+
+### P1. 강의자료 대조 (콘텐츠, 가장 먼저)
+
+- 할 일: 계획서 19.6의 표와 19.8의 에이전트 추가분을 강의 PDF와 맞춘다. 틀린 문제는 고치되 **지우지 말고** 문구·정답만 바꾼다(지우면 뒤 문제의 순서가 밀려 기록이 어긋난다). 없애야 하면 같은 자리에 다른 문제를 넣는다.
+- 파일: `content/mj/lectures/m*.json`
+- 다 됐다: 19.6 표의 줄마다 "확인함"이나 고친 내용을 적고, `index.json`의 `draft` 문구를 바꾼다.
+
+### P2. 배우며 풀기의 읽을 거리 짝을 적을 수 있게
+
+- 할 일: `MjQuiz`에 선택 칸 `note?: number`(이 문제에 필요한 정리 줄의 번호, 0부터; 연표는 `notes.length + 연표 번호`)를 더한다. `lessonPlan`이 `note`가 있으면 그것을 쓰고, 없으면 지금처럼 `neededUnit`으로 찾는다.
+- 파일: `src/mj/types.ts`, `src/mj/learn.ts`, `src/mj/check.ts`(범위 확인), `tests/mj-learn.test.ts`
+- 짝을 고칠 문제 찾기: 로컬에서 파트마다 `lessonPlan` 결과를 출력해 보고 어색한 곳에만 `note`를 적는다.
+- 다 됐다: 테스트에 "note가 있으면 그 줄까지 읽는다"가 있고, 실제 강의의 모든 파트가 정리를 빠짐없이 보여 준다(지금 테스트 유지).
+
+### P3. 간격 복습과 오답 노트 고르기
+
+- 할 일: 기록 `QStat`에 `due?: string`(다음에 물을 날 `YYYY-MM-DD`)과 `box?: number`(맞힌 횟수 단계)를 더한다. 틀리면 `box=0, due=내일`, 맞히면 `box+1, due=오늘+[1,3,7,14,30][box]`. 첫 화면에 "오늘 복습 n문제"(`due <= 오늘`)와 범위 `#/mj/quiz/due`. 오답 노트 화면(`#/mj/wrong`)에 강의별 "이 강의만 다시 풀기"(범위 `review:m13`)를 더한다.
+- 파일: `src/mj/progress.ts`(`addStat`, 새 `dueKeys`), `src/mj/session.ts`(범위 `due`, `review:<강의>`), `src/app/route.ts`, `src/app/mj/Home.tsx`, `src/app/mj/Wrong.tsx`, `src/mj/share.ts`(옮기는 기록에 `due`, `box`. 코드 판을 `v: 2`로 올리고 `v: 1`도 읽는다)
+- 저장 판: `kwss-mj`의 `version`을 2로 올리고 `migrate`에서 1을 그대로 받는다(새 칸은 없으면 비어 있다).
+- 다 됐다: `tests/mj-progress.test.ts`에 날짜 계산, `tests/mj-session.test.ts`에 `due`·`review:m13`, `tests/route.test.ts`에 새 주소, `tests/mj-learn.test.ts`에 v1 코드 읽기.
+
+### P4. 모의고사의 난이도 섞기
+
+- 할 일: `buildSession('exam')`이 강의마다 고르게 뽑을 때 쉬움:보통:어려움을 대략 2:1:1로 맞춘다(모자라면 다른 난이도로 채운다).
+- 파일: `src/mj/session.ts`, `tests/mj-session.test.ts`
+- 다 됐다: 같은 씨앗으로 20문제 중 어려움이 4개 이상이라는 테스트.
+
+### P5. 난이도 다시 맞추기
+
+- 할 일: 실제로 풀어 본 기록(여러 기기의 `#/mj/sync` 코드)을 모아 문제마다 첫 답의 정답률을 낸다. 80% 이상은 `level: 1`, 50% 미만은 `level: 3`. 코드를 푸는 작은 스크립트를 `content/mj/`에 둔다(`decodeShare`를 Node에서 그대로 쓸 수 있다).
+- 파일: `content/mj/levels.mjs`(새로), `content/mj/lectures/m*.json`
+- 다 됐다: 보통(2)이 전체의 20% 이상.
+
+### P6. 사진 더하기
+
+- 할 일: 19강(1장)과 16·17강(3장)부터. Wikimedia Commons에서 퍼블릭 도메인·CC0만 고르고, 긴 변 960px 이하 WebP로 줄여 `content/mj/photos/`에 두고 `photos.json`에 `alt`, `caption`, `credit`, `license`, `source`를 적는다. 표지·파트 사진이나 사진 문제(파트 끝에 더하기)로 쓴다. 목록에 있는 사진은 한 번 이상 써야 한다(테스트).
+- 후보는 2장의 "받아 두고 싣지 않은 후보". 원본 파일 쪽의 라이선스 틀을 직접 확인한다(PD-Japan-oldphoto, PD-USGov, CC0 등).
+- 다 됐다: 강의마다 사진이 쓰인 곳 3곳 이상.
+
+### P7. 일본어 읽어 주기
+
+- 할 일: 브라우저의 `speechSynthesis`(일본어 목소리 `ja-JP`)로 낱말 카드의 표기와 퀴즈의 일본어 대사를 읽는다. 목소리가 없는 기기에서는 단추를 숨긴다. 새 의존성 없이 한다.
+- 파일: `src/audio/speak.ts`(새로), `src/app/mj/Cards.tsx`, `src/app/mj/parts.tsx`
+- 다 됐다: 아이폰·아이패드 Safari에서 소리가 나고, 소리 끔 설정을 따른다.
+
+### P8. 서술형 핵심어 확인
+
+- 할 일: `MjEssay`에 `keys?: string[]`(핵심어)를 더하고, 적은 답에 핵심어가 몇 개 들었는지 보여 준다(`normalizeText`로 견준다). 점수에는 넣지 않는다.
+- 파일: `src/mj/types.ts`, `src/mj/check.ts`, `src/app/mj/Lecture.tsx`, `content/mj/lectures/m*.json`
+- 다 됐다: 서술형 30개 모두 `keys`가 있다.
+
+### P9. 기록 옮기기 다듬기
+
+- 할 일: 클립보드를 쓸 수 없을 때 코드 칸이 그려진 뒤 골라 두기(`useEffect`), 공유 시트(`navigator.share`)로 보내기 단추. QR은 새 의존성이 필요하므로 계획서 10장 표에서 먼저 정한다.
+- 파일: `src/app/mj/Sync.tsx`
+- 다 됐다: e2e의 기록 옮기기 단계가 그대로 통과하고, Safari에서 복사가 된다.
+
+### P10. 확인과 정리
+
+- 어두운 화면 스크린샷(배우며 풀기, 오답 노트, 기록 옮기기)을 `shots.yml`에 더한다.
+- VoiceOver로 퀴즈 하나, 낱말 카드, 짝 맞추기를 끝까지 해 보고 고친 것을 적는다.
+- Playwright를 `devDependencies`에 넣고 `tests/e2e/`를 `npm run e2e`로(공통 할 일).
+- 중간 범위(1~12강)는 자료가 생기면 P1과 같은 방법으로.
