@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { addDay, addStat, dayOf, type QStats, type Stars } from '../mj/progress';
+import { mergeShare, type ShareData } from '../mj/share';
 import { storageAvailable, useProgress } from './progress';
 
 interface MjState {
@@ -21,10 +22,12 @@ interface MjState {
   examBest: { ok: number; total: number } | null;
   /** 마지막으로 연 강의 */
   last: string | null;
+  /** 모은 점수. 맞힐 때마다 난이도만큼 오른다 */
+  xp: number;
   /** 강의를 열었다 */
   open: (lecture: string) => void;
-  /** 문제의 첫 답을 적는다. combo는 이번 답까지 이어 맞힌 수 */
-  answer: (key: string, ok: boolean, combo: number) => void;
+  /** 문제의 첫 답을 적는다. combo는 이번 답까지 이어 맞힌 수, points는 맞혔을 때 받는 점수 */
+  answer: (key: string, ok: boolean, combo: number, points?: number) => void;
   /** 파트를 끝까지 풀었다 */
   finishPart: (part: string, stars: number) => void;
   /** 모의고사를 끝까지 풀었다 */
@@ -33,9 +36,13 @@ interface MjState {
   /** 짝 맞추기를 끝냈다. 새 기록이면 true */
   finishMatch: (scope: string, ms: number) => boolean;
   reset: () => void;
+  /** 옮길 기록 */
+  shareData: () => ShareData;
+  /** 다른 기기의 기록을 이 기기의 기록에 합친다 */
+  importShare: (other: ShareData) => void;
 }
 
-const EMPTY = { q: {}, stars: {}, known: {}, days: [], bestCombo: 0, matchBest: {}, examBest: null, last: null };
+const EMPTY = { q: {}, stars: {}, known: {}, days: [], bestCombo: 0, matchBest: {}, examBest: null, last: null, xp: 0 };
 
 /** 이 과목을 마지막으로 공부했다고 적는다(과목 고르기의 강조) */
 const touch = () => useProgress.getState().openMj();
@@ -48,10 +55,11 @@ export const useMj = create<MjState>()(
         touch();
         set((s) => (s.last === lecture ? s : { last: lecture }));
       },
-      answer: (key, ok, combo) => {
+      answer: (key, ok, combo, points = 0) => {
         touch();
         set((s) => ({
           q: { ...s.q, [key]: addStat(s.q[key], ok) },
+          xp: s.xp + (ok ? points : 0),
           days: addDay(s.days, dayOf(new Date())),
           bestCombo: Math.max(s.bestCombo, combo),
         }));
@@ -85,6 +93,14 @@ export const useMj = create<MjState>()(
         return record;
       },
       reset: () => set({ ...EMPTY }),
+      shareData: () => {
+        const s = get();
+        return { q: s.q, stars: s.stars, known: s.known, days: s.days, bestCombo: s.bestCombo, matchBest: s.matchBest, examBest: s.examBest, xp: s.xp };
+      },
+      importShare: (other) => {
+        touch();
+        set(mergeShare(get().shareData(), other));
+      },
     }),
     {
       name: 'kwss-mj',

@@ -6,6 +6,8 @@ import { Lecture } from './Lecture';
 import { Match } from './Match';
 import { Photos } from './Photos';
 import { Play } from './Play';
+import { Sync } from './Sync';
+import { Wrong } from './Wrong';
 
 function Screen({ view }: { view: MjView }) {
   switch (view.page) {
@@ -21,6 +23,10 @@ function Screen({ view }: { view: MjView }) {
       return <Match key={view.lecture ?? 'all'} lecture={view.lecture} />;
     case 'photos':
       return <Photos />;
+    case 'wrong':
+      return <Wrong />;
+    case 'sync':
+      return <Sync />;
   }
 }
 

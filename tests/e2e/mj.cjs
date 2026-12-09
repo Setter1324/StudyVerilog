@@ -276,6 +276,57 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('kws
     if ((await overflow(gallery)) > 1) throw new Error('사진 출처: 폭 820px에서 가로 스크롤이 있다');
     console.log(`ok 사진 ${photos.length}장`);
 
+    // ── 배우며 풀기: 정리를 읽고(읽기 카드) 문제를 푸는 일이 번갈아 나오고, 끝나면 별을 준다 ──
+    const learnPart = lectures[1].parts[0];
+    const learner = await open({ width: 390, height: 844 });
+    await learner.goto(`${base}#/mj/learn/${learnPart.id}`);
+    let reads = 0;
+    let wrongKey = null;
+    for (let i = 0; i < learnPart.quiz.length; i++) {
+      await learner.locator('[data-learn-read], [data-quiz-key]').first().waitFor();
+      if (await learner.locator('[data-learn-read]').count()) {
+        reads++;
+        await learner.click('[data-learn-next]');
+      }
+      await learner.locator('[data-quiz-key]').waitFor();
+      // 첫 문제는 일부러 틀려서 오답 노트에 남긴다
+      const k = await answer(learner, i !== 0);
+      if (i === 0) wrongKey = k;
+      await next(learner);
+    }
+    await learner.locator('[data-quiz-done]').waitFor();
+    if (reads < 2) throw new Error(`배우며 풀기: 읽기 카드가 ${reads}번(두 번 이상이어야 번갈아 나온다)`);
+    const learned = await saved(learner);
+    if (!learned.stars?.[learnPart.id]) throw new Error('배우며 풀기: 파트를 끝냈는데 별이 없다');
+    if (!(learned.xp > 0)) throw new Error('배우며 풀기: 점수가 오르지 않았다');
+    if ((await overflow(learner)) > 1) throw new Error('배우며 풀기: 폭 390px에서 가로 스크롤이 있다');
+    console.log(`ok 배우며 풀기(읽기 ${reads}번, 점수 ${learned.xp})`);
+
+    // ── 오답 노트(#/mj/wrong): 틀린 문제가 모여 있다 ──
+    await learner.goto(`${base}#/mj/wrong`);
+    await learner.locator(`[data-wrong-key="${wrongKey}"]`).waitFor();
+    if ((await overflow(learner)) > 1) throw new Error('오답 노트: 폭 390px에서 가로 스크롤이 있다');
+    console.log('ok 오답 노트 목록');
+
+    // ── 기록 옮기기: 이 기기의 코드를 새 기기(빈 저장소)에 붙여 넣으면 같은 기록이 된다 ──
+    await learner.goto(`${base}#/mj/sync`);
+    await learner.click('[data-sync-make]');
+    const code = await learner.inputValue('[data-sync-code]');
+    if (!code.startsWith('MJ1')) throw new Error(`기록 옮기기: 코드가 이상하다(${code.slice(0, 20)})`);
+    const other = await open({ width: 820, height: 1180 });
+    await other.goto(`${base}#/mj/sync`);
+    await other.fill('[data-sync-paste]', code);
+    await other.click('[data-sync-check]');
+    await other.click('[data-sync-apply]');
+    await other.locator('[data-sync-done]').waitFor();
+    const moved = await saved(other);
+    if (moved.q?.[wrongKey]?.last !== 'no' || moved.stars?.[learnPart.id] !== learned.stars[learnPart.id] || moved.xp !== learned.xp)
+      throw new Error('기록 옮기기: 붙여 넣은 기록이 원래 기록과 다르다');
+    await other.fill('[data-sync-paste]', 'hello');
+    await other.click('[data-sync-check]');
+    await other.getByRole('alert').waitFor();
+    console.log(`ok 기록 옮기기(코드 ${code.length}글자)`);
+
     // ── 모든 문제: 강의마다 전체 풀기로 한 번씩 맞힌다(휴대폰 폭, 다섯 강의씩 함께) ──
     const queue = [...lectures];
     let solved = 0;

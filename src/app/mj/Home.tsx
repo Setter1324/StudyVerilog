@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { rankOf } from '../../mj/learn';
 import { darumaEyes, dayOf, lectureCount, lectureStars, pickResume, reviewKeys, streak, subjectCount, subjectStars } from '../../mj/progress';
 import type { MjLectureMeta } from '../../mj/types';
 import { photoById } from '../../state/mjContent';
@@ -29,7 +30,7 @@ interface ModeProps {
   /** 오른쪽 위의 작은 글(기록, 남은 수) */
   badge?: string;
   disabled?: boolean;
-  icon: 'dice' | 'exam' | 'cards' | 'match' | 'review';
+  icon: 'dice' | 'exam' | 'cards' | 'match' | 'review' | 'learn' | 'sync';
 }
 
 function ModeIcon({ name }: { name: ModeProps['icon'] }) {
@@ -62,6 +63,19 @@ function ModeIcon({ name }: { name: ModeProps['icon'] }) {
           <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
           <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
           <path d="M13.5 7h3.5a2 2 0 0 1 2 2v1.5M10.5 17H7a2 2 0 0 1-2-2v-1.5" />
+        </>
+      )}
+      {name === 'learn' && (
+        <>
+          <path d="M4 5.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z" />
+          <path d="M20 5.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6Z" />
+        </>
+      )}
+      {name === 'sync' && (
+        <>
+          <rect x="3.5" y="5" width="8" height="14" rx="2" />
+          <rect x="14" y="3.5" width="6.5" height="11" rx="1.8" />
+          <path d="M11.5 16.5h5.5m-2-2 2 2-2 2" />
         </>
       )}
       {name === 'review' && (
@@ -144,6 +158,7 @@ export function Home() {
   const matchBest = useMj((m) => m.matchBest);
   const examBest = useMj((m) => m.examBest);
   const last = useMj((m) => m.last);
+  const xp = useMj((m) => m.xp);
   const reset = useMj((m) => m.reset);
   // 오늘 날짜는 화면을 열 때 한 번만 읽는다
   const [today] = useState(() => dayOf(new Date()));
@@ -158,6 +173,7 @@ export function Home() {
   const run = streak(days, today);
   const pct = count.total > 0 ? Math.round((count.done / count.total) * 100) : 0;
   const best = matchBest.all;
+  const rank = rankOf(xp);
 
   return (
     <div className={s.page}>
@@ -177,6 +193,15 @@ export function Home() {
               <ProgressBar value={count.done} max={count.total} label="미디어일본어 진행" />
               <span className={s.pct}>{pct}%</span>
             </div>
+            <p className={s.rank} data-mj-rank>
+              <span className={s.rankName}>{rank.name}</span>
+              <b>{xp.toLocaleString('ko-KR')}점</b>
+              {rank.next && (
+                <span className={s.rankNext}>
+                  {rank.next.name}까지 {rank.next.need.toLocaleString('ko-KR')}점
+                </span>
+              )}
+            </p>
             <ul className={s.stats} aria-label="내 기록">
               <li>
                 <b>
@@ -223,20 +248,42 @@ export function Home() {
             골라서 풀기
           </h2>
           <ul className={s.modes}>
+            {resume.lecture && <Mode href={`#/mj/learn/${resume.lecture.id}`} icon="learn" title="배우며 풀기" text={`${resume.lecture.no}강 정리를 몇 줄 읽고 바로 풀어요`} />}
             <Mode href="#/mj/quiz/mix" icon="dice" title="무작위 10문제" text="아직 못 맞힌 문제부터 나와요" />
             <Mode href="#/mj/quiz/exam" icon="exam" title="모의고사 20문제" text="모든 강의에서 고르게 나와요" badge={examBest ? `최고 ${examBest.ok}/${examBest.total}` : undefined} />
             <Mode href="#/mj/cards" icon="cards" title="낱말 카드" text="뒤집고 밀어서 외워요" badge={`${knownCount}/${termTotal}`} />
             <Mode href="#/mj/match" icon="match" title="짝 맞추기" text="일본어와 뜻을 짝지어요" badge={best === undefined ? undefined : `최고 ${formatTime(best)}`} />
             <Mode
-              href="#/mj/quiz/review"
+              href="#/mj/wrong"
               icon="review"
               title="오답 노트"
-              text={wrong > 0 ? '틀린 문제만 다시 풀어요' : '틀린 문제가 없어요'}
+              text={wrong > 0 ? '틀린 문제만 모아 보고 다시 풀어요' : '틀린 문제가 없어요'}
               badge={wrong > 0 ? `${wrong}문제` : undefined}
               disabled={wrong === 0}
             />
+            <Mode href="#/mj/sync" icon="sync" title="기록 옮기기" text="휴대폰↔아이패드로 진행도를 코드로 옮겨요" />
           </ul>
+          <div className={s.levels} role="group" aria-label="난이도 골라 10문제 풀기">
+            <span className={s.levelsLabel}>난이도 골라 풀기</span>
+            <a href="#/mj/quiz/lv1" className={s.lv1}>
+              ● 쉬움
+            </a>
+            <a href="#/mj/quiz/lv2" className={s.lv2}>
+              ●● 보통
+            </a>
+            <a href="#/mj/quiz/lv3" className={s.lv3}>
+              ●●● 어려움
+            </a>
+          </div>
         </section>
+
+        <nav className={s.toc} aria-label="주제 목차">
+          {MJ_INDEX.themes.map((theme) => (
+            <button key={theme.id} type="button" onClick={() => document.getElementById(`mj-${theme.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              {theme.title}
+            </button>
+          ))}
+        </nav>
 
         {MJ_INDEX.themes.map((theme) => {
           const lectures = theme.lectures.flatMap((id) => MJ_LECTURES.filter((l) => l.id === id));

@@ -13,6 +13,14 @@ function go(hash: string) {
   window.location.hash = hash;
 }
 
+/** 같은 화면의 부분으로 간다. 해시 주소를 쓰므로 #id 대신 스크롤한다 */
+function jump(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
+}
+
 /**
  * 강의 하나(#/mj/m13): 파트마다 정리와 사진, 연표, 그 파트의 퀴즈로 가는 단추. 아래에 낱말과 서술형 연습. (최종계획서 19.3)
  * 내용은 content/mj/lectures/<id>.json을 그리기만 한다.
@@ -85,7 +93,12 @@ export function Lecture({ id }: { id: string }) {
         {lecture.cover && <Photo id={lecture.cover} eager className={s.cover} />}
 
         <div className={s.quick}>
-          <Button onClick={() => go(`#/mj/quiz/${lecture.id}`)}>전체 문제 풀기 · {count.total}문제</Button>
+          <Button onClick={() => go(`#/mj/learn/${lecture.id}`)} data-mj-learn={lecture.id}>
+            배우며 풀기 · 정리를 읽고 바로 풀어요
+          </Button>
+          <Button variant="secondary" onClick={() => go(`#/mj/quiz/${lecture.id}`)}>
+            전체 문제 섞어 풀기 · {count.total}문제
+          </Button>
           <Button variant="secondary" onClick={() => go(`#/mj/cards/${lecture.id}`)}>
             낱말 카드 · {lecture.terms.length}장
           </Button>
@@ -94,11 +107,49 @@ export function Lecture({ id }: { id: string }) {
           </Button>
         </div>
 
+        <nav className={s.toc} id="mj-toc" aria-labelledby="mj-toc-title">
+          <h2 id="mj-toc-title" className={s.tocTitle}>
+            목차
+          </h2>
+          <ol>
+            {lecture.parts.map((part, i) => {
+              const pc = partCount({ id: part.id, quiz: part.quiz.length }, q);
+              return (
+                <li key={part.id}>
+                  <button type="button" onClick={() => jump(`sec-${part.id}`)} data-toc={part.id}>
+                    <span className={s.tocNo}>{i + 1}</span>
+                    <span className={s.tocName}>{part.title}</span>
+                    <span className={s.tocMeta}>
+                      <Stars count={stars[part.id] ?? 0} size={14} /> {pc.done}/{pc.total}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+            {lecture.terms.length > 0 && (
+              <li>
+                <button type="button" onClick={() => jump(`sec-${lecture.id}-terms`)}>
+                  <span className={s.tocNo}>語</span>
+                  <span className={s.tocName}>낱말 {lecture.terms.length}개</span>
+                </button>
+              </li>
+            )}
+            {lecture.essays && lecture.essays.length > 0 && (
+              <li>
+                <button type="button" onClick={() => jump(`sec-${lecture.id}-essays`)}>
+                  <span className={s.tocNo}>✎</span>
+                  <span className={s.tocName}>서술형 연습 {lecture.essays.length}개</span>
+                </button>
+              </li>
+            )}
+          </ol>
+        </nav>
+
         {lecture.parts.map((part, i) => {
           const pc = partCount({ id: part.id, quiz: part.quiz.length }, q);
           const got = stars[part.id] ?? 0;
           return (
-            <section key={part.id} className={s.part} aria-labelledby={`${part.id}-title`}>
+            <section key={part.id} id={`sec-${part.id}`} tabIndex={-1} className={s.part} aria-labelledby={`${part.id}-title`}>
               <div className={s.partHead}>
                 <span className={s.partNo}>파트 {i + 1}</span>
                 <h2 id={`${part.id}-title`} className={s.h2}>
@@ -132,12 +183,20 @@ export function Lecture({ id }: { id: string }) {
                   맞힌 문제 {pc.done}/{pc.total}
                 </span>
               </Button>
+              <div className={s.partLinks}>
+                <button type="button" onClick={() => go(`#/mj/learn/${part.id}`)} data-mj-learn={part.id}>
+                  이 파트 배우며 풀기
+                </button>
+                <button type="button" onClick={() => jump('mj-toc')}>
+                  ↑ 목차
+                </button>
+              </div>
             </section>
           );
         })}
 
         {lecture.terms.length > 0 && (
-          <section className={s.part} aria-labelledby={`${lecture.id}-terms`}>
+          <section id={`sec-${lecture.id}-terms`} tabIndex={-1} className={s.part} aria-labelledby={`${lecture.id}-terms`}>
             <div className={s.partHead}>
               <h2 id={`${lecture.id}-terms`} className={s.h2}>
                 낱말
@@ -173,7 +232,7 @@ export function Lecture({ id }: { id: string }) {
         )}
 
         {lecture.essays && lecture.essays.length > 0 && (
-          <section className={s.part} aria-labelledby={`${lecture.id}-essays`}>
+          <section id={`sec-${lecture.id}-essays`} tabIndex={-1} className={s.part} aria-labelledby={`${lecture.id}-essays`}>
             <div className={s.partHead}>
               <h2 id={`${lecture.id}-essays`} className={s.h2}>
                 서술형 연습

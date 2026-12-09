@@ -1,0 +1,119 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 강의로 가는 목차: 좁은 화면에서는 가로로 밀어 본다 */
+.toc {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.toc button {
+  flex: none;
+  min-height: var(--icon-button);
+  padding: 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toc button b {
+  color: var(--mj);
+}
+
+.toc button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  scroll-margin-top: 16px;
+}
+
+.h2 {
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--mj);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.answer span {
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--success), transparent 82%);
+  color: var(--success);
+  font-size: 13px;
+}
+
+.why {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  justify-self: start;
+  color: var(--mj);
+  font-size: 14px;
+  font-weight: 700;
+}

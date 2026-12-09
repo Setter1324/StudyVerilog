@@ -8,8 +8,11 @@ import type { DsQuiz } from '../ds/types.ts';
  * 후리가나는 정리, 연표, 퀴즈의 문제 글·이유·힌트에 쓸 수 있다. 보기(choices)와 순서 조각(items)은 꾸밈 없이 그대로 보인다.
  */
 
-/** 사진을 붙일 수 있는 퀴즈. photo는 content/mj/photos.json의 id */
-export type MjQuiz = DsQuiz & { photo?: string };
+/**
+ * 사진을 붙일 수 있는 퀴즈. photo는 content/mj/photos.json의 id.
+ * level은 난이도(1 쉬움, 2 보통, 3 어려움). 없으면 유형으로 정한다(src/mj/learn.ts의 levelOf)
+ */
+export type MjQuiz = DsQuiz & { photo?: string; level?: 1 | 2 | 3 };
 
 /** 연표 한 줄 */
 export interface MjEvent {

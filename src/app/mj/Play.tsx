@@ -3,13 +3,15 @@ import { sfx } from '../../audio/sfx';
 import { answerText, gradeQuiz, type QuizAnswer } from '../../ds/quiz';
 import { fireParty, stopParty } from '../../fx/party';
 import { rng } from '../../fx/random';
+import { LEVEL_NAME, levelOf, pointsFor, type Lesson } from '../../mj/learn';
 import { lectureIdOf, starsFor } from '../../mj/progress';
 import { buildSession, nextPart, retrySession, type Session } from '../../mj/session';
 import { plainMj } from '../../mj/text';
 import { LECTURES } from '../../state/mjContent';
 import { useMj } from '../../state/mjProgress';
 import { Button, Chip } from '../../ui';
-import { Combo, GameBar, Plain, Rich, Stars } from './parts';
+import l from './Lecture.module.css';
+import { Combo, GameBar, Photo, Plain, Rich, Stars } from './parts';
 import s from './Play.module.css';
 import { kindLabel, Question, type Shown } from './Question';
 import { newSeed, nowMs } from './seed';
@@ -33,6 +35,11 @@ interface Run {
   before: number;
   /** 답을 낸 때(ms). 답하자마자 한 번 더 눌린 것으로 다음 문제로 넘어가지 않게 한다 */
   at: number;
+  /** 배우며 풀기: 지금 문제 앞의 정리를 읽는 중 */
+  reading: boolean;
+  /** 이번에 모은 점수와 방금 받은 점수 */
+  points: number;
+  gained: number;
 }
 
 const fresh = (session: Session): Run => ({
@@ -45,7 +52,16 @@ const fresh = (session: Session): Run => ({
   best: 0,
   before: session.mode === 'part' ? (useMj.getState().stars[session.scope] ?? 0) : 0,
   at: 0,
+  reading: Boolean(session.items[0]?.lesson),
+  points: 0,
+  gained: 0,
 });
+
+/** 범위에서 강의나 파트 id만 꺼낸다('learn:m13-2' → 'm13-2'). 없으면 null */
+const unitOf = (scope: string): string | null => {
+  const id = scope.replace(/^learn:/, '');
+  return /^m\d\d/.test(id) ? id : null;
+};
 
 /** 답을 낸 뒤 이만큼(ms)은 "다음"을 받지 않는다. 보기를 두 번 눌렀을 때 설명을 건너뛰지 않게 한다 */
 const HOLD = 350;
@@ -59,7 +75,10 @@ function start(scope: string): Run | null {
 const PRAISE = ['정답이에요!', '딱 맞았어요!', '바로 그거예요!', '좋아요, 맞았어요!', '잘했어요!'];
 
 /** 나갈 곳: 파트와 강의는 그 강의로, 나머지는 첫 화면으로 */
-const backOf = (session: Session): string => (/^m\d\d/.test(session.scope) ? `#/mj/${lectureIdOf(session.scope)}` : '#/mj');
+const backOf = (session: Session): string => {
+  const id = unitOf(session.scope);
+  return id ? `#/mj/${lectureIdOf(id)}` : '#/mj';
+};
 
 /**
  * 퀴즈 풀기(#/mj/quiz/<범위>): 한 문제씩 묻고, 답하면 바로 맞았는지와 이유를 보여 준다. (최종계획서 19.3)
@@ -67,7 +86,8 @@ const backOf = (session: Session): string => (/^m\d\d/.test(session.scope) ? `#/
  */
 export function Play({ scope }: { scope: string }) {
   const [run, setRun] = useState<Run | null>(() => start(scope));
-  const lecture = /^m\d\d/.test(scope) ? lectureIdOf(scope) : null;
+  const unit = unitOf(scope);
+  const lecture = unit ? lectureIdOf(unit) : null;
 
   useEffect(() => {
     if (lecture) useMj.getState().open(lecture);
@@ -76,10 +96,11 @@ export function Play({ scope }: { scope: string }) {
   const item = run?.session.items[run.index];
 
   const submit = (answer: QuizAnswer | null) => {
-    if (!run || !item || run.shown) return;
+    if (!run || !item || run.shown || run.reading) return;
     const ok = gradeQuiz(item.q, answer);
     const combo = ok ? run.combo + 1 : 0;
-    useMj.getState().answer(item.key, ok, combo);
+    const gained = ok ? pointsFor(item.q, combo) : 0;
+    useMj.getState().answer(item.key, ok, combo, gained);
     if (ok) {
       sfx.cheer(combo);
       fireParty(combo >= 3 && combo % 3 === 0 ? 'combo' : 'correct');
@@ -95,7 +116,16 @@ export function Play({ scope }: { scope: string }) {
       combo,
       best: Math.max(run.best, combo),
       at: nowMs(),
+      points: run.points + gained,
+      gained,
     });
+  };
+
+  /** 정리를 다 읽었다: 문제로 간다 */
+  const read = () => {
+    if (!run?.reading) return;
+    setRun({ ...run, reading: false });
+    window.scrollTo(0, 0);
   };
 
   const next = () => {
@@ -105,7 +135,9 @@ export function Play({ scope }: { scope: string }) {
     if (index >= total) {
       // 끝났다: 별과 기록을 적고 크게 축하한다
       const { mode } = run.session;
-      if (mode === 'part') useMj.getState().finishPart(run.session.scope, starsFor(run.first, total));
+      // 배우며 풀기도 파트 하나를 적힌 순서대로 끝까지 풀었으면 별을 준다
+      const learnPart = mode === 'learn' && /^learn:m\d\d-\d+$/.test(run.session.scope);
+      if (mode === 'part' || learnPart) useMj.getState().finishPart(unitOf(run.session.scope) ?? run.session.scope, starsFor(run.first, total));
       if (mode === 'exam') useMj.getState().finishExam(run.first, total);
       if (run.first / total >= 0.7) {
         sfx.fanfare();
@@ -114,7 +146,7 @@ export function Play({ scope }: { scope: string }) {
         fireParty('correct');
       }
     }
-    setRun({ ...run, index, shown: null });
+    setRun({ ...run, index, shown: null, reading: Boolean(run.session.items[index]?.lesson) });
     window.scrollTo(0, 0);
   };
 
@@ -124,10 +156,12 @@ export function Play({ scope }: { scope: string }) {
       if (e.metaKey || e.ctrlKey || e.altKey || !item) return;
       const el = e.target instanceof HTMLElement ? e.target : null;
       if (el?.closest('input, textarea, select, button, a, summary')) return;
-      if (run?.shown) {
+      if (run?.shown || run?.reading) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          next();
+          if (run.reading) read();
+          else next();
+          return;
         }
         return;
       }
@@ -193,28 +227,42 @@ export function Play({ scope }: { scope: string }) {
   }
 
   const mixed = run.session.mode !== 'part';
+  const answered = run.index + (run.shown ? 1 : 0);
+  const bar = (
+    <GameBar back={back} backLabel="그만하고 나가기">
+      <div className={s.track} role="progressbar" aria-label={`${run.session.title} 진행`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}>
+        <div className={s.fill} style={{ width: `${(answered / total) * 100}%` }} />
+      </div>
+      <span className={s.count}>
+        {run.index + 1} / {total}
+      </span>
+      <Combo count={run.combo} />
+    </GameBar>
+  );
+
+  if (run.reading && item.lesson) {
+    return (
+      <div className={s.page}>
+        {bar}
+        <main className={s.main}>
+          <Reading lesson={item.lesson} part={item.part} lectureNo={item.lecture.no} onDone={read} />
+        </main>
+      </div>
+    );
+  }
+
+  const level = levelOf(item.q);
   return (
     <div className={s.page}>
-      <GameBar back={back} backLabel="그만하고 나가기">
-        <div
-          className={s.track}
-          role="progressbar"
-          aria-label={`${run.session.title} 진행`}
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={run.index + (run.shown ? 1 : 0)}
-        >
-          <div className={s.fill} style={{ width: `${((run.index + (run.shown ? 1 : 0)) / total) * 100}%` }} />
-        </div>
-        <span className={s.count}>
-          {run.index + 1} / {total}
-        </span>
-        <Combo count={run.combo} />
-      </GameBar>
+      {bar}
 
       <main className={s.main}>
         <div className={s.meta}>
           <Chip>{kindLabel(item.q)}</Chip>
+          <span className={`${s.level} ${s['lv' + level]}`} data-level={level} aria-label={`난이도 ${LEVEL_NAME[level]}`}>
+            {'●'.repeat(level)}
+            <span className={s.levelOff}>{'●'.repeat(3 - level)}</span> {LEVEL_NAME[level]}
+          </span>
           <span className={s.from}>{mixed ? `${item.lecture.no}강 · ${item.part.title}` : `${run.session.sub} · ${run.session.title}`}</span>
         </div>
         {/* key: 문제가 바뀌면 적던 답과 힌트를 지운다 */}
@@ -235,6 +283,9 @@ export function Play({ scope }: { scope: string }) {
                 <>
                   {PRAISE[(run.index + run.combo) % PRAISE.length]}
                   {run.combo >= 3 && <span className={s.streak}>{run.combo}문제 연속!</span>}
+                  <span className={s.gain} data-quiz-points={run.gained}>
+                    +{run.gained}점
+                  </span>
                 </>
               ) : run.shown.answer === null ? (
                 '괜찮아요, 이번에 알아 가요.'
@@ -277,8 +328,11 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
   const stars = starsFor(run.first, total);
   const perfect = run.first === total;
   const good = run.first / total >= 0.7;
-  const part = session.mode === 'part' || (session.mode === 'retry' && /^m\d\d-\d+$/.test(session.scope));
-  const following = part ? nextPart(LECTURES, session.scope) : undefined;
+  const learn = session.mode === 'learn';
+  const id = session.scope.replace(/^learn:/, '');
+  const part = session.mode === 'part' || ((session.mode === 'retry' || learn) && /^m\d\d-\d+$/.test(id));
+  const following = part ? nextPart(LECTURES, id) : undefined;
+  const nextHash = (p: string) => (learn ? `#/mj/learn/${p}` : `#/mj/quiz/${p}`);
   const followingPart = following ? LECTURES.flatMap((l) => l.parts).find((p) => p.id === following) : undefined;
   const missed = session.items.filter((it) => run.missed.includes(it.key));
   const go = (hash: string) => {
@@ -320,6 +374,10 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
             <dd>{run.best}문제</dd>
           </div>
           <div>
+            <dt>모은 점수</dt>
+            <dd data-quiz-total-points>{run.points}점</dd>
+          </div>
+          <div>
             <dt>틀린 문제</dt>
             <dd>{missed.length}개</dd>
           </div>
@@ -332,18 +390,18 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
             </Button>
           )}
           {following && followingPart && (
-            <Button variant={missed.length > 0 ? 'secondary' : 'primary'} onClick={() => go(`#/mj/quiz/${following}`)}>
+            <Button variant={missed.length > 0 ? 'secondary' : 'primary'} onClick={() => go(nextHash(following))}>
               다음 파트: {followingPart.title}
             </Button>
           )}
-          {session.mode !== 'part' && session.mode !== 'retry' && (
+          {session.mode !== 'part' && session.mode !== 'retry' && !learn && (
             <Button variant={missed.length > 0 ? 'secondary' : 'primary'} onClick={onAgain}>
               한 번 더
             </Button>
           )}
-          {session.mode === 'part' && (
+          {(session.mode === 'part' || learn) && (
             <Button variant="secondary" onClick={onAgain}>
-              이 파트 다시 풀기
+              {learn ? '처음부터 다시 배우기' : '이 파트 다시 풀기'}
             </Button>
           )}
           <Button variant="secondary" onClick={() => go(back)}>
@@ -376,5 +434,49 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
         )}
       </main>
     </div>
+  );
+}
+
+/**
+ * 배우며 풀기의 읽을 거리: 정리 몇 줄(과 연표)을 읽고 "문제 풀기"를 누른다.
+ * 파트의 첫 읽을 거리면 파트 제목과 사진을 함께 보여 준다.
+ */
+function Reading({ lesson, part, lectureNo, onDone }: { lesson: Lesson; part: { id: string; title: string; photo?: string }; lectureNo: number; onDone: () => void }) {
+  const notes = lesson.units.flatMap((u) => (u.kind === 'note' ? [u.text] : []));
+  const events = lesson.units.flatMap((u) => (u.kind === 'event' ? [u.event] : []));
+  return (
+    <section className={`${s.card} ${s.reading}`} data-learn-read={part.id} aria-labelledby="mj-reading">
+      <p className={s.readKicker}>
+        <span className={s.readTag}>읽기</span> {lectureNo}강 · {part.title}
+      </p>
+      <h1 id="mj-reading" className={s.readTitle}>
+        {lesson.first ? '먼저 읽어 봐요' : '이어서 읽어 봐요'}
+      </h1>
+      {lesson.first && part.photo && <Photo id={part.photo} />}
+      {notes.length > 0 && (
+        <ul className={l.notes}>
+          {notes.map((n, k) => (
+            <li key={k}>
+              <Rich text={n} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {events.length > 0 && (
+        <ol className={l.timeline} aria-label={`${part.title} 연표`}>
+          {events.map((e, k) => (
+            <li key={k}>
+              <span className={l.when}>{e.when}</span>
+              <span className={l.what}>
+                <Rich text={e.what} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Button block autoFocus onClick={onDone} data-learn-next>
+        읽었어요, 문제 풀기
+      </Button>
+    </section>
   );
 }

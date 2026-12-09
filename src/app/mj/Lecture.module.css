@@ -100,6 +100,7 @@
 }
 
 .part {
+  scroll-margin-top: 12px;
   display: grid;
   gap: 14px;
   padding: clamp(16px, 3vw, 24px);
@@ -368,4 +369,120 @@
     justify-self: start;
     min-width: 280px;
   }
+}
+
+.part:focus {
+  outline: none;
+}
+
+/* 목차: 파트마다 한 줄. 누르면 그 파트로 내려간다 */
+.toc {
+  scroll-margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+}
+
+.toc:focus {
+  outline: none;
+}
+
+.tocTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.toc ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--icon-button);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toc button:hover {
+  background: var(--surface-soft);
+}
+
+.toc button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tocNo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-soft);
+  color: var(--mj);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tocName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tocMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.partLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.partLinks button {
+  min-height: var(--icon-button);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mj);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.partLinks button:last-child {
+  color: var(--muted);
+}
+
+.partLinks button:focus-visible {
+  outline: none;
+  border-radius: var(--radius-inner);
+  box-shadow: var(--focus-ring);
 }

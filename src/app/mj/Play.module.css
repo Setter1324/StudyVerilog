@@ -365,3 +365,83 @@
     grid-column: 1 / -1;
   }
 }
+
+/* 난이도: 점 세 개 중 채운 수 */
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lv2 {
+  color: var(--mj-sun);
+}
+
+.lv3 {
+  color: var(--mj);
+}
+
+.levelOff {
+  color: var(--hairline);
+}
+
+/* 맞힐 때 받은 점수 */
+.gain {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--mj-gold), transparent 70%);
+  font-size: 15px;
+  font-weight: 800;
+  animation: gainPop 520ms cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+
+@keyframes gainPop {
+  from {
+    transform: translateY(8px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* 배우며 풀기의 읽을 거리 */
+.reading {
+  display: grid;
+  gap: 14px;
+}
+
+.readKicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.readTag {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-soft);
+  color: var(--mj);
+  font-weight: 800;
+}
+
+.readTitle {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain {
+    animation: none;
+  }
+}

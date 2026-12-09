@@ -30,7 +30,7 @@ const SUBJECTS: Record<Subject, { label: string; nav: { href: string; label: str
     nav: [
       { href: '#/mj', label: '강의 목록', name: 'mj' },
       { href: '#/mj/cards', label: '낱말 카드', name: 'mjCards' },
-      { href: '#/mj/quiz/review', label: '오답 노트', name: 'mjReview' },
+      { href: '#/mj/wrong', label: '오답 노트', name: 'mjWrong' },
     ],
   },
 };

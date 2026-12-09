@@ -1,6 +1,7 @@
 // 미디어일본어의 "한 번 풀기"를 만든다: 어떤 문제를 어떤 순서로 낼지, 짝 맞추기 판, 낱말 카드 더미. (최종계획서 19장)
 // 순수 계산이다. 난수는 밖에서 받는다(같은 씨앗이면 같은 결과라서 테스트와 개발용 주소가 쓴다).
 import { shuffle } from '../fx/random.ts';
+import { lessonPlan, levelOf, LEVEL_NAME, type Lesson, type Level } from './learn.ts';
 import { qKey, termKey, type QStats } from './progress.ts';
 import type { MjLecture, MjPart, MjQuiz, MjTerm } from './types.ts';
 
@@ -11,17 +12,19 @@ export interface Item {
   q: MjQuiz;
   lecture: MjLecture;
   part: MjPart;
+  /** 배우며 풀기: 이 문제 앞에 읽을 정리 */
+  lesson?: Lesson;
 }
 
 /**
  * part 파트 하나(문제는 적힌 순서 그대로, 별을 준다) · lecture 강의 전체(섞어서) · mix 무작위 · exam 모의고사 ·
- * review 오답 노트 · retry 방금 틀린 문제 다시
+ * review 오답 노트 · retry 방금 틀린 문제 다시 · learn 배우며 풀기(정리를 읽고 바로 푼다) · level 난이도 골라 풀기
  */
-export type Mode = 'part' | 'lecture' | 'mix' | 'exam' | 'review' | 'retry';
+export type Mode = 'part' | 'lecture' | 'mix' | 'exam' | 'review' | 'retry' | 'learn' | 'level';
 
 export interface Session {
   mode: Mode;
-  /** 주소의 범위: 파트 id, 강의 id, 'mix', 'exam', 'review' */
+  /** 주소의 범위: 파트 id, 강의 id, 'mix', 'exam', 'review', 'lv1'~'lv3', 'learn:<강의나 파트 id>' */
   scope: string;
   title: string;
   /** 제목 위의 작은 글("13강") */
@@ -87,6 +90,47 @@ export function buildSession(scope: string, lectures: MjLecture[], stats: QStats
       }
     }
     return { mode: 'exam', scope, title: `모의고사 ${picked.length}문제`, sub: '전체 범위', items: mixed(shuffle(picked, rand)) };
+  }
+
+  const lv = /^lv([123])$/.exec(scope);
+  if (lv) {
+    // 그 난이도에서 아직 못 맞힌 문제를 먼저 낸다
+    const level = Number(lv[1]) as Level;
+    const pool = items.filter((it) => levelOf(it.q) === level);
+    const fresh = shuffle(
+      pool.filter((it) => (stats[it.key]?.ok ?? 0) === 0),
+      rand,
+    );
+    const rest = shuffle(
+      pool.filter((it) => (stats[it.key]?.ok ?? 0) > 0),
+      rand,
+    );
+    const picked = [...fresh, ...rest].slice(0, MIX_SIZE);
+    return { mode: 'level', scope, title: `${LEVEL_NAME[level]} ${picked.length}문제`, sub: `난이도 ${LEVEL_NAME[level]}`, items: mixed(picked) };
+  }
+
+  if (scope.startsWith('learn:')) {
+    // 배우며 풀기: 파트 순서대로, 문제는 적힌 순서대로 두고 그 앞에 읽을 정리를 끼운다
+    const id = scope.slice('learn:'.length);
+    const lecture = lectures.find((l) => l.id === id || l.parts.some((p) => p.id === id));
+    if (!lecture) return null;
+    const parts = lecture.parts.filter((p) => p.id === id || lecture.id === id);
+    const steps = parts.flatMap((part) => {
+      const plan = lessonPlan(part);
+      return part.quiz.map((q, i): Item => {
+        const lesson = plan[i];
+        const it: Item = { key: qKey(part.id, i), q: shuffleChoices(q, rand), lecture, part };
+        return lesson ? { ...it, lesson } : it;
+      });
+    });
+    const one = parts.length === 1 ? parts[0] : undefined;
+    return {
+      mode: 'learn',
+      scope,
+      title: one ? one.title : `${lecture.no}강 배우며 풀기`,
+      sub: one ? `${lecture.no}강 · 파트 ${lecture.parts.indexOf(one) + 1} · 배우며 풀기` : lecture.title,
+      items: steps,
+    };
   }
 
   if (scope === 'review') {

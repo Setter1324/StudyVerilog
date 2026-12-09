@@ -393,3 +393,100 @@ a.mode:focus-visible,
     min-width: 320px;
   }
 }
+
+/* 점수와 칭호 */
+.rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.rankName {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--mj-gold), transparent 70%);
+  font-weight: 800;
+}
+
+.rank b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankNext {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 난이도 골라 풀기 */
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.levelsLabel {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.levels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--icon-button);
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.levels a:focus-visible,
+.toc button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.lv1 {
+  color: var(--success) !important;
+}
+
+.lv2 {
+  color: var(--mj-sun) !important;
+}
+
+.lv3 {
+  color: var(--mj) !important;
+}
+
+/* 주제 목차: 좁은 화면에서는 가로로 밀어 본다 */
+.toc {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.toc button {
+  flex: none;
+  min-height: var(--icon-button);
+  padding: 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
