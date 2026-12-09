@@ -445,3 +445,7 @@
     animation: none;
   }
 }
+
+.readPart {
+  white-space: nowrap;
+}
