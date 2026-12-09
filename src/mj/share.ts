@@ -27,12 +27,15 @@ const MATCH_KEY = /^(all|m\d\d)$/;
 
 const count = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 1e7;
 
-// ── 작게 적기: 문제 기록은 파트마다 "순서.맞힌.틀린.최근" 묶음으로 ──
+// ── 작게 적기: 문제 기록은 파트마다 "순서.맞힌.틀린.최근(.단계.다음 날)" 묶음으로 ──
+
+/** 문제 하나: [순서, 맞힌 수, 틀린 수, 최근이 맞았으면 1] 뒤에, 간격 복습이 있으면 [단계, 다음에 물을 날 YYYYMMDD] */
+type Row = [number, number, number, number] | [number, number, number, number, number, number];
 
 interface Packed {
-  v: 1;
-  /** 파트 id → [순서, 맞힌 수, 틀린 수, 최근이 맞았으면 1][] */
-  q: Record<string, [number, number, number, number][]>;
+  /** 판. 2부터 간격 복습(단계, 다음 날)을 적는다. 1도 읽는다 */
+  v: 1 | 2;
+  q: Record<string, Row[]>;
   s: Record<string, number>;
   k: string[];
   d: string[];
@@ -47,14 +50,15 @@ function pack(data: ShareData): Packed {
   for (const [key, st] of Object.entries(data.q)) {
     if (!st || !Q_KEY.test(key)) continue;
     const [part, i] = key.split(':') as [string, string];
-    (q[part] ??= []).push([Number(i), st.ok, st.no, st.last === 'ok' ? 1 : 0]);
+    const row: Row = [Number(i), st.ok, st.no, st.last === 'ok' ? 1 : 0];
+    (q[part] ??= []).push(st.due !== undefined ? [...row, st.box ?? 0, Number(st.due.replace(/-/g, ''))] : row);
   }
   const s: Packed['s'] = {};
   for (const [k, v] of Object.entries(data.stars)) if (v) s[k] = v;
   const m: Packed['m'] = {};
   for (const [k, v] of Object.entries(data.matchBest)) if (v !== undefined) m[k] = Math.round(v);
   return {
-    v: 1,
+    v: 2,
     q,
     s,
     k: Object.keys(data.known).filter((k) => data.known[k]),
@@ -71,15 +75,22 @@ function unpack(raw: unknown): ShareData {
   const bad = (what: string) => new Error(`기록의 모양이 맞지 않아요(${what}).`);
   if (!raw || typeof raw !== 'object') throw bad('전체');
   const p = raw as Partial<Packed>;
-  if (p.v !== 1) throw bad('판');
+  if (p.v !== 1 && p.v !== 2) throw bad('판');
   const q: QStats = {};
   for (const [part, rows] of Object.entries(p.q ?? {})) {
     if (!PART_KEY.test(part) || !Array.isArray(rows)) throw bad('문제');
     for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== 4 || !row.every(count)) throw bad('문제');
-      const [i, ok, no, last] = row as [number, number, number, number];
-      if (ok + no === 0 || last > 1) throw bad('문제');
-      q[`${part}:${i}`] = { ok, no, last: last === 1 ? 'ok' : 'no' };
+      if (!Array.isArray(row) || !(row.length === 4 || (p.v === 2 && row.length === 6)) || !row.every((n, k) => (k === 5 ? Number.isInteger(n) : count(n)))) throw bad('문제');
+      const [i, ok, no, last, box, due] = row as number[];
+      if (ok! + no! === 0 || last! > 1) throw bad('문제');
+      const st: QStat = { ok: ok!, no: no!, last: last === 1 ? 'ok' : 'no' };
+      if (due !== undefined) {
+        const day = String(due).replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3');
+        if (!DAY.test(day) || box! > 4) throw bad('복습 날짜');
+        st.box = box!;
+        st.due = day;
+      }
+      q[`${part}:${i}`] = st;
     }
   }
   const stars: Stars = {};
@@ -167,11 +178,17 @@ export async function decodeShare(code: string): Promise<ShareData> {
   return unpack(raw);
 }
 
-/** 두 기록의 문제 하나를 합친다. 횟수는 큰 쪽을, 최근 답은 더 많이 푼 쪽을 따른다 */
+/** 두 기록의 문제 하나를 합친다. 횟수는 큰 쪽을, 최근 답과 간격 복습은 더 많이 푼 쪽(그쪽에 복습이 없으면 다른 쪽)을 따른다 */
 function mergeStat(a: QStat | undefined, b: QStat | undefined): QStat | undefined {
   if (!a || !b) return a ?? b;
-  const last = b.ok + b.no > a.ok + a.no ? b.last : a.last;
-  return { ok: Math.max(a.ok, b.ok), no: Math.max(a.no, b.no), last };
+  const [more, less] = b.ok + b.no > a.ok + a.no ? [b, a] : [a, b];
+  const plan = more.due !== undefined ? more : less;
+  const out: QStat = { ok: Math.max(a.ok, b.ok), no: Math.max(a.no, b.no), last: more.last };
+  if (plan.due !== undefined) {
+    out.box = plan.box ?? 0;
+    out.due = plan.due;
+  }
+  return out;
 }
 
 /**

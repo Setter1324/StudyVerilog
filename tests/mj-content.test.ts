@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import indexJson from '../content/mj/index.json';
 import photosJson from '../content/mj/photos.json';
 import { gradeQuiz } from '../src/ds/quiz';
-import { checkLecture, checkMjIndex, checkPhotos, metaOf } from '../src/mj/check';
-import { groupMj, jaPieces, parseMj, plainMj, rubyError } from '../src/mj/text';
+import { checkLecture, checkMjIndex, checkPhotos, essayHits, metaOf } from '../src/mj/check';
+import { groupMj, jaPieces, jaSpeech, parseMj, plainMj, rubyError } from '../src/mj/text';
 import type { MjIndex, MjLecture, MjPhotos } from '../src/mj/types';
 
 const files = import.meta.glob<MjLecture>('../content/mj/lectures/*.json', { eager: true, import: 'default' });
@@ -66,6 +66,19 @@ describe('미디어일본어 글 표기(src/mj/text.ts)', () => {
     expect(rubyError('{首里城|しゅりじょう')).not.toBeNull();
     expect(rubyError('{首里城}')).not.toBeNull();
     expect(rubyError('{ |よみ}')).not.toBeNull();
+  });
+});
+
+describe('읽어 주기와 서술형 핵심어', () => {
+  it('일본어만 모아 읽고, 후리가나는 읽는 법으로 읽는다', () => {
+    expect(jaSpeech('**{終身雇用|しゅうしんこよう}**은 무엇이에요?')).toBe('しゅうしんこよう');
+    expect(jaSpeech('「{一山一家|いちざんいっか}」와 サラリーマン')).toBe('いちざんいっか、サラリーマン');
+    expect(jaSpeech('일본어가 없는 문제')).toBe('');
+  });
+
+  it('핵심어는 꾸밈과 띄어쓰기를 보지 않고, /로 이은 표기는 하나만 있으면 된다', () => {
+    expect(essayHits(['종신 고용/終身雇用', '핵가족', 'Japan as No.1'], '**종신고용**과 japan as no1')).toEqual([true, false, true]);
+    expect(essayHits(['핵가족'], '')).toEqual([false]);
   });
 });
 

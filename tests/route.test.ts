@@ -91,11 +91,12 @@ describe('parseHash', () => {
   it('#/mj/quiz/<범위> 는 퀴즈다', () => {
     expect(parseHash('#/mj/quiz/m13-1')).toEqual({ name: 'mj', view: { page: 'quiz', scope: 'm13-1' } });
     expect(parseHash('#/mj/quiz/m13')).toEqual({ name: 'mj', view: { page: 'quiz', scope: 'm13' } });
-    for (const scope of ['mix', 'exam', 'review', 'lv1', 'lv3']) expect(parseHash(`#/mj/quiz/${scope}`)).toEqual({ name: 'mj', view: { page: 'quiz', scope } });
+    for (const scope of ['mix', 'exam', 'review', 'review:m13', 'due', 'lv1', 'lv3']) expect(parseHash(`#/mj/quiz/${scope}`)).toEqual({ name: 'mj', view: { page: 'quiz', scope } });
     expect(parseHash('#/mj/quiz')).toEqual({ name: 'notFound' });
     expect(parseHash('#/mj/quiz/all')).toEqual({ name: 'notFound' });
     expect(parseHash('#/mj/quiz/m13-1-2')).toEqual({ name: 'notFound' });
     expect(parseHash('#/mj/quiz/lv4')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/mj/quiz/review:mix')).toEqual({ name: 'notFound' });
   });
 
   it('#/mj/learn/<강의나 파트> 는 배우며 풀기, wrong과 sync는 오답 모음과 기록 옮기기다', () => {

@@ -335,3 +335,9 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* 문제 글 끝의 읽어 주기 단추 */
+.speak {
+  margin-left: 4px;
+  vertical-align: middle;
+}

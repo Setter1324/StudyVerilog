@@ -122,8 +122,8 @@ export function lessonPlan(part: Pick<MjPart, 'notes' | 'timeline' | 'quiz'>): (
   let shown = 0;
   let lastAt = -1;
   part.quiz.forEach((q, i) => {
-    // 첫 문제 앞에는 적어도 한 줄을 읽는다
-    const need = Math.max(neededUnit(q, units), i === 0 ? 0 : -1);
+    // 적어 둔 줄(note)이 있으면 그것을, 없으면 찾는다. 첫 문제 앞에는 적어도 한 줄을 읽는다
+    const need = q.note ?? Math.max(neededUnit(q, units), i === 0 ? 0 : -1);
     if (need >= shown) {
       plan[i] = { units: units.slice(shown, need + 1), first: shown === 0 };
       shown = need + 1;

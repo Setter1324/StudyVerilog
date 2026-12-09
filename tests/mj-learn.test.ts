@@ -60,6 +60,13 @@ describe('배우며 풀기', () => {
     expect(shown.length).toBe(part.notes.length + part.timeline.length);
   });
 
+  it('note가 있으면 찾지 않고 그 줄까지 읽는다', () => {
+    // 첫 문제는 답이 적힌 줄(1)이 아니라 적어 둔 줄(2)까지 읽는다
+    const plan = lessonPlan({ ...part, quiz: [{ ...part.quiz[0]!, note: 2 }, ...part.quiz.slice(1)] });
+    expect(plan[0]?.units.length).toBe(3);
+    expect(plan[2]?.units.length).toBe(1);
+  });
+
   it('실제 강의의 모든 파트: 첫 문제 앞에 읽을 것이 있고 정리를 빠짐없이 보여 준다', () => {
     for (const l of REAL)
       for (const p of l.parts) {
@@ -106,6 +113,20 @@ describe('기록 옮기기(코드)', () => {
     expect(await decodeShare(`  ${code.slice(0, 20)}\n${code.slice(20)}  `)).toEqual(data);
   });
 
+  /** 줄이지 않은 코드(base64url) */
+  const plain = (o: unknown) => 'MJ1J.' + btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+  it('간격 복습(단계, 다음 날)도 옮기고, 그 전의 코드(판 1)도 읽는다', async () => {
+    const q: ShareData['q'] = { ...data.q, 'm13-1:0': { ok: 2, no: 1, last: 'ok', box: 2, due: '2026-12-15' } };
+    expect((await decodeShare(await encodeShare({ ...data, q }))).q).toEqual(q);
+    const v1 = plain({ v: 1, q: { 'm13-1': [[0, 2, 1, 1]] } });
+    expect((await decodeShare(v1)).q).toEqual({ 'm13-1:0': { ok: 2, no: 1, last: 'ok' } });
+    const v1long = plain({ v: 1, q: { 'm13-1': [[0, 2, 1, 1, 2, 20261215]] } });
+    await expect(decodeShare(v1long)).rejects.toThrow('모양');
+    const badDay = plain({ v: 2, q: { 'm13-1': [[0, 2, 1, 1, 2, 2026121]] } });
+    await expect(decodeShare(badDay)).rejects.toThrow('모양');
+  });
+
   it('모든 문제를 푼 기록도 짧다', async () => {
     const q: ShareData['q'] = {};
     for (const l of REAL) for (const p of l.parts) p.quiz.forEach((_, i) => (q[`${p.id}:${i}`] = { ok: 1, no: i % 3, last: i % 4 ? 'ok' : 'no' }));
@@ -136,6 +157,10 @@ describe('기록 옮기기(코드)', () => {
     };
     const m = mergeShare(data, other);
     expect(m.q['m13-1:0']).toEqual({ ok: 2, no: 3, last: 'no' });
+    // 간격 복습은 더 많이 푼 쪽을, 그쪽에 없으면 다른 쪽을 따른다
+    const plan = { 'm13-1:0': { ok: 1, no: 0, last: 'ok' as const, box: 1, due: '2026-12-12' } };
+    expect(mergeShare({ ...data, q: plan }, other).q['m13-1:0']).toEqual({ ok: 1, no: 3, last: 'no', box: 1, due: '2026-12-12' });
+    expect(mergeShare(other, { ...data, q: plan }).q['m13-1:0']).toEqual({ ok: 1, no: 3, last: 'no', box: 1, due: '2026-12-12' });
     expect(m.q['m20-1:2']).toBeDefined();
     expect(m.q['m14-3:12']).toBeDefined();
     expect(m.stars).toEqual({ 'm13-1': 3, 'm20-1': 1 });

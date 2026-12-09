@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { rankOf } from '../../mj/learn';
-import { darumaEyes, dayOf, lectureCount, lectureStars, pickResume, reviewKeys, streak, subjectCount, subjectStars } from '../../mj/progress';
+import { darumaEyes, dayOf, dueKeys, lectureCount, lectureStars, pickResume, reviewKeys, streak, subjectCount, subjectStars } from '../../mj/progress';
 import type { MjLectureMeta } from '../../mj/types';
 import { photoById } from '../../state/mjContent';
 import { MJ_INDEX, MJ_LECTURES, MJ_RANGE } from '../../state/mjIndex';
@@ -30,7 +30,7 @@ interface ModeProps {
   /** 오른쪽 위의 작은 글(기록, 남은 수) */
   badge?: string;
   disabled?: boolean;
-  icon: 'dice' | 'exam' | 'cards' | 'match' | 'review' | 'learn' | 'sync';
+  icon: 'dice' | 'exam' | 'cards' | 'match' | 'review' | 'due' | 'learn' | 'sync';
 }
 
 function ModeIcon({ name }: { name: ModeProps['icon'] }) {
@@ -76,6 +76,12 @@ function ModeIcon({ name }: { name: ModeProps['icon'] }) {
           <rect x="3.5" y="5" width="8" height="14" rx="2" />
           <rect x="14" y="3.5" width="6.5" height="11" rx="1.8" />
           <path d="M11.5 16.5h5.5m-2-2 2 2-2 2" />
+        </>
+      )}
+      {name === 'due' && (
+        <>
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+          <path d="M3.5 9.5h17M8 3v4M16 3v4m-7.5 7.5 2.5 2.5 4.5-4.5" />
         </>
       )}
       {name === 'review' && (
@@ -168,6 +174,7 @@ export function Home() {
   const resume = pickResume(MJ_INDEX, stars, last);
   const resumePart = resume.lecture?.parts.find((p) => p.id === resume.part);
   const wrong = reviewKeys(MJ_LECTURES, q).length;
+  const due = dueKeys(MJ_LECTURES, q, today).length;
   const termTotal = MJ_LECTURES.reduce((n, l) => n + l.terms, 0);
   const knownCount = Math.min(termTotal, Object.keys(known).length);
   const run = streak(days, today);
@@ -249,6 +256,14 @@ export function Home() {
           </h2>
           <ul className={s.modes}>
             {resume.lecture && <Mode href={`#/mj/learn/${resume.lecture.id}`} icon="learn" title="배우며 풀기" text={`${resume.lecture.no}강 정리를 몇 줄 읽고 바로 풀어요`} />}
+            <Mode
+              href="#/mj/quiz/due"
+              icon="due"
+              title="오늘 복습"
+              text={due > 0 ? '다시 볼 날이 된 문제를 풀어요' : '푼 문제가 며칠 뒤에 다시 나와요'}
+              badge={due > 0 ? `${due}문제` : undefined}
+              disabled={due === 0}
+            />
             <Mode href="#/mj/quiz/mix" icon="dice" title="무작위 10문제" text="아직 못 맞힌 문제부터 나와요" />
             <Mode href="#/mj/quiz/exam" icon="exam" title="모의고사 20문제" text="모든 강의에서 고르게 나와요" badge={examBest ? `최고 ${examBest.ok}/${examBest.total}` : undefined} />
             <Mode href="#/mj/cards" icon="cards" title="낱말 카드" text="뒤집고 밀어서 외워요" badge={`${knownCount}/${termTotal}`} />

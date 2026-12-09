@@ -2,7 +2,7 @@
 // 순수 계산이다. 난수는 밖에서 받는다(같은 씨앗이면 같은 결과라서 테스트와 개발용 주소가 쓴다).
 import { shuffle } from '../fx/random.ts';
 import { lessonPlan, levelOf, LEVEL_NAME, type Lesson, type Level } from './learn.ts';
-import { qKey, termKey, type QStats } from './progress.ts';
+import { dayOf, qKey, termKey, type QStats } from './progress.ts';
 import type { MjLecture, MjPart, MjQuiz, MjTerm } from './types.ts';
 
 /** 낼 문제 하나 */
@@ -18,13 +18,13 @@ export interface Item {
 
 /**
  * part 파트 하나(문제는 적힌 순서 그대로, 별을 준다) · lecture 강의 전체(섞어서) · mix 무작위 · exam 모의고사 ·
- * review 오답 노트 · retry 방금 틀린 문제 다시 · learn 배우며 풀기(정리를 읽고 바로 푼다) · level 난이도 골라 풀기
+ * review 오답 노트 · due 오늘 복습(간격 복습) · retry 방금 틀린 문제 다시 · learn 배우며 풀기(정리를 읽고 바로 푼다) · level 난이도 골라 풀기
  */
-export type Mode = 'part' | 'lecture' | 'mix' | 'exam' | 'review' | 'retry' | 'learn' | 'level';
+export type Mode = 'part' | 'lecture' | 'mix' | 'exam' | 'review' | 'due' | 'retry' | 'learn' | 'level';
 
 export interface Session {
   mode: Mode;
-  /** 주소의 범위: 파트 id, 강의 id, 'mix', 'exam', 'review', 'lv1'~'lv3', 'learn:<강의나 파트 id>' */
+  /** 주소의 범위: 파트 id, 강의 id, 'mix', 'exam', 'review', 'review:<강의 id>', 'due', 'lv1'~'lv3', 'learn:<강의나 파트 id>' */
   scope: string;
   title: string;
   /** 제목 위의 작은 글("13강") */
@@ -53,11 +53,14 @@ export function shuffleChoices(q: MjQuiz, rand: () => number): MjQuiz {
   return { ...q, choices: order.map((i) => q.choices[i]!), answer: order.indexOf(q.answer) };
 }
 
+/** 모의고사의 난이도 몫(쉬움:보통:어려움 = 2:1:1) */
+const EXAM_SHARE: Record<Level, number> = { 1: EXAM_SIZE / 2, 2: EXAM_SIZE / 4, 3: EXAM_SIZE / 4 };
+
 /**
  * 범위에 맞는 한 번 풀기를 만든다. 모르는 범위면 null.
- * 오답 노트가 비었을 때처럼 문제가 없으면 items가 빈 목록이다.
+ * 오답 노트가 비었을 때처럼 문제가 없으면 items가 빈 목록이다. today('YYYY-MM-DD')는 오늘 복습(due)이 쓴다.
  */
-export function buildSession(scope: string, lectures: MjLecture[], stats: QStats, rand: () => number): Session | null {
+export function buildSession(scope: string, lectures: MjLecture[], stats: QStats, rand: () => number, today: string = dayOf(new Date())): Session | null {
   const items = allItems(lectures);
   const mixed = (list: Item[]) => list.map((it) => ({ ...it, q: shuffleChoices(it.q, rand) }));
 
@@ -75,20 +78,30 @@ export function buildSession(scope: string, lectures: MjLecture[], stats: QStats
   }
 
   if (scope === 'exam') {
-    // 강의마다 고르게: 강의별로 섞은 뒤 한 문제씩 돌아가며 뽑는다
+    // 강의마다 고르게: 강의별로 섞은 뒤 한 문제씩 돌아가며 뽑는다. 난이도는 몫(2:1:1)이 남은 것을 고르고, 모자라면 아무 난이도로 채운다
     const piles = lectures.map((l) =>
       shuffle(
         items.filter((it) => it.lecture.id === l.id),
         rand,
       ),
     );
+    const share = { ...EXAM_SHARE };
     const picked: Item[] = [];
-    for (let round = 0; picked.length < EXAM_SIZE && piles.some((p) => p.length > round); round++) {
-      for (const pile of piles) {
-        const it = pile[round];
-        if (it && picked.length < EXAM_SIZE) picked.push(it);
+    const take = (fits: (it: Item) => boolean) => {
+      for (let moved = true; moved && picked.length < EXAM_SIZE; ) {
+        moved = false;
+        for (const pile of piles) {
+          const i = pile.findIndex(fits);
+          if (i < 0 || picked.length >= EXAM_SIZE) continue;
+          const it = pile.splice(i, 1)[0]!;
+          share[levelOf(it.q)]--;
+          picked.push(it);
+          moved = true;
+        }
       }
-    }
+    };
+    take((it) => share[levelOf(it.q)] > 0);
+    take(() => true);
     return { mode: 'exam', scope, title: `모의고사 ${picked.length}문제`, sub: '전체 범위', items: mixed(shuffle(picked, rand)) };
   }
 
@@ -133,12 +146,27 @@ export function buildSession(scope: string, lectures: MjLecture[], stats: QStats
     };
   }
 
-  if (scope === 'review') {
+  const review = /^review(?::(m\d\d))?$/.exec(scope);
+  if (review) {
+    // review:m13은 그 강의의 틀린 문제만
+    const only = review[1];
+    const lecture = only ? lectures.find((l) => l.id === only) : undefined;
+    if (only && !lecture) return null;
     const wrong = shuffle(
-      items.filter((it) => stats[it.key]?.last === 'no'),
+      items.filter((it) => stats[it.key]?.last === 'no' && (!lecture || it.lecture === lecture)),
       rand,
     ).slice(0, REVIEW_SIZE);
-    return { mode: 'review', scope, title: '오답 노트', sub: `틀린 문제 ${wrong.length}개`, items: mixed(wrong) };
+    return { mode: 'review', scope, title: lecture ? `${lecture.no}강 오답 노트` : '오답 노트', sub: `틀린 문제 ${wrong.length}개`, items: mixed(wrong) };
+  }
+
+  if (scope === 'due') {
+    // 간격 복습: 다시 물을 날이 된 문제를 오래 밀린 것부터 뽑아 섞는다
+    const dueOf = (it: Item) => stats[it.key]?.due ?? '';
+    const due = items
+      .filter((it) => dueOf(it) !== '' && dueOf(it) <= today)
+      .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))
+      .slice(0, REVIEW_SIZE);
+    return { mode: 'due', scope, title: '오늘 복습', sub: `다시 볼 날이 된 문제 ${due.length}개`, items: mixed(shuffle(due, rand)) };
   }
 
   const lecture = lectures.find((l) => l.id === scope);

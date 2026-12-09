@@ -486,3 +486,45 @@
   border-radius: var(--radius-inner);
   box-shadow: var(--focus-ring);
 }
+
+.essayInput {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
+  /* 16px보다 작으면 아이폰이 글 칸을 누를 때 화면을 키운다 */
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.essayInput:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.essayKeys {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+  font-size: 15px;
+}
+
+.essayKeys p {
+  margin: 0 0 4px;
+}
+
+.keyOn b {
+  color: var(--success);
+}
+
+.keyOff b {
+  color: var(--muted);
+}

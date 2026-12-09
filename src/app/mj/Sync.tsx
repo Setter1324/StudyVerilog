@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { decodeShare, encodeShare, shareSummary, type ShareData } from '../../mj/share';
 import { useMj } from '../../state/mjProgress';
 import { Button } from '../../ui';
@@ -29,16 +29,18 @@ function Summary({ data, label }: { data: ShareData; label: string }) {
   );
 }
 
-/** 복사: 클립보드를 쓸 수 없으면(오래된 Safari, http) 글을 골라 두고 손으로 복사하게 한다 */
-async function copy(text: string, area: HTMLTextAreaElement | null): Promise<boolean> {
+/** 복사. 클립보드를 쓸 수 없으면(오래된 Safari, http) false: 화면이 코드 칸을 골라 두고 손으로 복사하게 한다 */
+async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    area?.select();
     return false;
   }
 }
+
+/** 공유 시트(메시지, 메모, 에어드롭)로 보낼 수 있나. 휴대폰과 아이패드의 Safari에 있다 */
+const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
 /**
  * 기록 옮기기(#/mj/sync): 미디어일본어의 진행도와 오답 노트를 짧은 코드로 복사해 다른 기기(아이패드, 휴대폰)에 붙여 넣는다.
@@ -60,8 +62,15 @@ export function Sync() {
   const make = async () => {
     const c = await encodeShare(shareData());
     setCode(c);
-    setCopied((await copy(c, area)) ? 'ok' : 'manual');
+    setCopied((await copy(c)) ? 'ok' : 'manual');
   };
+
+  // 처음 누를 때는 코드 칸이 아직 없다. 칸이 그려진 뒤에 골라 둔다
+  useEffect(() => {
+    if (copied === 'manual') area?.select();
+  }, [copied, area, code]);
+
+  const send = () => navigator.share({ title: '미디어일본어 기록 코드', text: code }).catch(() => undefined);
 
   const check = async () => {
     setError('');
@@ -112,6 +121,11 @@ export function Sync() {
               <p className={s.note} role="status">
                 {copied === 'ok' ? `복사했어요! (${code.length}글자) 다른 기기에 붙여 넣어 주세요.` : '코드를 골라 두었어요. 길게 눌러 복사해 주세요.'}
               </p>
+              {canShare && (
+                <Button variant="secondary" onClick={() => void send()} data-sync-share>
+                  메시지나 메모로 보내기
+                </Button>
+              )}
             </>
           )}
         </section>

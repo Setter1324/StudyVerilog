@@ -57,10 +57,11 @@ export const useMj = create<MjState>()(
       },
       answer: (key, ok, combo, points = 0) => {
         touch();
+        const today = dayOf(new Date());
         set((s) => ({
-          q: { ...s.q, [key]: addStat(s.q[key], ok) },
+          q: { ...s.q, [key]: addStat(s.q[key], ok, today) },
           xp: s.xp + (ok ? points : 0),
-          days: addDay(s.days, dayOf(new Date())),
+          days: addDay(s.days, today),
           bestCombo: Math.max(s.bestCombo, combo),
         }));
       },

@@ -7,7 +7,8 @@ export type MjView =
   /** 강의(#/mj/m13): 정리, 사진, 연표, 낱말, 서술형 */
   | { page: 'lecture'; id: string }
   /**
-   * 퀴즈(#/mj/quiz/m13-1). scope: 파트 id, 강의 id, mix(무작위), exam(모의고사), review(오답 노트), lv1~lv3(난이도).
+   * 퀴즈(#/mj/quiz/m13-1). scope: 파트 id, 강의 id, mix(무작위), exam(모의고사), review(오답 노트), review:m13(그 강의의 오답),
+   * due(오늘 복습), lv1~lv3(난이도).
    * 배우며 풀기(#/mj/learn/m13, #/mj/learn/m13-2)는 scope 'learn:m13'이다
    */
   | { page: 'quiz'; scope: string }
@@ -61,7 +62,7 @@ function parseMj(path: string): MjView | undefined {
   if (learn) return { page: 'quiz', scope: `learn:${learn[1]}` };
   if (path === 'mj/wrong') return { page: 'wrong' };
   if (path === 'mj/sync') return { page: 'sync' };
-  const quiz = /^mj\/quiz\/(m\d\d(?:-\d+)?|mix|exam|review|lv[123])$/.exec(path);
+  const quiz = /^mj\/quiz\/(m\d\d(?:-\d+)?|mix|exam|review(?::m\d\d)?|due|lv[123])$/.exec(path);
   if (quiz?.[1]) return { page: 'quiz', scope: quiz[1] };
   const game = /^mj\/(cards|match)(?:\/(m\d\d))?$/.exec(path);
   if (game?.[1]) {

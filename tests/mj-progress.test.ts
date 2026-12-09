@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDay,
+  addDays,
   addStat,
   darumaEyes,
   dayOf,
+  dueKeys,
   lectureCount,
   lectureIdOf,
   lectureStars,
@@ -47,6 +49,31 @@ describe('미디어일본어 진행도', () => {
     expect(addStat(undefined, false)).toEqual({ ok: 0, no: 1, last: 'no' });
     expect(addStat({ ok: 1, no: 2, last: 'no' }, true)).toEqual({ ok: 2, no: 2, last: 'ok' });
     expect(addStat({ ok: 2, no: 0, last: 'ok' }, false)).toEqual({ ok: 2, no: 1, last: 'no' });
+  });
+
+  it('간격 복습: 틀리면 내일, 맞힐 때마다 3일, 7일, 14일, 30일 뒤에 다시 묻는다', () => {
+    const today = '2026-12-30';
+    expect(addStat(undefined, false, today)).toEqual({ ok: 0, no: 1, last: 'no', box: 0, due: '2026-12-31' });
+    expect(addStat(undefined, true, today)).toMatchObject({ box: 1, due: '2027-01-02' });
+    expect(addStat({ ok: 1, no: 0, last: 'ok', box: 1, due: today }, true, today)).toMatchObject({ box: 2, due: '2027-01-06' });
+    expect(addStat({ ok: 3, no: 0, last: 'ok', box: 4, due: today }, true, today)).toMatchObject({ box: 4, due: '2027-01-29' });
+    expect(addStat({ ok: 3, no: 0, last: 'ok', box: 3, due: today }, false, today)).toMatchObject({ box: 0, due: '2026-12-31' });
+    // 간격 복습 전의 기록(due가 없다)도 이어서 센다
+    expect(addStat({ ok: 2, no: 1, last: 'ok' }, true, today)).toMatchObject({ ok: 3, box: 1 });
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('오늘 복습은 물을 날이 된 문제를 오래 밀린 것부터 낸다', () => {
+    const stats: QStats = {
+      'm13-1:0': { ok: 1, no: 0, last: 'ok', box: 1, due: '2026-12-10' },
+      'm13-1:1': { ok: 0, no: 1, last: 'no', box: 0, due: '2026-12-08' },
+      'm13-2:0': { ok: 1, no: 0, last: 'ok', box: 1, due: '2026-12-11' },
+      // 간격 복습 전의 기록과 목록에 없는 문제는 빠진다
+      'm14-1:0': { ok: 0, no: 1, last: 'no' },
+      'm14-1:9': { ok: 0, no: 1, last: 'no', box: 0, due: '2026-12-01' },
+    };
+    expect(dueKeys(ALL, stats, '2026-12-10')).toEqual(['m13-1:1', 'm13-1:0']);
+    expect(dueKeys(ALL, stats, '2026-12-07')).toEqual([]);
   });
 
   it('한 번이라도 맞힌 문제를 센다', () => {

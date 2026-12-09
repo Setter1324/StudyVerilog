@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { answerReady, togglePick, type QuizAnswer } from '../../ds/quiz';
 import type { MjQuiz } from '../../mj/types';
 import { Button } from '../../ui';
-import { Photo, Plain, Rich } from './parts';
+import { jaSpeech } from '../../mj/text';
+import { Photo, Plain, Rich, SpeakButton } from './parts';
 import s from './Question.module.css';
 
 /** 낸 답과 채점 결과. answer가 null이면 "모르겠어요"를 눌렀다 */
@@ -61,6 +62,7 @@ export function Question({ q, shown, onAnswer }: Props) {
       {q.photo && <Photo id={q.photo} caption={false} eager className={s.photo} />}
       <p className={s.prompt} data-quiz-prompt>
         <Rich text={q.prompt} />
+        <SpeakButton text={jaSpeech(q.prompt)} className={s.speak} />
       </p>
 
       {q.kind === 'choice' && (

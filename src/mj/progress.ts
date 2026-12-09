@@ -10,6 +10,10 @@ export interface QStat {
   no: number;
   /** 가장 최근의 첫 답. 'no'면 오답 노트에 있다 */
   last: 'ok' | 'no';
+  /** 간격 복습: 다음에 물을 날('YYYY-MM-DD'). 이 칸이 생기기 전의 기록에는 없다 */
+  due?: string;
+  /** 간격 복습: 이어 맞힌 단계(0~4). 틀리면 0으로 돌아간다 */
+  box?: number;
 }
 
 export type QStats = Record<string, QStat | undefined>;
@@ -25,9 +29,25 @@ export const qKey = (part: string, index: number): string => `${part}:${index}`;
 /** 낱말의 이름. 'm13:終身雇用' */
 export const termKey = (lecture: string, ja: string): string => `${lecture}:${ja}`;
 
-/** 첫 답 하나를 기록에 더한다 */
-export function addStat(stat: QStat | undefined, ok: boolean): QStat {
-  return { ok: (stat?.ok ?? 0) + (ok ? 1 : 0), no: (stat?.no ?? 0) + (ok ? 0 : 1), last: ok ? 'ok' : 'no' };
+/** 간격 복습: 단계(box)마다 다음에 물을 때까지의 날 수. 틀리면 단계 0(내일), 맞힐 때마다 한 단계씩 멀어진다 */
+export const INTERVALS = [1, 3, 7, 14, 30];
+
+/** 첫 답 하나를 기록에 더한다. today('YYYY-MM-DD')를 주면 다음에 물을 날도 정한다 */
+export function addStat(stat: QStat | undefined, ok: boolean, today?: string): QStat {
+  const next: QStat = { ok: (stat?.ok ?? 0) + (ok ? 1 : 0), no: (stat?.no ?? 0) + (ok ? 0 : 1), last: ok ? 'ok' : 'no' };
+  if (today === undefined) return next;
+  const box = ok ? Math.min((stat?.box ?? 0) + 1, INTERVALS.length - 1) : 0;
+  return { ...next, box, due: addDays(today, INTERVALS[box]!) };
+}
+
+/** 오늘 다시 물을 문제(다음에 물을 날이 오늘이거나 지났다). 오래 밀린 것부터. 목록에 없는 문제는 뺀다 */
+export function dueKeys(lectures: Pick<MjLectureMeta, 'parts'>[], stats: QStats, today: string): string[] {
+  const out: string[] = [];
+  for (const l of lectures) for (const p of l.parts) for (let i = 0; i < p.quiz; i++) {
+    const due = stats[qKey(p.id, i)]?.due;
+    if (due !== undefined && due <= today) out.push(qKey(p.id, i));
+  }
+  return out.sort((a, b) => stats[a]!.due!.localeCompare(stats[b]!.due!));
 }
 
 /** 한 번이라도 맞힌 문제인가 */
@@ -106,11 +126,13 @@ export function addDay(days: string[], today: string): string[] {
   return [...days, today].sort().slice(-400);
 }
 
-/** 'YYYY-MM-DD'의 하루 전 */
-function dayBefore(day: string): string {
+/** 'YYYY-MM-DD'에서 n일 뒤(음수면 앞) */
+export function addDays(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);
-  return dayOf(new Date(y ?? 1970, (m ?? 1) - 1, (d ?? 1) - 1));
+  return dayOf(new Date(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n));
 }
+
+const dayBefore = (day: string): string => addDays(day, -1);
 
 /**
  * 며칠 이어서 공부했나. 오늘 했으면 오늘부터, 오늘은 아직이고 어제 했으면 어제부터 거슬러 센다.

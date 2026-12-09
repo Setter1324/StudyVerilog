@@ -76,9 +76,14 @@ export function Wrong() {
                     </li>
                   ))}
                 </ol>
-                <a className={s.more} href={`#/mj/learn/${g.lecture.id}`}>
-                  {g.lecture.no}강 처음부터 배우며 풀기
-                </a>
+                <p className={s.links}>
+                  <a className={s.more} href={`#/mj/quiz/review:${g.lecture.id}`} data-wrong-lecture={g.lecture.id}>
+                    {g.lecture.no}강 틀린 문제만 다시 풀기
+                  </a>
+                  <a className={s.more} href={`#/mj/learn/${g.lecture.id}`}>
+                    {g.lecture.no}강 처음부터 배우며 풀기
+                  </a>
+                </p>
               </section>
             ))}
           </>

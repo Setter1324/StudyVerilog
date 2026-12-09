@@ -7,6 +7,7 @@ import { LEVEL_NAME, levelOf, pointsFor, type Lesson } from '../../mj/learn';
 import { lectureIdOf, starsFor } from '../../mj/progress';
 import { buildSession, nextPart, retrySession, type Session } from '../../mj/session';
 import { plainMj } from '../../mj/text';
+import type { MjLecture, MjPart } from '../../mj/types';
 import { LECTURES } from '../../state/mjContent';
 import { useMj } from '../../state/mjProgress';
 import { Button, Chip } from '../../ui';
@@ -75,6 +76,12 @@ function start(scope: string): Run | null {
 const PRAISE = ['정답이에요!', '딱 맞았어요!', '바로 그거예요!', '좋아요, 맞았어요!', '잘했어요!'];
 
 /** 나갈 곳: 파트와 강의는 그 강의로, 나머지는 첫 화면으로 */
+/** 문제가 없을 때의 제목과 설명 */
+const EMPTY: Partial<Record<Session['mode'], [string, string]>> = {
+  review: ['오답 노트가 비었어요', '틀린 문제가 생기면 여기에 모여요. 다시 맞히면 빠져요.'],
+  due: ['오늘 복습할 문제가 없어요', '푼 문제는 하루, 사흘, 일주일, 2주, 한 달 뒤에 다시 나와요. 틀린 문제는 다음 날 나와요.'],
+};
+
 const backOf = (session: Session): string => {
   const id = unitOf(session.scope);
   return id ? `#/mj/${lectureIdOf(id)}` : '#/mj';
@@ -202,8 +209,8 @@ export function Play({ scope }: { scope: string }) {
         </GameBar>
         <main className={s.center}>
           <Sticker name="neko" size={140} />
-          <h1 className={s.h1}>{run.session.mode === 'review' ? '오답 노트가 비었어요' : '낼 문제가 없어요'}</h1>
-          <p className={s.lede}>{run.session.mode === 'review' ? '틀린 문제가 생기면 여기에 모여요. 다시 맞히면 빠져요.' : '강의 목록에서 다른 것을 골라 봐요.'}</p>
+          <h1 className={s.h1}>{EMPTY[run.session.mode]?.[0] ?? '낼 문제가 없어요'}</h1>
+          <p className={s.lede}>{EMPTY[run.session.mode]?.[1] ?? '강의 목록에서 다른 것을 골라 봐요.'}</p>
           <div className={s.actions}>
             <Button onClick={() => (window.location.hash = '#/mj/quiz/mix')}>무작위 10문제 풀기</Button>
             <Button variant="secondary" onClick={() => (window.location.hash = '#/mj')}>
@@ -245,7 +252,7 @@ export function Play({ scope }: { scope: string }) {
       <div className={s.page}>
         {bar}
         <main className={s.main}>
-          <Reading lesson={item.lesson} part={item.part} lectureNo={item.lecture.no} onDone={read} />
+          <Reading lesson={item.lesson} part={item.part} lecture={item.lecture} onDone={read} />
         </main>
       </div>
     );
@@ -332,7 +339,8 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
   const id = session.scope.replace(/^learn:/, '');
   const part = session.mode === 'part' || ((session.mode === 'retry' || learn) && /^m\d\d-\d+$/.test(id));
   const following = part ? nextPart(LECTURES, id) : undefined;
-  const nextHash = (p: string) => (learn ? `#/mj/learn/${p}` : `#/mj/quiz/${p}`);
+  // 다음 파트는 정리를 먼저 읽고 푼다(배우며 풀기). 파트 하나의 배우며 풀기도 별을 준다
+  const nextHash = (p: string) => `#/mj/learn/${p}`;
   const followingPart = following ? LECTURES.flatMap((l) => l.parts).find((p) => p.id === following) : undefined;
   const missed = session.items.filter((it) => run.missed.includes(it.key));
   const go = (hash: string) => {
@@ -391,7 +399,7 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
           )}
           {following && followingPart && (
             <Button variant={missed.length > 0 ? 'secondary' : 'primary'} onClick={() => go(nextHash(following))}>
-              다음 파트: {followingPart.title}
+              다음 파트 읽고 풀기: {followingPart.title}
             </Button>
           )}
           {session.mode !== 'part' && session.mode !== 'retry' && !learn && (
@@ -439,18 +447,24 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
 
 /**
  * 배우며 풀기의 읽을 거리: 정리 몇 줄(과 연표)을 읽고 "문제 풀기"를 누른다.
- * 파트의 첫 읽을 거리면 파트 제목과 사진을 함께 보여 준다.
+ * 어디를 읽는지(몇 강의 무슨 강의, 몇 번째 파트) 먼저 알려 주고, 파트의 첫 읽을 거리면 파트 제목을 크게, 사진을 함께 보여 준다.
  */
-function Reading({ lesson, part, lectureNo, onDone }: { lesson: Lesson; part: { id: string; title: string; photo?: string }; lectureNo: number; onDone: () => void }) {
+function Reading({ lesson, part, lecture, onDone }: { lesson: Lesson; part: MjPart; lecture: MjLecture; onDone: () => void }) {
   const notes = lesson.units.flatMap((u) => (u.kind === 'note' ? [u.text] : []));
   const events = lesson.units.flatMap((u) => (u.kind === 'event' ? [u.event] : []));
   return (
     <section className={`${s.card} ${s.reading}`} data-learn-read={part.id} aria-labelledby="mj-reading">
-      <p className={s.readKicker}>
-        <span className={s.readTag}>읽기</span> {lectureNo}강 · {part.title}
+      <p className={s.readKicker} data-learn-where>
+        <span className={s.readTag}>{lesson.first ? '먼저 읽기' : '이어서 읽기'}</span>
+        <span>
+          {lecture.no}강 {lecture.title}
+        </span>
+        <span className={s.readPart}>
+          파트 {lecture.parts.indexOf(part) + 1}/{lecture.parts.length}
+        </span>
       </p>
       <h1 id="mj-reading" className={s.readTitle}>
-        {lesson.first ? '먼저 읽어 봐요' : '이어서 읽어 봐요'}
+        {part.title}
       </h1>
       {lesson.first && part.photo && <Photo id={part.photo} />}
       {notes.length > 0 && (
