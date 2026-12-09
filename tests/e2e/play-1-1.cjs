@@ -214,7 +214,8 @@ const { chromium } = require(process.env.PW_PATH || 'playwright');
       await page.getByRole('link', { name: /과목 고르기 \(지금 과목: Verilog\)/ }).click();
       await page.getByRole('heading', { name: '데이터 구조', exact: true }).waitFor({ timeout: 5000 });
       // 데이터 구조 과목에는 Verilog 전용 메뉴가 없다
-      await page.getByRole('button', { name: '강의 목록' }).click();
+      // 미디어일본어 카드에도 "강의 목록"이 있어서 데이터 구조 카드(앞의 것)를 누른다
+      await page.getByRole('button', { name: '강의 목록' }).first().click();
       await page.getByRole('heading', { name: '기말 범위' }).waitFor({ timeout: 5000 });
       if (!page.url().endsWith('#/ds')) throw new Error(`강의 목록의 주소가 ${page.url()}`);
       for (const name of ['자유 Verilog', '도감', '스테이지']) {
