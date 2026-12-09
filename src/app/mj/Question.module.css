@@ -1,0 +1,337 @@
+/* 문제 하나. 손가락으로 누르기 쉽게 보기는 56px 이상, 글 칸은 16px 이상(아이폰이 확대하지 않는다) */
+.question {
+  display: grid;
+  gap: 16px;
+}
+
+.photo {
+  --photo-h: min(34dvh, 320px);
+}
+
+.prompt {
+  margin: 0;
+  font-size: clamp(18px, 2.3vw, 22px);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  /* 띄어 쓰지 않은 긴 글이 화면 밖으로 넘치지 않게 한다 */
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+}
+
+.ox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.choice,
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui),
+    transform var(--dur-ui) var(--ease-ui);
+}
+
+.ox .choice {
+  justify-content: center;
+  min-height: 84px;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .choice:hover:not(:disabled),
+  .piece:hover:not(:disabled) {
+    border-color: var(--mj);
+    background: var(--mj-soft);
+  }
+}
+
+.choice:active:not(:disabled),
+.piece:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.choice:focus-visible,
+.piece:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.choice:disabled,
+.piece:disabled {
+  cursor: default;
+}
+
+.badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.choiceText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ox .choiceText {
+  flex: none;
+}
+
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ox .tag {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+}
+
+.ox .choice {
+  position: relative;
+}
+
+.mark {
+  width: 18px;
+  height: 18px;
+}
+
+/* 답을 낸 뒤: 정답은 초록 테두리와 체크, 내가 고른 오답은 빨강 테두리와 가위표 */
+.right {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success), var(--surface) 88%);
+  color: var(--text);
+  animation: pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.right .tag,
+.right .badge {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger), var(--surface) 90%);
+  animation: shake 360ms ease-in-out;
+}
+
+.wrong .tag,
+.wrong .badge {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.input {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+.inputRight {
+  grid-column: 1 / -1;
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success), var(--surface) 88%);
+  animation: pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.inputWrong {
+  grid-column: 1 / -1;
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger), var(--surface) 90%);
+  animation: shake 360ms ease-in-out;
+}
+
+.order {
+  display: grid;
+  gap: 10px;
+}
+
+.orderHelp {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pool {
+  display: grid;
+  gap: 10px;
+}
+
+.picked {
+  border-color: var(--mj);
+  background: var(--mj-soft);
+}
+
+.picked .badge {
+  background: var(--mj);
+  border-color: var(--mj);
+  color: var(--on-accent);
+}
+
+.orderActions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+.helpers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.link {
+  min-height: var(--icon-button);
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-chip);
+  box-shadow: var(--focus-ring);
+}
+
+.hint {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-inner);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.hint b {
+  margin-right: 6px;
+  color: var(--accent-text);
+}
+
+/* 아이패드처럼 넓은 화면: 보기를 두 줄로 */
+@media (min-width: 640px) {
+  .choices,
+  .pool {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -29,8 +29,10 @@ interface ProgressState {
   dsLast: string | null;
   dsDone: Record<string, true>;
   /** 마지막으로 공부한 과목. 과목 고르기에서 그 과목의 "이어서 하기"가 주 행동이 된다 */
-  subject: 'verilog' | 'ds' | null;
+  subject: 'verilog' | 'ds' | 'mj' | null;
   openUnit: (id: string) => void;
+  /** 미디어일본어를 공부했다. 그 과목의 진행은 따로 저장한다(src/state/mjProgress.ts, 최종계획서 19장) */
+  openMj: () => void;
   finishUnit: (id: string) => void;
   setDraft: (stage: string, values: Record<string, string>) => void;
   open: (id: string) => void;
@@ -52,6 +54,7 @@ export const useProgress = create<ProgressState>()(
       dsDone: {},
       subject: null,
       openUnit: (id) => set((s) => (s.dsLast === id && s.subject === 'ds' ? s : { dsLast: id, subject: 'ds' })),
+      openMj: () => set((s) => (s.subject === 'mj' ? s : { subject: 'mj' })),
       finishUnit: (id) => set((s) => (s.dsDone[id] ? s : { dsDone: { ...s.dsDone, [id]: true } })),
       setDraft: (stage, values) => set((s) => ({ drafts: { ...s.drafts, [stage]: values } })),
       open: (id) => set({ last: id, subject: 'verilog' }),

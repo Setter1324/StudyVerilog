@@ -1,0 +1,212 @@
+/* 미디어일본어의 화면들이 함께 쓰는 조각 */
+
+/* 일본어가 이어진 곳. 본문은 낱말 가운데서 줄을 바꾸지 않지만(keep-all) 띄어 쓰지 않는 일본어는 글자 사이에서 바꾼다.
+   긴 대사가 휴대폰에서 화면 밖으로 넘치지 않는다. 줄 첫머리에 마침표나 닫는 낫표가 오지 않게 한다(strict) */
+.jp {
+  word-break: normal;
+  line-break: strict;
+}
+
+/* 후리가나: 본문 줄 간격을 흔들지 않게 작게. 읽는 법이 길어도 본문 글자 사이를 벌리지 않는다 */
+:global(ruby) {
+  ruby-align: center;
+}
+
+:global(ruby) > rt {
+  font-size: 0.56em;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.photo {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+/* 사진 자리: 폭은 늘 같고, 사진은 그 가운데에 둔다 */
+.frame {
+  display: flex;
+  justify-content: center;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+/* 사진의 크기는 원래 크기(--w, --h)에서 계산한다. 세로로 긴 사진도 잘리지 않고, 작은 옛 사진을 흐려지도록 늘리지 않고,
+   사진을 받기 전에도 자리가 정해져 화면이 밀리지 않는다. --photo-h는 쓰는 곳이 줄일 수 있다 */
+.photo img {
+  --max-h: var(--photo-h, min(46dvh, 420px));
+  display: block;
+  width: min(100%, calc(var(--w) * 1.4px), calc(var(--max-h) * var(--w) / var(--h)));
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+}
+
+.photo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.caption {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.credit {
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.credit:hover,
+.credit:focus-visible {
+  text-decoration: underline;
+}
+
+.stars,
+.starOne {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.starOn {
+  fill: var(--mj-gold);
+  stroke: var(--mj-gold);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.starOff {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+/* 결과 화면: 별이 하나씩 통통 튀며 나타난다 */
+.pop .starOn {
+  animation: starPop 520ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  transform-origin: center;
+}
+
+.pop .starOn:nth-child(2) {
+  animation-delay: 220ms;
+}
+
+.pop .starOn:nth-child(3) {
+  animation-delay: 440ms;
+}
+
+@keyframes starPop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* 풀이 화면의 머리 */
+.gameBar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg), transparent 8%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.close:hover {
+  background: var(--surface-soft);
+}
+
+.close:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.gameMid {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.comboOff {
+  width: 0;
+}
+
+.combo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: comboBump 380ms cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+.combo svg {
+  width: 18px;
+  height: 18px;
+}
+
+.comboHot {
+  background: color-mix(in srgb, var(--mj-sun), var(--surface) 82%);
+  border-color: var(--mj-sun);
+  color: var(--text);
+}
+
+.comboHot svg {
+  color: var(--mj-sun);
+}
+
+@keyframes comboBump {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}

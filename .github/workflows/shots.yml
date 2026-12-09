@@ -46,11 +46,26 @@ jobs:
           shot play-1366 1366,1000 '#/play/v1-01'
           shot play-390 390,1800 '#/play/v1-01'
           shot free-1366 1366,1000 '#/free'
+          # 미디어일본어(최종계획서 19장): 휴대폰, 아이패드 세로(820)와 가로(1180). ?fx=는 축하 효과의 멈춘 장면
+          shot mj-390 390,2900 '#/mj'
+          shot mj-1180 1180,1500 '#/mj'
+          shot mj-lecture-390 390,4200 '#/mj/m13'
+          shot mj-learn-390 390,844 '#/mj/learn/m14-3'
+          shot mj-sync-390 390,1400 '#/mj/sync'
+          shot mj-wrong-390 390,900 '#/mj/wrong'
+          shot mj-lecture-820 820,2600 '#/mj/m14'
+          shot mj-fx-390 390,844 '#/mj/quiz/m13-1?fx=900'
+          shot mj-fx-1180 1180,820 '#/mj/quiz/m18-1?fx=1300'
+          shot mj-cards-820 820,1180 '#/mj/cards'
+          shot mj-match-1180 1180,820 '#/mj/match'
+          shot mj-photos-820 820,2000 '#/mj/photos'
       - name: 풀어 보기 (Playwright, 임시. Verilog 스테이지와 데이터 구조 단원)
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i --silent playwright@1 && npx playwright install --with-deps chromium > /dev/null
           cd "$GITHUB_WORKSPACE" && PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/play-1-1.cjs
           PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/ds-code.cjs
+      - name: 미디어일본어 풀어 보기 (휴대폰과 아이패드 크기, 폭죽과 진행도)
+        run: PW_PATH=/tmp/pw/node_modules/playwright node tests/e2e/mj.cjs
       - name: 스크린샷을 로그에 남기기
         if: always()
         run: |

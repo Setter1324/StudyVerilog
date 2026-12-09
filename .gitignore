@@ -17,3 +17,6 @@ public/engine/
 
 # C++ 컴파일러(wasm)도 빌드 때 node_modules에서 놓는다 (engine/cxx/prepare.mjs)
 public/cxx/
+
+# e2e 스크립트(tests/e2e/*.cjs)가 남기는 장면 (최종계획서 0.3)
+shots/

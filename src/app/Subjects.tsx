@@ -1,7 +1,10 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { pickResume, subjectCount } from '../ds/progress';
+import { pickResume as pickMjResume, subjectCount as mjCount } from '../mj/progress';
 import { pickNext, STAGES, SUBJECT, zoneById } from '../state/content';
 import { lectureOf, LECTURES, unitTitle } from '../state/dsContent';
+import { MJ_INDEX, MJ_LECTURES, MJ_RANGE } from '../state/mjIndex';
+import { useMj } from '../state/mjProgress';
 import { useProgress } from '../state/progress';
 import { Button, Card, Chip, ProgressBar } from '../ui';
 import { buildValueSprite } from '../world/island';
@@ -15,6 +18,8 @@ import { TopBar } from './TopBar';
 const ALPACA = buildValueSprite('1');
 // 데이터 구조의 그림 코드는 따로 받는다. 자리(.art)의 크기가 정해져 있어 늦게 떠도 화면이 밀리지 않는다
 const TreeArt = lazy(() => import('./ds/CardArt'));
+// 미디어일본어의 움직이는 그림도 따로 받는다
+const MjArt = lazy(() => import('./mj/CardArt'));
 
 function go(hash: string) {
   window.location.hash = hash;
@@ -73,7 +78,10 @@ function SubjectCard({ id, chip, title, home, homeLabel, text, next, nextHref, a
   );
 }
 
-/** 과목 고르기(#/): 과목 카드. Verilog와 데이터 구조는 진행도와 "이어서 하기", 운동과 건강은 퀴즈로 가는 단추 하나. (최종계획서 17.2) */
+/**
+ * 과목 고르기(#/): 과목 카드. Verilog, 데이터 구조, 미디어일본어는 진행도와 "이어서 하기", 운동과 건강은 퀴즈로 가는 단추 하나.
+ * (최종계획서 17.2, 19.3)
+ */
 export function Subjects() {
   const last = useProgress((p) => p.last);
   const done = useProgress((p) => p.done);
@@ -83,7 +91,7 @@ export function Subjects() {
   const saved = useProgress((p) => p.subject);
   // v1.5까지의 저장에는 과목이 없다. 스테이지를 연 적이 있으면 Verilog다
   const recent = saved ?? (last ? 'verilog' : dsLast ? 'ds' : null);
-  const emphasis = (subject: 'verilog' | 'ds') => (recent === null ? 'first' : recent === subject ? 'main' : 'other');
+  const emphasis = (subject: 'verilog' | 'ds' | 'mj') => (recent === null ? 'first' : recent === subject ? 'main' : 'other');
 
   const v = pickNext(last, done, peeked);
   const vZone = zoneById(v.stage.zone);
@@ -94,6 +102,14 @@ export function Subjects() {
   const lecture = unit ? lectureOf(unit) : undefined;
   const dCount = subjectCount(LECTURES, dsDone);
   const readyLectures = LECTURES.filter((l) => l.units.length > 0).length;
+
+  // 미디어일본어의 진행은 따로 저장한다(최종계획서 19.2). 여기서는 목록(index.json)만 읽는다
+  const mjQ = useMj((m) => m.q);
+  const mjStars = useMj((m) => m.stars);
+  const mjLast = useMj((m) => m.last);
+  const m = pickMjResume(MJ_INDEX, mjStars, mjLast);
+  const mPart = m.lecture?.parts.find((p) => p.id === m.part);
+  const mCount = mjCount(MJ_LECTURES, mjQ);
 
   return (
     <div className={s.page}>
@@ -159,6 +175,26 @@ export function Subjects() {
                 <path d="M60 70 28 40a17 17 0 0 1 32-14 17 17 0 0 1 32 14Z" />
                 <path d="M8 44h30l8-14 12 26 8-12h46" style={{ stroke: 'var(--text)' }} />
               </svg>
+            }
+          />
+          <SubjectCard
+            id="mj"
+            chip={`MEDIA JAPANESE · ${MJ_RANGE}`}
+            title={MJ_INDEX.subject}
+            home="#/mj"
+            homeLabel="강의 목록"
+            text="전후 일본의 사회와 문화를 사진과 연표로 훑고, 퀴즈·낱말 카드·짝 맞추기로 굳혀요. 맞히면 폭죽이 터져요."
+            next={m.lecture && mPart ? `${m.firstVisit ? '처음' : m.allDone ? '다시 풀기' : '이어서'}: ${m.lecture.no}강 · ${mPart.title}` : '강의를 준비하고 있어요.'}
+            nextHref={m.part ? `#/mj/quiz/${m.part}` : '#/mj'}
+            action={m.firstVisit ? '시작하기' : m.allDone ? '다시 풀기' : '이어서 하기'}
+            progress={{ value: mCount.done, max: mCount.total }}
+            emphasis={emphasis('mj')}
+            art={
+              <LoadBoundary fallback={null}>
+                <Suspense fallback={null}>
+                  <MjArt />
+                </Suspense>
+              </LoadBoundary>
             }
           />
         </ul>

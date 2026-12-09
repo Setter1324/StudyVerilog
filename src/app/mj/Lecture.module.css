@@ -1,0 +1,488 @@
+/* 강의 하나: 정리, 사진, 연표, 낱말, 서술형. 읽기 좋은 한 줄(820px) */
+.page {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--mj-soft) 0, var(--bg) 420px);
+}
+
+.main {
+  display: grid;
+  gap: 18px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 4px max(clamp(16px, 4vw, 40px), env(safe-area-inset-right)) max(var(--space-section), env(safe-area-inset-bottom)) max(clamp(16px, 4vw, 40px), env(safe-area-inset-left));
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: var(--icon-button);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.back:focus-visible {
+  outline: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--focus-ring);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.headText {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.headArt {
+  display: none;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.topics {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  justify-self: stretch;
+}
+
+.starCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cover {
+  --photo-h: min(40dvh, 380px);
+}
+
+.quick {
+  display: grid;
+  gap: 10px;
+}
+
+.part {
+  scroll-margin-top: 12px;
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+}
+
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.partNo {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-soft);
+  color: var(--mj);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.partNote {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(19px, 2.6vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.notes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.notes li::before {
+  position: absolute;
+  top: 0.72em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--mj);
+  content: '';
+}
+
+.notes b,
+.what b {
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--mj-gold), transparent 55%) 0);
+  font-weight: 800;
+}
+
+/* 연표: 왼쪽에 세로 줄, 줄 위에 점 */
+.timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 0 6px;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 14px 20px;
+  border-left: 2px solid color-mix(in srgb, var(--mj), transparent 70%);
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li::before {
+  position: absolute;
+  top: 6px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--mj);
+  content: '';
+}
+
+.when {
+  color: var(--mj);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.what {
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.partGo {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  justify-self: stretch;
+}
+
+.partDone {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.terms {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terms li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.terms li:first-child {
+  border-top: 0;
+}
+
+.ja {
+  display: grid;
+  gap: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  /* 일본어 낱말은 글자 사이에서 줄을 바꾼다(본문은 keep-all) */
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.ja small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ko {
+  display: grid;
+  /* 덧붙인 말에 긴 일본어 대사가 있어도 칸이 넓어지지 않게 한다 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ko span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.essays {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+
+.essayPrompt {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.essays summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--icon-button);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.essays details p {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pager a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.pager a:hover {
+  border-color: var(--mj);
+}
+
+.pager a:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.pager small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pagerNext {
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .headArt {
+    display: block;
+  }
+
+  .quick {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .partGo {
+    justify-self: start;
+    min-width: 280px;
+  }
+}
+
+.part:focus {
+  outline: none;
+}
+
+/* 목차: 파트마다 한 줄. 누르면 그 파트로 내려간다 */
+.toc {
+  scroll-margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+}
+
+.toc:focus {
+  outline: none;
+}
+
+.tocTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.toc ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--icon-button);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toc button:hover {
+  background: var(--surface-soft);
+}
+
+.toc button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tocNo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-soft);
+  color: var(--mj);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tocName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tocMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.partLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.partLinks button {
+  min-height: var(--icon-button);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mj);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.partLinks button:last-child {
+  color: var(--muted);
+}
+
+.partLinks button:focus-visible {
+  outline: none;
+  border-radius: var(--radius-inner);
+  box-shadow: var(--focus-ring);
+}

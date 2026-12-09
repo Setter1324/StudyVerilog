@@ -1,0 +1,475 @@
+/* 미디어일본어의 움직이는 그림(Sticker.tsx). 색은 tokens.css의 변수만 쓰고, 움직임은 여기 @keyframes로만 만든다.
+   움직임을 줄인 환경(prefers-reduced-motion)에서는 tokens.css가 애니메이션을 곧바로 끝낸다.
+   그때 남는 것은 애니메이션이 없는 기본 모습이라서, 기본 모습이 그대로 완성된 그림이어야 한다.
+   그래서 엇갈림은 음수 animation-delay로만 주고 animation-fill-mode는 쓰지 않는다. */
+
+.sticker {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 여러 그림이 같이 쓰는 것 */
+
+/* 물결: 마루와 골이 40칸마다 되풀이되므로 40칸을 밀면 처음과 이어진다 */
+.slideRight {
+  animation: slide-right 3.2s linear infinite;
+}
+
+.slideLeft {
+  animation: slide-left 2.6s linear infinite;
+}
+
+@keyframes slide-right {
+  to {
+    transform: translateX(40px);
+  }
+}
+
+@keyframes slide-left {
+  to {
+    transform: translateX(-40px);
+  }
+}
+
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark 2.2s ease-in-out infinite;
+}
+
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 1. neko */
+
+.nekoPaw {
+  transform-origin: 78px 84px;
+  animation: neko-paw 2.4s ease-in-out infinite;
+}
+
+@keyframes neko-paw {
+  0%,
+  50%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  25%,
+  75% {
+    transform: rotate(7deg);
+  }
+}
+
+.nekoEye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: neko-blink 3.6s ease-in-out infinite;
+}
+
+@keyframes neko-blink {
+  0%,
+  41%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* 2. daruma */
+
+.daruma {
+  transform-origin: 60px 106px;
+  animation: daruma-wobble 3.2s ease-in-out infinite;
+}
+
+@keyframes daruma-wobble {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+/* 3. tv */
+
+.tvBar,
+.tvBarAlt {
+  animation: tv-flicker 2.4s ease-in-out infinite;
+}
+
+.tvBarAlt {
+  animation-delay: -1.2s;
+}
+
+@keyframes tv-flicker {
+  0%,
+  35%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  85% {
+    opacity: 0.38;
+  }
+}
+
+.tvAntenna {
+  transform-origin: 60px 37px;
+  animation: tv-antenna 3s ease-in-out infinite;
+}
+
+@keyframes tv-antenna {
+  0%,
+  68%,
+  100% {
+    transform: rotate(0deg);
+  }
+  73% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(4deg);
+  }
+  83% {
+    transform: rotate(-3deg);
+  }
+  88% {
+    transform: rotate(2deg);
+  }
+  93% {
+    transform: rotate(-1deg);
+  }
+}
+
+/* 4. wave */
+
+.waveSun {
+  animation: wave-sun 4s ease-in-out infinite;
+}
+
+@keyframes wave-sun {
+  0%,
+  100% {
+    transform: translateY(14px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+/* 5. cart: 바퀴 반지름이 8칸이라 9칸을 가면 64도쯤 돈다 */
+
+.cart {
+  animation: cart-roll 3s ease-in-out infinite;
+}
+
+@keyframes cart-roll {
+  0%,
+  100% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(9px);
+  }
+}
+
+.cartWheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cart-wheel 3s ease-in-out infinite;
+}
+
+@keyframes cart-wheel {
+  0%,
+  100% {
+    transform: rotate(-64deg);
+  }
+  50% {
+    transform: rotate(64deg);
+  }
+}
+
+/* 6. palm */
+
+.palmBig {
+  transform-origin: 41px 106px;
+  animation: palm-sway 3.4s ease-in-out infinite;
+}
+
+.palmSmall {
+  transform-origin: 20px 106px;
+  animation: palm-sway 2.8s ease-in-out -1s infinite;
+}
+
+@keyframes palm-sway {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.palmSun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: palm-sun 3s ease-in-out infinite;
+}
+
+@keyframes palm-sun {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.palmFlower {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: palm-flower 2.6s ease-in-out infinite;
+}
+
+@keyframes palm-flower {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/* 7. bubble: 방울마다 깊이(--b-from), 한 바퀴(--b-dur), 엇갈림(--b-delay)을 Sticker.tsx가 준다.
+   떠오르기, 커지다 터지기, 터진 자국 셋이 같은 시계로 돈다 */
+
+.bubbleRise,
+.bubbleBody,
+.bubblePop {
+  animation-duration: var(--b-dur);
+  animation-delay: var(--b-delay);
+  animation-iteration-count: infinite;
+}
+
+.bubbleRise {
+  animation-name: bubble-rise;
+  animation-timing-function: ease-out;
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(var(--b-from));
+  }
+  80%,
+  100% {
+    transform: translateY(-12px);
+  }
+}
+
+.bubbleBody {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: bubble-body;
+  animation-timing-function: linear;
+}
+
+@keyframes bubble-body {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  10% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.bubblePop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: bubble-pop;
+  animation-timing-function: ease-out;
+}
+
+@keyframes bubble-pop {
+  0%,
+  77% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  81% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+.bubbleYen {
+  font-weight: 800;
+}
+
+/* 8. grass */
+
+.grassDrift {
+  transform-origin: 60px 75px;
+  animation: grass-drift 4s ease-in-out infinite;
+}
+
+@keyframes grass-drift {
+  0%,
+  100% {
+    transform: translateX(-13px) rotate(-4deg);
+  }
+  50% {
+    transform: translateX(13px) rotate(4deg);
+  }
+}
+
+.grassBob {
+  animation: grass-bob 2s ease-in-out infinite;
+}
+
+@keyframes grass-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1.6px);
+  }
+}
+
+.grassRipple,
+.grassRippleLate {
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: grass-ripple 2.6s ease-out infinite;
+}
+
+.grassRippleLate {
+  animation-delay: -1.3s;
+}
+
+@keyframes grass-ripple {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* 9. heisei: 붓글씨에 가까운 명조 글꼴 */
+
+.heisei {
+  transform-origin: 60px 126px;
+  animation: heisei-tilt 3.6s ease-in-out infinite;
+}
+
+@keyframes heisei-tilt {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-4.5deg);
+  }
+}
+
+.heiseiText {
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+/* 10. hanabi: 불꽃 셋이 1.2초 간격으로 차례로 터진다. 기본 모습은 활짝 핀 불꽃이다 */
+
+.hanabiBurst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hanabi-burst 3.6s ease-out infinite;
+}
+
+@keyframes hanabi-burst {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(0) scale(0.05);
+  }
+  12% {
+    opacity: 1;
+  }
+  32% {
+    transform: translateY(0) scale(1);
+  }
+  46% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.04);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translateY(5px) scale(1.1);
+  }
+}
+
+.hanabiTrail {
+  opacity: 0;
+  animation: hanabi-trail 3.6s ease-out infinite;
+}
+
+@keyframes hanabi-trail {
+  0% {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+  2% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  12%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}

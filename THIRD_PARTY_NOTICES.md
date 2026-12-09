@@ -17,3 +17,7 @@
 글꼴은 OFL의 예약 글꼴 이름(Reserved Font Name) 때문에 직접 서브셋하지 않는다.
 
 효과음은 Web Audio로 코드에서 만든다(`src/audio/sfx.ts`). 배경음을 넣으면 파일, 출처, 라이선스를 이 표에 적는다(`content/audio.json`, `public/audio/`).
+
+## 미디어일본어의 사진
+
+미디어일본어(`#/mj`)에는 Wikimedia Commons에서 퍼블릭 도메인이나 CC0로 표시된 사진 38장을 긴 변 960px 이하의 WebP로 줄여 실었다(`content/mj/photos/`). 사진마다 만든 이, 라이선스, 원본 쪽 주소는 `content/mj/photos.json`과 사이트의 [사진 출처](https://setter1324.github.io/StudyVerilog/#/mj/photos) 화면에 있다(목록을 두 곳에 적으면 어긋나므로 이 파일에는 다시 적지 않는다). 움직이는 그림(스티커) 10개와 축하 효과는 이 사이트가 코드로 직접 그렸다(`src/app/mj/Sticker.tsx`, `src/fx/`).
