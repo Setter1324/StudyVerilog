@@ -58,6 +58,15 @@ async function answer(page, right = true) {
   return key;
 }
 
+/** 배우며 풀기: 읽기 카드가 나와 있으면 "읽었어요, 문제 풀기"를 누른다. 읽기 카드였으면 true */
+async function readIfShown(page) {
+  await page.locator('[data-learn-read], [data-quiz-key]').first().waitFor();
+  if (!(await page.locator('[data-learn-read]').count())) return false;
+  await page.click('[data-learn-next]');
+  await page.locator('[data-quiz-key]').waitFor();
+  return true;
+}
+
 /** 다음 문제로. 답한 바로 뒤에는 단추가 잠깐 눌리지 않아서(두 번 눌림 막기), 넘어갈 때까지 다시 누른다 */
 async function next(page) {
   for (let tries = 0; ; tries++) {
@@ -126,11 +135,12 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('kws
     if ((await overflow(page)) > 1) throw new Error('첫 화면: 폭 390px에서 가로 스크롤이 있다');
     await page.screenshot({ path: 'shots/mj-home-390.png', fullPage: true });
 
-    // 1) "시작하기"로 첫 파트를 모두 맞힌다
+    // 1) "시작하기"로 첫 파트를 정리를 읽으며(배우며 풀기) 모두 맞힌다
     await page.click('[data-mj-resume]');
-    await page.locator('[data-quiz-key]').waitFor();
-    if (!page.url().endsWith(`#/mj/quiz/${part.id}`)) throw new Error(`시작하기가 ${part.id}로 가지 않았다: ${page.url()}`);
+    if (!(await readIfShown(page))) throw new Error('시작하기: 첫 문제 앞에 읽기 카드가 없다');
+    if (!page.url().endsWith(`#/mj/learn/${part.id}`)) throw new Error(`시작하기가 ${part.id}의 배우며 풀기로 가지 않았다: ${page.url()}`);
     for (let i = 0; i < part.quiz.length; i++) {
+      if (i > 0) await readIfShown(page);
       await answer(page);
       if (i === 0) {
         // 폭죽: 왼쪽·오른쪽·아래에서 터지고 위에서 내린다. 판에 무언가 그려져야 한다

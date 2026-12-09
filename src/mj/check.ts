@@ -69,6 +69,10 @@ export function checkLecture(l: MjLecture, photos: string[]): string[] {
       ruby(q.why, at);
       if (q.hint) ruby(q.hint, at);
       if (q.show) out.push(`${at}: 이 과목은 show(도식)를 쓰지 않는다`);
+      // 시험은 연도나 수치를 묻지 않는다(주찬, 2026-12-10). 정리와 연표에는 적어도 된다
+      if (q.kind === 'number') out.push(`${at}: 이 과목의 퀴즈는 연도·수치를 묻지 않는다(number를 쓰지 않는다)`);
+      const right = q.kind === 'choice' ? [q.choices[q.answer] ?? ''] : q.kind === 'text' ? q.answer : [];
+      if (right.some((a) => /(1[6-9]|20)\d\d년/.test(a))) out.push(`${at}: 정답이 연도다(이 과목의 퀴즈는 연도를 묻지 않는다)`);
       const units = (p.notes?.length ?? 0) + (p.timeline?.length ?? 0);
       if (q.note !== undefined && !(Number.isInteger(q.note) && q.note >= 0 && q.note < units)) out.push(`${at}: note ${q.note}는 0부터 ${units - 1}까지여야 한다`);
       if (q.kind === 'choice' && q.choices.some((c) => /[{}]|\*\*/.test(c))) out.push(`${at}: 보기에는 꾸밈을 쓸 수 없다`);

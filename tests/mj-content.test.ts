@@ -91,6 +91,15 @@ describe('미디어일본어 콘텐츠(content/mj)', () => {
     expect(checkLecture(lecture, photoIds)).toEqual([]);
   });
 
+  it('퀴즈는 연도·수치를 묻지 않는다', () => {
+    const base = LECTURES[0]!;
+    const part = base.parts[0]!;
+    const year = { kind: 'choice' as const, prompt: '언제?', choices: ['1972년', '1973년', '1974년', '1975년'], answer: 0, why: '이유' };
+    const errs = checkLecture({ ...base, parts: [{ ...part, quiz: [...part.quiz, { kind: 'number', prompt: '몇 년?', answer: 1972, why: '이유' }, year] }, ...base.parts.slice(1)] }, photoIds);
+    expect(errs.some((e) => e.includes('number를 쓰지 않는다'))).toBe(true);
+    expect(errs.some((e) => e.includes('정답이 연도다'))).toBe(true);
+  });
+
   it('목록(index.json)이 강의 파일과 같다', () => {
     expect(checkMjIndex(INDEX, LECTURES)).toEqual([]);
     expect(INDEX.lectures).toEqual(LECTURES.map(metaOf));

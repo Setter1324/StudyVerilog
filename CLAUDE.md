@@ -11,7 +11,7 @@
 - 데이터 구조 과목(계획서 17장)의 단원은 `content/ds/`의 JSON으로만 더한다. 형식은 `src/ds/types.ts`이고 PC 세션이 정한다. 화면은 단계 그림을 그리기만 하고 자료구조별 코드를 쓰지 않는다.
 - 2부(코드) 단원의 채점은 브라우저 안의 Clang(`src/cxx/`)이 돌린 출력으로 한다. 단원 JSON에는 `solution`과 `expect`(정답 예시의 출력)를 두고, CI(`cxx` 작업)가 정답 예시는 통과, 빈칸을 비운 코드는 실패하는지 본다. 예외(`throw`)는 쓸 수 없다(계획서 17.5).
 - 운동과 건강(계획서 18장)의 문제는 `content/health/quiz.json`으로만 더한다. 형식과 화면은 데이터 구조의 퀴즈(`DsQuiz`, `src/app/ds/Quiz.tsx`)를 그대로 쓴다.
-- 미디어일본어(계획서 19장)의 강의는 `content/mj/lectures/`의 JSON으로만 더한다. 형식은 `src/mj/types.ts`이고 퀴즈는 `DsQuiz`에 `photo`만 더한 것이다. 강의를 더하거나 문제·낱말 수를 바꾸면 `node content/mj/make-index.mjs`로 목록(`index.json`)을 다시 만든다. 화면에 강의별 분기 코드를 쓰지 않는다. 저장된 기록이 문제를 `파트 id:순서`로 부르므로 새 문제는 파트의 끝에 더한다(19.2).
+- 미디어일본어(계획서 19장)의 강의는 `content/mj/lectures/`의 JSON으로만 더한다. 형식은 `src/mj/types.ts`이고 퀴즈는 `DsQuiz`에 `photo`만 더한 것이다. 강의를 더하거나 문제·낱말 수를 바꾸면 `node content/mj/make-index.mjs`로 목록(`index.json`)을 다시 만든다. 화면에 강의별 분기 코드를 쓰지 않는다. 저장된 기록이 문제를 `파트 id:순서`로 부르므로 새 문제는 파트의 끝에 더한다(19.2). 퀴즈는 연도·날짜·수치를 묻지 않고 내용을 묻는다(19.9, 검사가 막는다).
 - 미디어일본어의 사진은 Wikimedia Commons의 퍼블릭 도메인·CC0만 싣고 `content/mj/photos.json`에 출처를 적는다. 다른 곳의 그림, GIF, 영화 장면은 싣지 않는다(계획서 15.1, 19.5).
 - 축하 효과(폭죽, 종이 꽃가루)는 `src/fx/party.ts`가 계산하고 `PartyLayer` 하나가 그린다. 화면은 `fireParty()`만 부른다. "움직임 줄이기"에서는 그리지 않는다(계획서 19.4).
 - 채점은 결과(신호 값, 로그)로 한다. 같은 동작을 하는 다른 코드도 정답이다.
