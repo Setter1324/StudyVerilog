@@ -240,7 +240,7 @@ export function Home() {
               </li>
             </ul>
             {resume.part && resume.lecture && resumePart && (
-              <Button className={s.resume} onClick={() => go(`#/mj/quiz/${resume.part}`)} data-mj-resume>
+              <Button className={s.resume} onClick={() => go(`#/mj/learn/${resume.part}`)} data-mj-resume>
                 <span className={s.resumeLabel}>{resume.firstVisit ? '시작하기' : resume.allDone ? '별 더 모으기' : '이어서 풀기'}</span>
                 <span className={s.resumeWhere}>
                   {resume.lecture.no}강 · {resumePart.title}

@@ -51,7 +51,7 @@ const fresh = (session: Session): Run => ({
   missed: [],
   combo: 0,
   best: 0,
-  before: session.mode === 'part' ? (useMj.getState().stars[session.scope] ?? 0) : 0,
+  before: useMj.getState().stars[starPart(session) ?? ''] ?? 0,
   at: 0,
   reading: Boolean(session.items[0]?.lesson),
   points: 0,
@@ -63,6 +63,10 @@ const unitOf = (scope: string): string | null => {
   const id = scope.replace(/^learn:/, '');
   return /^m\d\d/.test(id) ? id : null;
 };
+
+/** 별을 주는 한 번 풀기(파트 퀴즈, 파트 하나의 배우며 풀기)면 그 파트 id */
+const starPart = (session: Session): string | null =>
+  session.mode === 'part' ? session.scope : session.mode === 'learn' && /^learn:m\d\d-\d+$/.test(session.scope) ? unitOf(session.scope) : null;
 
 /** 답을 낸 뒤 이만큼(ms)은 "다음"을 받지 않는다. 보기를 두 번 눌렀을 때 설명을 건너뛰지 않게 한다 */
 const HOLD = 350;
@@ -143,8 +147,8 @@ export function Play({ scope }: { scope: string }) {
       // 끝났다: 별과 기록을 적고 크게 축하한다
       const { mode } = run.session;
       // 배우며 풀기도 파트 하나를 적힌 순서대로 끝까지 풀었으면 별을 준다
-      const learnPart = mode === 'learn' && /^learn:m\d\d-\d+$/.test(run.session.scope);
-      if (mode === 'part' || learnPart) useMj.getState().finishPart(unitOf(run.session.scope) ?? run.session.scope, starsFor(run.first, total));
+      const starred = starPart(run.session);
+      if (starred) useMj.getState().finishPart(starred, starsFor(run.first, total));
       if (mode === 'exam') useMj.getState().finishExam(run.first, total);
       if (run.first / total >= 0.7) {
         sfx.fanfare();
@@ -366,7 +370,7 @@ function Result({ run, back, onRetry, onAgain }: ResultProps) {
       <main className={s.result} data-quiz-done>
         <Sticker name={perfect ? 'hanabi' : good ? 'neko' : 'daruma'} size={148} eyes={perfect ? 2 : 1} />
         <h1 className={s.h1}>{title}</h1>
-        {session.mode === 'part' && (
+        {starPart(session) && (
           <p className={s.starRow}>
             <Stars count={stars} size={44} pop />
             {stars > run.before && run.before > 0 && <span className={s.record}>새 기록</span>}

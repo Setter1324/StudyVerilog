@@ -50,6 +50,9 @@ export function Question({ q, shown, onAnswer }: Props) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [hint, setHint] = useState(false);
+  // 순서 문제의 힌트: 조각 하나의 바른 자리를 무작위로 알려 준다(힌트를 누를 때 정한다)
+  const [spot, setSpot] = useState<number | null>(null);
+  const orderHint = q.kind === 'order' && q.answer.length > 1;
   const done = shown !== null;
 
   const submit = (e: FormEvent) => {
@@ -164,13 +167,26 @@ export function Question({ q, shown, onAnswer }: Props) {
 
       {!done && (
         <div className={s.helpers}>
-          {q.hint &&
+          {(q.hint || orderHint) &&
             (hint ? (
-              <p className={s.hint} role="note">
-                <b>힌트</b> <Rich text={q.hint} />
+              <p className={s.hint} role="note" data-quiz-hint>
+                <b>힌트</b>{' '}
+                {q.kind === 'order' && spot !== null && (
+                  <>
+                    {spot + 1}번째 조각은 「<Plain text={q.answer[spot] ?? ''} />」예요.{' '}
+                  </>
+                )}
+                {q.hint && <Rich text={q.hint} />}
               </p>
             ) : (
-              <button type="button" className={s.link} onClick={() => setHint(true)}>
+              <button
+                type="button"
+                className={s.link}
+                onClick={() => {
+                  if (orderHint) setSpot(Math.floor(Math.random() * q.answer.length));
+                  setHint(true);
+                }}
+              >
                 힌트 보기
               </button>
             ))}
