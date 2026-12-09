@@ -1,0 +1,107 @@
+.page {
+  min-height: 100dvh;
+}
+
+.main {
+  display: grid;
+  gap: 14px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 4px max(clamp(16px, 4vw, 56px), env(safe-area-inset-right)) max(var(--space-section), env(safe-area-inset-bottom)) max(clamp(16px, 4vw, 56px), env(safe-area-inset-left));
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: var(--icon-button);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.back:focus-visible {
+  outline: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--focus-ring);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.lede,
+.note {
+  margin: 0;
+  max-width: 46em;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.note {
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.grid a {
+  display: block;
+  border-radius: var(--radius-inner);
+}
+
+.grid a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 출처 목록에서는 사진을 자르지 않고 통째로 보여 준다(세로 사진도 다 보인다) */
+.grid img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
+  object-fit: contain;
+}
+
+.caption {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

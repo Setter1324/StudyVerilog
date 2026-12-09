@@ -15,6 +15,8 @@ const Unit = lazy(() => import('./ds/Unit').then((m) => ({ default: m.Unit })));
 /** 2부(코드) 단원. 컴파일러는 실행을 누를 때 받는다 (최종계획서 17.5) */
 const Code = lazy(() => import('./ds/Code').then((m) => ({ default: m.Code })));
 const Health = lazy(() => import('./health/Health').then((m) => ({ default: m.Health })));
+/** 미디어일본어. 화면과 강의 본문, 사진 주소가 한 묶음이다 (최종계획서 19.2) */
+const Mj = lazy(() => import('./mj/Mj').then((m) => ({ default: m.Mj })));
 const UiGallery = lazy(() => import('./UiGallery').then((m) => ({ default: m.UiGallery })));
 
 /** 화면 코드를 받는 동안과 받지 못했을 때: 상단 바는 먼저 보인다 */
@@ -55,7 +57,7 @@ export function App() {
   const route = parseHash(useSyncExternalStore(subscribe, getHash));
 
   // 단원에서 다음 단원으로 갈 때도 맨 위에서 시작한다
-  const page = route.name === 'dsUnit' ? `dsUnit/${route.id}` : route.name;
+  const page = route.name === 'dsUnit' ? `dsUnit/${route.id}` : route.name === 'mj' ? `mj/${JSON.stringify(route.view)}` : route.name;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
@@ -81,6 +83,12 @@ export function App() {
       return (
         <Lazy key="health" current="health">
           <Health />
+        </Lazy>
+      );
+    case 'mj':
+      return (
+        <Lazy key="mj" current="mj">
+          <Mj view={route.view} fx={route.fx} />
         </Lazy>
       );
     case 'stages':

@@ -106,6 +106,31 @@
   --ds-on-tag: #ffffff;
   --ds-mem-extra: #ffb21f; /* 메모리 막대에서 연산 중에 더 쓰는 칸 */
 
+  /* 미디어일본어 (19장). 축하(폭죽, 종이 꽃가루, 꽃잎)의 색. 밝은 테마와 다크에서 같은 값을 쓴다 */
+  --party-1: #ff4fd8;
+  --party-2: #ffb21f;
+  --party-3: #2997ff;
+  --party-4: #30d158;
+  --party-5: #b26dff;
+  --party-6: #ff6b4a;
+  --party-petal: #ffb7c5;
+  /* 미디어일본어의 움직이는 그림(src/app/mj/Sticker.tsx)과 과목 색. 그림 색은 테마와 상관없이 같은 값을 쓴다 */
+  --mj: #c8323c; /* 과목 색(주홍). 흰 글자 대비 5.3:1 */
+  --mj-soft: #fdecea;
+  --mj-red: #d7373f;
+  --mj-red-dark: #a3222b;
+  --mj-ink: #2a2a33;
+  --mj-paper: #fffaf0;
+  --mj-gold: #f2b63a;
+  --mj-sea: #3aa6d8;
+  --mj-sea-deep: #1f6fa8;
+  --mj-sand: #f1dfb4;
+  --mj-leaf: #3f9a5a;
+  --mj-coal: #3b3f4a;
+  --mj-skin: #f3c9a5;
+  --mj-sky: #cfe9ff;
+  --mj-sun: #ff8a3c;
+
   /* 주 버튼 글자. 다크에서는 대비 때문에 어두운 글자 (7.1) */
   --on-accent: #ffffff;
   --on-zone: #ffffff;
@@ -165,6 +190,8 @@
   --ds-on-tag: #1d1d1f;
   --locked-bg: rgba(255, 255, 255, 0.06);
   --scrim: rgba(0, 0, 0, 0.56);
+  --mj: #ff6b6b;
+  --mj-soft: rgba(255, 107, 107, 0.16);
 }
 
 *,

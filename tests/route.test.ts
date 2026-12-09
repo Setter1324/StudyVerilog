@@ -73,4 +73,42 @@ describe('parseHash', () => {
     expect(parseHash('#/play')).toEqual({ name: 'notFound' });
     expect(parseHash('#/nope')).toEqual({ name: 'notFound' });
   });
+
+  it('#/mj 는 미디어일본어 첫 화면이다', () => {
+    expect(parseHash('#/mj')).toEqual({ name: 'mj', view: { page: 'home' } });
+    expect(parseHash('#/mj/')).toEqual({ name: 'mj', view: { page: 'home' } });
+    expect(parseHash('#/mj/photos')).toEqual({ name: 'mj', view: { page: 'photos' } });
+  });
+
+  it('#/mj/<강의 id> 는 강의다', () => {
+    expect(parseHash('#/mj/m13')).toEqual({ name: 'mj', view: { page: 'lecture', id: 'm13' } });
+    expect(parseHash('#/mj/m23/')).toEqual({ name: 'mj', view: { page: 'lecture', id: 'm23' } });
+    expect(parseHash('#/mj/m1')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/mj/x13')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/mj/m13/extra')).toEqual({ name: 'notFound' });
+  });
+
+  it('#/mj/quiz/<범위> 는 퀴즈다', () => {
+    expect(parseHash('#/mj/quiz/m13-1')).toEqual({ name: 'mj', view: { page: 'quiz', scope: 'm13-1' } });
+    expect(parseHash('#/mj/quiz/m13')).toEqual({ name: 'mj', view: { page: 'quiz', scope: 'm13' } });
+    for (const scope of ['mix', 'exam', 'review']) expect(parseHash(`#/mj/quiz/${scope}`)).toEqual({ name: 'mj', view: { page: 'quiz', scope } });
+    expect(parseHash('#/mj/quiz')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/mj/quiz/all')).toEqual({ name: 'notFound' });
+    expect(parseHash('#/mj/quiz/m13-1-2')).toEqual({ name: 'notFound' });
+  });
+
+  it('낱말 카드와 짝 맞추기는 강의를 고를 수 있다', () => {
+    expect(parseHash('#/mj/cards')).toEqual({ name: 'mj', view: { page: 'cards' } });
+    expect(parseHash('#/mj/cards/m14')).toEqual({ name: 'mj', view: { page: 'cards', lecture: 'm14' } });
+    expect(parseHash('#/mj/match')).toEqual({ name: 'mj', view: { page: 'match' } });
+    expect(parseHash('#/mj/match/m19')).toEqual({ name: 'mj', view: { page: 'match', lecture: 'm19' } });
+    expect(parseHash('#/mj/cards/mix')).toEqual({ name: 'notFound' });
+  });
+
+  it('?fx=는 축하 효과의 위치(개발용)다', () => {
+    expect(parseHash('#/mj/quiz/m13-1?fx=900')).toEqual({ name: 'mj', view: { page: 'quiz', scope: 'm13-1' }, fx: 900 });
+    expect(parseHash('#/mj?fx=0')).toEqual({ name: 'mj', view: { page: 'home' }, fx: 0 });
+    expect(parseHash('#/mj?fx=abc')).toEqual({ name: 'mj', view: { page: 'home' } });
+    expect(parseHash('#/health?fx=900')).toEqual({ name: 'health' });
+  });
 });

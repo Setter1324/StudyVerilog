@@ -4,7 +4,7 @@ import { useProgress } from '../state/progress';
 import { IconButton } from '../ui';
 import s from './TopBar.module.css';
 
-type Subject = 'verilog' | 'ds' | 'health';
+type Subject = 'verilog' | 'ds' | 'health' | 'mj';
 
 /** 과목마다 메뉴가 다르다. 자유 Verilog와 도감은 Verilog 과목 안에서만 보인다 (최종계획서 17.2) */
 const SUBJECTS: Record<Subject, { label: string; nav: { href: string; label: string; name: string }[] }> = {
@@ -25,12 +25,21 @@ const SUBJECTS: Record<Subject, { label: string; nav: { href: string; label: str
     label: '운동과 건강',
     nav: [{ href: '#/health', label: '퀴즈', name: 'health' }],
   },
+  mj: {
+    label: '미디어일본어',
+    nav: [
+      { href: '#/mj', label: '강의 목록', name: 'mj' },
+      { href: '#/mj/cards', label: '낱말 카드', name: 'mjCards' },
+      { href: '#/mj/quiz/review', label: '오답 노트', name: 'mjReview' },
+    ],
+  },
 };
 
 /** 화면 이름 → 과목. 과목 고르기(subjects)에는 과목이 없다 */
 function subjectOf(current: string): Subject | null {
   if (current === 'subjects') return null;
   if (current === 'health') return 'health';
+  if (current.startsWith('mj')) return 'mj';
   return current === 'ds' || current === 'dsUnit' ? 'ds' : 'verilog';
 }
 
@@ -47,7 +56,8 @@ export function CubeLogo({ size = 28 }: { size?: number }) {
 
 /**
  * 상단 바: 로고, 지금 과목(누르면 과목 고르기), 그 과목의 메뉴, 소리·테마. (최종계획서 5.1, 17.2)
- * @param current 지금 화면. subjects(과목 고르기) · home·stages·free·guide·play(Verilog) · ds·dsUnit(데이터 구조) · health(운동과 건강)
+ * @param current 지금 화면. subjects(과목 고르기) · home·stages·free·guide·play(Verilog) · ds·dsUnit(데이터 구조) · health(운동과 건강) ·
+ *   mj·mjLecture·mjPhotos(미디어일본어. 퀴즈, 낱말 카드, 짝 맞추기는 자기 머리를 쓴다)
  */
 export function TopBar({ current }: { current: string }) {
   const sound = useProgress((p) => p.sound);
@@ -93,8 +103,8 @@ export function TopBar({ current }: { current: string }) {
             {resume.no} 이어서
           </a>
         )}
-        {/* 소리는 Verilog 월드의 효과음뿐이라 Verilog 과목에서만 보인다 */}
-        {subject === 'verilog' && (
+        {/* 소리는 Verilog 월드의 효과음과 미디어일본어의 축하 소리뿐이라 두 과목에서만 보인다 */}
+        {(subject === 'verilog' || subject === 'mj') && (
           <IconButton label={sound ? '소리 끄기' : '소리 켜기'} pressed={sound} onClick={() => setSound(!sound)}>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 8h3l4-3v10l-4-3H3Z" fill="currentColor" />

@@ -1,4 +1,20 @@
 // 해시 라우팅: GitHub Pages와 COM's 하위 경로 어디서나 새로고침이 깨지지 않는다. (최종계획서 4장, 17.2)
+
+/** 미디어일본어 안의 화면(최종계획서 19.3) */
+export type MjView =
+  /** 첫 화면(#/mj): 진행도, 푸는 방법, 강의 목록 */
+  | { page: 'home' }
+  /** 강의(#/mj/m13): 정리, 사진, 연표, 낱말, 서술형 */
+  | { page: 'lecture'; id: string }
+  /** 퀴즈(#/mj/quiz/m13-1). scope: 파트 id, 강의 id, mix(무작위), exam(모의고사), review(오답 노트) */
+  | { page: 'quiz'; scope: string }
+  /** 낱말 카드(#/mj/cards, #/mj/cards/m13) */
+  | { page: 'cards'; lecture?: string }
+  /** 짝 맞추기(#/mj/match, #/mj/match/m13) */
+  | { page: 'match'; lecture?: string }
+  /** 사진 출처(#/mj/photos) */
+  | { page: 'photos' };
+
 export type Route =
   /** 과목 고르기(#/) */
   | { name: 'subjects' }
@@ -17,6 +33,8 @@ export type Route =
   | { name: 'dsUnit'; id: string; step?: number }
   /** 운동과 건강 퀴즈(#/health) */
   | { name: 'health' }
+  /** 미디어일본어(#/mj …). fx: 개발용. 축하 효과의 그 위치(ms)를 그리고 멈춘다(#/mj/quiz/m13-1?fx=900) */
+  | { name: 'mj'; view: MjView; fx?: number }
   | { name: 'ui' }
   | { name: 'notFound' };
 
@@ -24,6 +42,22 @@ export type Route =
 function queryNumber(query: string, key: string, pattern: string): number | undefined {
   const v = new RegExp(`(?:^|&)${key}=(${pattern})(?:&|$)`).exec(query)?.[1];
   return v === undefined ? undefined : Number(v);
+}
+
+/** #/mj 아래의 주소. 모르는 모양이면 undefined */
+function parseMj(path: string): MjView | undefined {
+  if (path === 'mj') return { page: 'home' };
+  if (path === 'mj/photos') return { page: 'photos' };
+  const lecture = /^mj\/(m\d\d)$/.exec(path);
+  if (lecture?.[1]) return { page: 'lecture', id: lecture[1] };
+  const quiz = /^mj\/quiz\/(m\d\d(?:-\d+)?|mix|exam|review)$/.exec(path);
+  if (quiz?.[1]) return { page: 'quiz', scope: quiz[1] };
+  const game = /^mj\/(cards|match)(?:\/(m\d\d))?$/.exec(path);
+  if (game?.[1]) {
+    const page = game[1] === 'cards' ? 'cards' : 'match';
+    return game[2] ? { page, lecture: game[2] } : { page };
+  }
+  return undefined;
 }
 
 export function parseHash(hash: string): Route {
@@ -37,6 +71,11 @@ export function parseHash(hash: string): Route {
   if (path === 'ds') return { name: 'ds' };
   if (path === 'health') return { name: 'health' };
   if (path === 'ui') return { name: 'ui' }; // 컴포넌트 보기 (개발용, 메뉴에 없다)
+  const mj = parseMj(path);
+  if (mj) {
+    const fx = queryNumber(query, 'fx', '\\d+');
+    return fx === undefined ? { name: 'mj', view: mj } : { name: 'mj', view: mj, fx };
+  }
   const zone = /^stages\/(\d+)$/.exec(path);
   if (zone?.[1]) return { name: 'stages', zone: Number(zone[1]) };
   const play = /^play\/([A-Za-z0-9_-]+)$/.exec(path);

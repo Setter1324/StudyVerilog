@@ -1,0 +1,367 @@
+/* 퀴즈 풀기. 한 손으로 쓰는 휴대폰을 먼저 보고, 아이패드에서는 가운데 한 줄(760px)로 둔다 */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--mj-soft) 0, var(--bg) 280px);
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+}
+
+.track {
+  flex: 1;
+  height: 14px;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mj), var(--mj-sun));
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.count {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.barTitle {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.from {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card {
+  padding: clamp(16px, 3.4vw, 28px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-hero);
+  animation: cardIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cardOk {
+  border-color: var(--success);
+}
+
+.cardNo {
+  border-color: var(--danger);
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 답을 낸 뒤 아래에서 올라오는 판: 맞았는지, 정답, 이유, 다음 단추. 엄지가 닿는 자리다 */
+.feedback {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  border-top: 2px solid var(--hairline);
+  background: var(--surface);
+  animation: slideUp 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.feedbackIn {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+/* 판의 위쪽 모서리에 반쯤 걸터앉은 움직이는 그림. 글을 가리지 않게 맞음·틀림 줄의 오른쪽을 비워 둔다 */
+.react {
+  position: absolute;
+  top: -38px;
+  right: max(16px, env(safe-area-inset-right));
+  display: block;
+  line-height: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hero);
+  animation: bump 420ms cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+.ok {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success), var(--surface) 90%);
+}
+
+.no {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger), var(--surface) 92%);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding-right: 84px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ok .verdict {
+  color: var(--success);
+}
+
+.no .verdict {
+  color: var(--danger);
+}
+
+.streak {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-sun);
+  color: var(--mj-ink);
+  font-size: 13px;
+  font-weight: 800;
+  animation: bump 420ms cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.answer,
+.why {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.answerLabel {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.why {
+  /* 설명이 길어도 "다음" 단추가 화면 밖으로 밀려나지 않게 한다 */
+  max-height: 30dvh;
+  overflow-y: auto;
+  color: var(--text);
+}
+
+/* 끝난 화면과 빈 화면 */
+.center,
+.result {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  text-align: center;
+}
+
+.h1 {
+  margin: 4px 0 0;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+}
+
+.textLink {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.starRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.record {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--mj-gold);
+  color: var(--mj-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.score {
+  margin: 0;
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score b {
+  color: var(--mj);
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.scoreLabel {
+  margin-left: 8px;
+  font-size: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  justify-self: stretch;
+  margin: 4px 0;
+}
+
+.stats > div {
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  justify-self: stretch;
+}
+
+.missed {
+  justify-self: stretch;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.missed ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missed li {
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+}
+
+.missedPrompt {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.missedAnswer {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
