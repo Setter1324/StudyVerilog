@@ -1,5 +1,6 @@
 // 미디어일본어의 화면들이 함께 쓰는 작은 조각: 글(후리가나), 사진, 별, 풀이 화면의 머리. (최종계획서 19.3)
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { speakJa, useCanSpeak } from '../../audio/speak';
 import { groupMj, jaPieces } from '../../mj/text';
 import { photoById } from '../../state/mjContent';
 import { useProgress } from '../../state/progress';
@@ -115,6 +116,32 @@ export function SoundButton() {
         ) : (
           <path d="m13 8 4 4m0-4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         )}
+      </svg>
+    </IconButton>
+  );
+}
+
+/**
+ * 일본어 읽어 주기. 소리가 꺼졌거나 일본어 목소리가 없는 기기에서는 그리지 않는다.
+ * 낱말 카드 안에 둘 때 카드를 뒤집지 않게, 누름이 카드로 가지 않게 막는다.
+ */
+export function SpeakButton({ text, className }: { text: string; className?: string }) {
+  const can = useCanSpeak();
+  if (!can || text === '') return null;
+  return (
+    <IconButton
+      label="일본어로 읽어 주기"
+      className={className}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        speakJa(text);
+      }}
+      data-speak
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 8h3l4-3v10l-4-3H3Z" fill="currentColor" />
+        <path d="M13 7a4 4 0 0 1 0 6M15 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     </IconButton>
   );

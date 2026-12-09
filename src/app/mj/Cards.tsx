@@ -9,7 +9,7 @@ import { LECTURES } from '../../state/mjContent';
 import { useMj } from '../../state/mjProgress';
 import { Button } from '../../ui';
 import s from './Cards.module.css';
-import { GameBar, Plain } from './parts';
+import { GameBar, Plain, SpeakButton } from './parts';
 import { newSeed } from './seed';
 import { Sticker } from './Sticker';
 
@@ -235,6 +235,7 @@ function Ja({ ja, yomi }: { ja: string; yomi?: string }) {
     <p className={s.ja} lang="ja">
       {yomi && <span className={s.yomi}>{yomi}</span>}
       {ja}
+      <SpeakButton text={yomi ?? ja} className={s.speak} />
     </p>
   );
 }

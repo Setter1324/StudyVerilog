@@ -87,6 +87,14 @@ export function plainMj(text: string): string {
     .join('');
 }
 
+/** 소리 내어 읽을 일본어: 일본어가 이어진 곳만 모으고, 후리가나는 읽는 법으로 바꾼다. 일본어가 없으면 빈 글 */
+export function jaSpeech(text: string): string {
+  return groupMj(text)
+    .filter((g) => g.ja)
+    .map((g) => g.spans.map((sp) => sp.rt ?? sp.text).join(''))
+    .join('、');
+}
+
 /** 표기가 깨진 곳을 글로 돌려준다. 없으면 null. 후리가나를 지운 뒤에도 { | }가 남아 있으면 깨진 것이다 */
 export function rubyError(text: string): string | null {
   const rest = text.replace(RUBY, '');
